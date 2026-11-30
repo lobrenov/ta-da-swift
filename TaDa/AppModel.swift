@@ -1013,20 +1013,23 @@ import UIKit
 
     // MARK: Navigation
 
-    /// A file or domain an intent asked to show.
+    /// A file or domain an intent asked to show, or a new task a widget or control asked for.
     enum OpenRequest: Equatable {
         case file(String)
         case domain(Domain)
+        case newTask
     }
-    /// On iPhone, the request the tabs show next; nil once shown.
+    /// On iPhone, the request the tabs show next; on the Mac, a new task Quick Entry opens for. Nil once shown.
     var openRequest: OpenRequest?
 
-    /// Shows what an intent asked for: on the Mac in the window, on iPhone through `openRequest`.
+    /// Shows what an intent asked for: on the Mac in the window (a new task through `openRequest`), on iPhone through
+    /// `openRequest`.
     func reveal(_ request: OpenRequest) {
         #if os(macOS)
         switch request {
         case let .file(path): switchTo(path)
         case let .domain(domain): show(domain)
+        case .newTask: openRequest = .newTask
         }
         #else
         openRequest = request

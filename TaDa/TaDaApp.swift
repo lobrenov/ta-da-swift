@@ -33,11 +33,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotkeys = HotkeyService()
     private lazy var quickEntry = QuickEntryPanel(model: model)
     private lazy var spotlight = SpotlightSync(model: model)
+    private lazy var widgets = WidgetSync(model: model)
 
     override init() {
         super.init()
-        let model = model
+        let model = model, widgets = widgets
         AppDependencyManager.shared.add { model }
+        AppDependencyManager.shared.add { widgets }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -46,7 +48,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         hotkeys.onPress = { [weak self] in self?.hotkeyPressed() }
         spotlight.start()
+        widgets.start()
         registerHotkey()
+        observeNewTask()
+    }
+
+    /// Opens Quick Entry when a widget or control asks for a new task, as the hotkey does.
+    private func observeNewTask() {
+        withObservationTracking { _ = model.openRequest } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.observeNewTask()
+                guard self.model.openRequest == .newTask else { return }
+                self.model.openRequest = nil
+                guard await self.model.ready() else { return NSApp.activate() }
+                self.quickEntry.open()
+            }
+        }
     }
 
     /// Opens or closes Quick Entry; with no folder open, brings Ta Da forward to choose one.
@@ -105,6 +123,7 @@ import BackgroundTasks
 struct TaDaApp: App {
     @State private var model: AppModel
     private let spotlight: SpotlightSync
+    private let widgets: WidgetSync
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -113,6 +132,10 @@ struct TaDaApp: App {
         AppDependencyManager.shared.add { model }
         spotlight = SpotlightSync(model: model)
         spotlight.start()
+        let widgets = WidgetSync(model: model)
+        self.widgets = widgets
+        AppDependencyManager.shared.add { widgets }
+        widgets.start()
     }
 
     var body: some Scene {
@@ -137,6 +160,7 @@ struct TaDaApp: App {
             case .inactive:
                 if let document = model.document { Task { await model.save(document) } }
             case .background:
+                widgets.sync()
                 saveInBackground()
                 scheduleBadgeRefresh()
             @unknown default:

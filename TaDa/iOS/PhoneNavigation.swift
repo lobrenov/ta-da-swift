@@ -272,7 +272,16 @@ enum PhoneTabReselect: Equatable {
         case .domain:
             tab = .agenda
             stacks[.agenda] = []
+        case .newTask:
+            break
         }
+    }
+
+    /// A new loose task, as Loose tasks' + makes one, shown with its title ready to type.
+    func showNewTask(_ model: AppModel) async {
+        model.domain = .loose
+        await model.newTask()
+        if let path = model.selection { show(.file(path), in: model.index) }
     }
 
     func stack(_ tab: PhoneTab) -> Binding<[PhoneRoute]> {

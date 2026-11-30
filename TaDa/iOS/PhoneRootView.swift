@@ -108,7 +108,11 @@ struct PhoneRootView: View {
     private func showRequest() {
         guard let request = model.openRequest else { return }
         model.openRequest = nil
-        nav.show(request, in: model.index)
+        if request == .newTask {
+            Task { await nav.showNewTask(model) }
+        } else {
+            nav.show(request, in: model.index)
+        }
     }
 
     /// Picks `tab`; picking the selected one again pops its screens, or takes the Agenda to today.

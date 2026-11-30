@@ -19,6 +19,7 @@ struct ContentView: View {
         }
         .undoToast(model)
         .continuesFileActivity(model)
+        .opensWidgetLinks(model)
         .imageDialogs(model)
         .folderImporter(isPresented: Bindable(VaultMenu.shared).isChoosingFolder, model: model)
         .onChange(of: model.quickSwitcherRequest) { quickSwitcher.toggle(model) }
@@ -113,6 +114,7 @@ struct ContentView: View {
                 PhoneRootView(model: model)
             }
         }
+        .opensWidgetLinks(model)
         .imageDialogs(model)
         .themed(by: model)
         .alert("Ta Da", isPresented: Binding { model.errorMessage != nil } set: { if !$0 { model.errorMessage = nil } }) {

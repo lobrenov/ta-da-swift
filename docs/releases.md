@@ -2,7 +2,7 @@
 
 The Mac app is released on GitHub (`lobrenov/ta-da-swift`), one release per build, tagged `v<version>-<build>`. Each release has three files: the update zip, the DMG for first installs, and `appcast.xml`, the Sparkle feed, which lists that build. Installed copies read the latest release's feed (`releases/latest/download/appcast.xml`) on open and daily, and update themselves (Updates in `docs/architecture.md`).
 
-The app is signed with Developer ID (team `U398Z5XX5X`) and notarised, and the app and the DMG are stapled, so a first install opens without unblocking. The signature keeps the same identity from build to build, so the chosen folder is remembered across updates.
+The app is signed with Developer ID (team `U398Z5XX5X`) and notarised, and the app and the DMG are stapled, so a first install opens without unblocking. The signature keeps the same identity from build to build, so the chosen folder is remembered across updates. The app and its widget extension each embed a Developer ID provisioning profile, which carries their capabilities: the App Group `group.com.lobrenov.TaDa` (both) and the iCloud container `iCloud.com.lobrenov.TaDa` (the app, in the production environment). The export makes and renews the profiles (`-allowProvisioningUpdates`).
 
 ## Notarisation
 Each Mac that releases needs, in its login Keychain:
@@ -24,7 +24,7 @@ pbpaste > key.txt && <bin>/generate_keys -f key.txt; rm -f key.txt; pbcopy < /de
 `generate_keys -p` prints the Keychain's public key. `make-release.sh` stops if it isn't `SUPublicEDKey`.
 
 ## Releasing
-1. Bump Build in Xcode (TaDa target › General › Identity), and Version as `docs/versioning.md` says.
+1. Bump Build (the TaDa project's `CURRENT_PROJECT_VERSION`), and Version as `docs/versioning.md` says.
 2. Write the release notes in `docs/release notes/<version>.md`, from the commits since the last release tag (`git log --format=%s <tag>..HEAD`) and the plans archived since. They are for people using Ta Da: what they can now do or will notice, one line each, in the design framework's names, under `## New`, `## Changed` and `## Fixed` (only those with items). No steps, review fixes, versions, tests, docs or code names. A later build of the same version adds to its file. Commit and push.
 3. Check:
    ```bash
