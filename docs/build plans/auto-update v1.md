@@ -20,7 +20,7 @@ The iPhone app isn't part of this plan: Sparkle is macOS only.
 - Checks: on every open (`checkForUpdatesInBackground()` in `Updater`'s init, since Sparkle's own schedule checks at most daily and skips the first launch), plus Sparkle's daily check (`SUEnableAutomaticChecks = YES`, so there's no permission prompt). The Ta Da menu gets Check for Updates…. Sparkle's own update window and release notes are used as they are.
 - Updates are a zip made with `ditto -c -k --keepParent`, not deltas (`generate_appcast --maximum-deltas 0`; it makes deltas by default). The DMG stays for first installs.
 - Release notes are a short HTML file per build, made from the commits since the last tag.
-- Versions: Part 1 has no version and isn't merged. Part 2 ships as the next `y` version, and Part 3 as the `z` version after it. The build number goes up as `docs/versioning.md` says. Sparkle compares `CFBundleVersion`, the build number.
+- Versions: Part 1 has no version and isn't merged. Part 2 ships as the next `y` version, and Part 3 as the next `z` version. The build number goes up as `docs/versioning.md` says. Sparkle compares `CFBundleVersion`, the build number.
 - Not in v1: release channels (beta/stable), delta updates, Homebrew, CI builds, iPhone.
 
 ## Part 1 — Local spike
@@ -92,30 +92,34 @@ Done 2026-11-03 with option a: the app repo is public as `lobrenov/ta-da-swift` 
 ### Enrolling
 - Enrol as an **individual** with the Apple Account Ta Da is built with. It needs two-factor authentication, your legal name, and an address that isn't a PO box. There's no D-U-N-S number for individuals; an organisation needs one, plus a website and email on its own domain. Enrol through the Apple Developer app or the website, and agree to the licence agreement.
 - Cost: 99 USD a year, charged in local currency. Apple gives no approval time; a name that doesn't match your ID delays it.
-- The paid team may have a different Team ID from the free Personal Team (`U398Z5XX5X`). Check it after enrolling, because `DEVELOPMENT_TEAM` changes with it.
+- The paid team kept the Personal Team's Team ID, `U398Z5XX5X`.
 - The same membership covers TestFlight and the App Store for the iPhone app (the backlog item), and removes the 7-day expiry.
 
 ### Signing and notarising
 - In Xcode › Settings › Accounts, create a **Developer ID Application** certificate. Export it as a `.p12` to each Mac that releases.
-- Store the notarisation credentials once per Mac: `xcrun notarytool store-credentials TaDa --apple-id … --team-id … --password <app-specific password>`. An App Store Connect API key is the alternative if releases move to CI later.
+- Store the notarisation credentials once per Mac: `xcrun notarytool store-credentials Notary --apple-id … --team-id … --password <app-specific password>`. An App Store Connect API key is the alternative if releases move to CI later.
 - `make-release.sh` changes to:
   1. archive
-  2. `xcodebuild -exportArchive` with `method: developer-id`, which re-signs Sparkle's helpers with the hardened runtime and a secure timestamp
+  2. `xcodebuild -exportArchive -allowProvisioningUpdates` with `method: developer-id` and `signingStyle: automatic`, which re-signs Sparkle's helpers with the hardened runtime and a secure timestamp, and embeds the profiles swift-native-features v1's capabilities need
   3. zip the app, then `notarytool submit --wait`
   4. `stapler staple` the app
   5. zip again for Sparkle
   6. make the DMG, notarise it and staple it
-  7. run `generate_appcast` and `gh release create` as before
+  7. run `generate_appcast` and `gh release create` as before; `--dry-run` notarises and staples too, and skips only `gh release create`
 - Notarisation fails on `get-task-allow` (debug builds) and on unsigned nested code. The script checks the export with `spctl --assess --type execute -vv` and `stapler validate`.
 
 ### Sparkle changes
 - None required (Part 1 showed Sparkle installing an update on its EdDSA signature alone). The first Developer ID build is still EdDSA-signed with the same key, so unnotarised builds update to it even though the code signature changes from Apple Development to Developer ID. After that, either check can be used to replace the key later.
-- The sandbox container and the chosen folder: a new Team ID changes the app's signing identity, and macOS may ask about the app's data or forget the folder once. Check it on the first update.
+- The sandbox container and the chosen folder: the Team ID stays the same, but the certificate changes from Apple Development to Developer ID, so macOS may ask about the app's data or forget the folder once. Check it on the first update.
 - Optional: once every installed copy is on Developer ID, `SUVerifyUpdateBeforeExtraction` can be set to check the Apple code signature before unpacking.
-- Docs: drop the unblock steps from `docs/releases.md`, `README.md` and the DMG's `Read Me First.txt` (in `make-release.sh`).
+- Docs: drop the unblock steps from `docs/releases.md`, `README.md` and the DMG's `Read Me First.txt` (in `make-release.sh`). `docs/releases.md` describes Developer ID signing in place of the free account's Apple Development certificate.
+
+### iPhone
+The team change also signs the iPhone app with the paid team: its development profile lasts a year, not 7 days. `CLAUDE.md`'s iPhone line drops the Personal Team expiry.
 
 ### Steps
-1. Enrol, then create the certificate and the notarisation profile. Check: `security find-identity -v -p codesigning` lists Developer ID Application; `notarytool history --keychain-profile TaDa` runs.
-2. Update `DEVELOPMENT_TEAM` and `make-release.sh` as above. Check: `spctl` reports `source=Notarized Developer ID` for the app and the DMG.
-3. Release one build through Sparkle to an unnotarised install. Check: it updates without prompts, and the folder is remembered (or the one-time prompt is noted in `docs/releases.md`); a fresh download of the DMG opens with no Gatekeeper warning.
-4. Update the docs. Check: no unblock steps are left.
+1. Enrol, then create the certificate and the notarisation profile. Check: `security find-identity -v -p codesigning` lists Developer ID Application; `notarytool history --keychain-profile Notary` runs.
+2. Build to the iPhone with the paid team (its Team ID stays `U398Z5XX5X`, so `DEVELOPMENT_TEAM` is unchanged). Check: the installed app's `embedded.mobileprovision` expires in a year.
+3. Update `make-release.sh` as above. Check: `spctl` reports `source=Notarized Developer ID` for the app and the DMG.
+4. Release one build through Sparkle to an unnotarised install. Check: it updates without prompts, and the folder is remembered (or the one-time prompt is noted in `docs/releases.md`); a fresh download of the DMG opens with no Gatekeeper warning.
+5. Update the docs. Check: no unblock steps are left.

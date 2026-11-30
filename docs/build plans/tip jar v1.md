@@ -13,21 +13,24 @@ In-app purchase needs an App Store build, and the Mac App Store doesn't allow Sp
 - **TaDa:** the App Store build, for iPhone and the Mac App Store. It has the tip jar and no Sparkle.
 - **TaDa GitHub:** the Mac build `make-release.sh` publishes. It has Sparkle and no tip jar.
 
-The paid Apple Developer Program (auto-update v1, Part 3) comes first.
+Auto-update v1 Part 3 (the paid team, Developer ID and notarisation) and swift-native-features v1 (`TaDaWidgets`, `TaDaShare`, the App Group and the iCloud container) come first.
 
 ## Decisions
 - **Targets:**
   - `TaDa GitHub` is a second macOS app target. Its synchronised folders are the same as `TaDa`'s, so new files join both targets.
   - Build settings the two share go in `TaDa/Shared.xcconfig`; each target sets only what differs.
   - Sparkle is linked to `TaDa GitHub` only.
+  - Both targets embed `TaDaWidgets` and `TaDaShare`.
 - **Flag:** `TaDa GitHub` sets `GITHUB_BUILD` in `SWIFT_ACTIVE_COMPILATION_CONDITIONS`. No flag means an App Store build, so `TaDa` needs nothing.
   - Behind `#if GITHUB_BUILD`: `Updater.swift` and Check for Updates….
   - Behind `#if !GITHUB_BUILD`: `TaDa/Tips/` and every tip view.
 - **Per target:**
-  - `TaDa GitHub` keeps `TaDa/Info.plist` (the `SU*` keys) and `TaDa/TaDa.entitlements` (the `-spks` and `-spki` exceptions).
-  - `TaDa` gets `TaDa/AppStore/Info.plist` and `TaDa/AppStore/TaDa.entitlements`: sandbox, user-selected files, calendars and reminders, and no Sparkle keys.
+  - `TaDa GitHub` keeps `TaDa/Info.plist` (the `SU*` keys) and `TaDa/TaDa.entitlements` (the `-spks` and `-spki` exceptions, the App Group and the iCloud container).
+  - `TaDa` gets `TaDa/AppStore/Info.plist`, a copy of `TaDa/Info.plist` without the `SU*` keys (it keeps `NSUbiquitousContainers`, `NSUserActivityTypes` and the URL scheme), and `TaDa/AppStore/TaDa.entitlements` with the App Group and the iCloud container and no Sparkle exceptions.
+  - The sandbox, user-selected files, calendars and reminders stay build settings, in `Shared.xcconfig`.
+  - The iPhone keeps `TaDa/iOS/Info.plist` and `TaDa/iOS/TaDa.entitlements`.
 - **Schemes:** `TaDa` builds and tests the App Store build (Mac and iPhone), runs `TaDa.xctestplan`, and uses the StoreKit file. `TaDa GitHub` is the one `make-release.sh` archives.
-- **Bundle ID:** both targets use `com.lobrenov.TaDa`.
+- **Bundle ID:** both targets use `com.lobrenov.TaDa`, and the same extension bundle IDs.
   - They share one sandbox container, so settings and the folder bookmark carry over when someone moves from GitHub to the App Store.
   - The two can't be installed side by side.
   - Sparkle checks the code signature, so it won't replace an App Store copy.
@@ -47,7 +50,7 @@ The paid Apple Developer Program (auto-update v1, Part 3) comes first.
   - A release offers tips when its notes start with `tips: true` frontmatter. `make-release.sh` strips the frontmatter before writing the Sparkle and GitHub notes.
   - The screen draws the notes' `- ` items and `## ` headings. Its tips section is behind `#if !GITHUB_BUILD`. It doesn't show on the day an ask also falls (What's New wins).
 - **Settings ▸ About:** a Tip Jar section at the top, on iPhone and Mac, in App Store builds. It shows the three tiers. After a tip it says "Thank you! You tipped $5 on 7 Dec." and still takes tips.
-- **Onboarding:** the App Store build says "Everything works, free. Now and then Ta Da asks if you'd like to leave a tip." The GitHub build says "Everything works, free."
+- **Onboarding:** the line sits under the Ta Da folder's two choices in `FolderPickerView`. The App Store build says "Everything works, free. Now and then Ta Da asks if you'd like to leave a tip." The GitHub build says "Everything works, free."
 - **Settings keys:** `tipsFirstLaunch`, `tipsAsksShown` and `tipsLastTip` (date and display price), plus `lastSeenVersion`. These are device settings in `SettingsStore`, not the folder's `settings.json`. A tip on one device doesn't stop the asks on another; that's accepted for v1.
 - **Not in v1:** tips in the GitHub build (including an outside tip link), syncing tip state between devices, a supporter badge, and analytics.
 
@@ -62,7 +65,8 @@ The paid Apple Developer Program (auto-update v1, Part 3) comes first.
    - Both targets build.
    - `nm` or `otool -L` on the `TaDa` Mac app shows no Sparkle.
    - The `TaDa GitHub` app has Check for Updates….
-3. Point `make-release.sh` at the `TaDa GitHub` scheme, and update `docs/architecture.md` (Targets) and `docs/releases.md`. Check: `make-release.sh --dry-run` builds the GitHub app; a Sparkle update from the last GitHub release to it installs and keeps the folder.
+   - `codesign -d --entitlements -` shows the App Group and the iCloud container on both apps, and both embed the widgets and the share extension.
+3. Point `make-release.sh` at the `TaDa GitHub` scheme, and update `docs/architecture.md` (Targets, with the two app targets) and `docs/releases.md`. Check: `make-release.sh --dry-run` exports a notarised GitHub app with its profiles; a Sparkle update from the last GitHub release to it installs and keeps the folder and the widgets.
 
 ## Part 2 — App Store Connect
 1. Join the Paid Apps Agreement, and fill in banking and tax. Apply to the App Store Small Business Program (15% commission). Check: the agreement is Active.
@@ -82,7 +86,7 @@ The paid Apple Developer Program (auto-update v1, Part 3) comes first.
 
 ## Part 4 — Settings ▸ About and onboarding
 1. The Tip Jar section in `AboutSettingsView` (Mac) and the iPhone About page, as designed, in both states. Check: in a Debug `TaDa` build, a tip through `Tips.storekit` switches it to Thank you, and the `TaDa GitHub` build has no Tip Jar.
-2. The onboarding line in `FolderPickerView`, per target. Check: it matches the design on iPhone and Mac.
+2. The onboarding line in `FolderPickerView`, per target. Check: the onboarding board, updated to the Ta Da folder's onboarding, is approved; it matches on iPhone and Mac.
 
 ## Part 5 — The asks
 1. The tipAsk: a sheet on iPhone and a sheet on the Mac window, with day-7 and day-30 copy and the footnotes. Check: with the first-launch date set back 7 days and then 30 (a Debug-only launch argument, `-tipsFirstLaunch <YYYY-MM-DD>`), each shows once, and a tip at day 7 skips day 30.
