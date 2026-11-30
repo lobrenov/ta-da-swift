@@ -123,3 +123,10 @@ The team change also signs the iPhone app with the paid team: its development pr
 3. Update `make-release.sh` as above. Check: `spctl` reports `source=Notarized Developer ID` for the app and the DMG.
 4. Release one build through Sparkle to an unnotarised install. Check: it updates without prompts, and the folder is remembered (or the one-time prompt is noted in `docs/releases.md`); a fresh download of the DMG opens with no Gatekeeper warning.
 5. Update the docs. Check: no unblock steps are left.
+
+### Part 3 outcome
+Released 2026-11-30 as 0.45.2 (65).
+- The paid team kept Team ID `U398Z5XX5X`, so `DEVELOPMENT_TEAM` didn't change. The iPhone's development profile expires a year after it's made.
+- `make-release.sh` exports with Developer ID (automatic signing), notarises with the `Notary` profile, staples the app and the DMG, and checks both with `spctl` (`source=Notarized Developer ID`). `--dry-run` does the same and skips `gh release create`. Notarisation took about 40 minutes the first time, a few minutes after.
+- `codesign` needs Always Allow on the Developer ID key, or it asks once per signed item.
+- Step 4 (an unnotarised install updating to 0.45.2 and keeping its folder) is still to be checked.
