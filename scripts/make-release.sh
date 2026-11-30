@@ -54,6 +54,7 @@ cat > build/ExportOptions.plist <<PLIST
 <plist version="1.0">
 <dict>
   <key>method</key><string>developer-id</string>
+  <key>iCloudContainerEnvironment</key><string>Production</string>
   <key>signingStyle</key><string>automatic</string>
   <key>teamID</key><string>$TEAM</string>
 </dict>
