@@ -1,10 +1,13 @@
 #!/bin/bash
-# Archives Ta Da and publishes build/release/ as a GitHub release: DMG, update zip, notes and the Sparkle feed.
-# --dry-run builds the files and prints them, and creates no release.
+# Archives Ta Da, exports it with Developer ID, notarises and staples the app and the DMG,
+# and publishes build/release/ as a GitHub release: DMG, update zip, notes and the Sparkle feed.
+# --dry-run builds, notarises and prints the files, and creates no release.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 REPO=lobrenov/ta-da-swift
+TEAM=U398Z5XX5X
+NOTARY_PROFILE=Notary
 DRY=0
 case "${1:-}" in
   "") ;;
@@ -36,13 +39,34 @@ NOTES_FILE="docs/release notes/$(awk '$1=="MARKETING_VERSION"{print $3}' <<<"$SE
 [ -s "$NOTES_FILE" ] || { echo "No release notes at $NOTES_FILE (docs/releases.md)." >&2; exit 1; }
 
 ARCHIVE=build/TaDa.xcarchive
+EXPORT=build/export
 STAGING=build/dmg
 OUT=build/release
 
 xcodebuild -workspace TaDa.xcworkspace -scheme TaDa -configuration Release \
   -destination 'generic/platform=macOS' -archivePath "$ARCHIVE" archive
 
-APP="$ARCHIVE/Products/Applications/TaDa.app"
+rm -rf "$EXPORT"
+mkdir -p "$EXPORT"
+cat > build/ExportOptions.plist <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>method</key><string>developer-id</string>
+  <key>signingStyle</key><string>automatic</string>
+  <key>teamID</key><string>$TEAM</string>
+</dict>
+</plist>
+PLIST
+xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$EXPORT" \
+  -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates
+
+APP="$EXPORT/TaDa.app"
+ditto -c -k --keepParent "$APP" "$EXPORT/notarise.zip"
+xcrun notarytool submit "$EXPORT/notarise.zip" --keychain-profile "$NOTARY_PROFILE" --wait
+xcrun stapler staple "$APP"
+spctl --assess --type execute -vv "$APP"
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")
 BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")
 MINIMUM=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")
@@ -64,16 +88,15 @@ cat > "$STAGING/Read Me First.txt" <<README
 Ta Da beta (requires macOS ${MINIMUM%.0} or later)
 
 1. Drag Ta Da onto the Applications folder in this window.
-2. Ta Da isn't notarised, so macOS blocks it the first time. Unblock it once, either way:
-   - In Terminal, run:
-       xattr -dr com.apple.quarantine "/Applications/Ta Da.app"
-   - Or double-click Ta Da, click Done on the warning, then open
-     System Settings > Privacy & Security and click Open Anyway.
-3. Open Ta Da and choose your tasks folder.
+2. Open Ta Da and choose your tasks folder.
 
 Later builds arrive by themselves through Ta Da's update window (Check for Updates... in the Ta Da menu), and the folder is remembered.
 README
 hdiutil create -volname "Ta Da" -srcfolder "$STAGING" -format UDZO "$OUT/$NAME.dmg"
+codesign --sign "Developer ID Application: LEON OBRENOV ($TEAM)" --timestamp "$OUT/$NAME.dmg"
+xcrun notarytool submit "$OUT/$NAME.dmg" --keychain-profile "$NOTARY_PROFILE" --wait
+xcrun stapler staple "$OUT/$NAME.dmg"
+spctl --assess --type open --context context:primary-signature -vv "$OUT/$NAME.dmg"
 
 # The notes file: "## " headings, "- " items and paragraphs.
 {

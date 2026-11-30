@@ -14,7 +14,7 @@ A completely vibe-coded task manager using markdown files. Each task, project, a
 
 | | Status |
 |---|---|
-| **Mac** | Beta - signing and notarisation pending. |
+| **Mac** | Beta - signed and notarised. |
 | **iPhone** | Beta - App Store pending. |
 | **Obsidian** | An [Obsidian plugin](https://github.com/lobrenov/ta-da-obsidian) that can be used over the same vault, either concurrently or standalone. Works on Obsidian desktop and mobile. |
 
@@ -42,8 +42,7 @@ All three read and write the same files, so any file-synced vault accessible by 
 ## Install (Mac)
 Requires macOS 26 or later.
 1. Download the latest `.dmg` from [Releases](https://github.com/lobrenov/ta-da-swift/releases), open it and drag **Ta Da** onto **Applications**.
-2. Open Ta Da and click **Done** on the warning. Then open System Settings › Privacy & Security, click **Open Anyway** next to the Ta Da message, and confirm.
-3. Choose your folder.
+2. Open Ta Da and choose your folder.
 
 ## Files
 Ta Da keeps what it makes in `Ta Da/` at the top of the folder (`tasks/`, `projects/`, `areas/`, `logbook/`, `attachments/`) and reads typed files anywhere in it. Other markdown files are notes. It edits files by changing only the lines it needs, never rewriting the frontmatter or body. The format is in [`docs/file-format.md`](docs/file-format.md).
