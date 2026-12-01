@@ -138,9 +138,6 @@ struct PhoneSettingsScreen: View {
                 case .themes:
                     Section {
                         ThemeSwatches(model: model)
-                        Picker("Theme set", selection: Binding { model.themeSet } set: { model.choose($0) }) {
-                            ForEach(ThemeSet.all) { Text($0.name).tag($0) }
-                        }
                         Picker("Appearance", selection: $model.appearance) {
                             ForEach(Appearance.allCases) { Text($0.rawValue).tag($0) }
                         }

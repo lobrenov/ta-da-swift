@@ -187,7 +187,7 @@ struct AppModelTests {
         let object = try #require(JSONSerialization.jsonObject(with: Data(folder.read(Vault.settingsPath).utf8)) as? [String: Any])
         #expect(object["future"] as? [String: Int] == ["a": 1])
         #expect((object["theme"] as? [String: Any])?["font"] as? String == "Mono")
-        #expect((object["theme"] as? [String: Any])?["themeSet"] as? String == "Ayu")
+        #expect((object["theme"] as? [String: Any])?["themeSet"] as? String == "Blueberry")
         #expect((object["dailyNotes"] as? [String: Any])?["dailyFolder"] as? String == "Journal")
         #expect(((object["editor"] as? [String: Any])?["autocomplete"] as? [String: Any])?["brackets"] as? Bool == false)
         #expect(folder.defaults.string(forKey: "dailyFolder") == nil, "no longer kept on the device")
@@ -214,7 +214,7 @@ struct AppModelTests {
         folder.defaults.set(true, forKey: "weekNotesOff")
         let model = await folder.model()
         #expect(model.dailyFolder == "Device" && model.dailyTemplate == "Templates/Daily.md")
-        #expect(model.darkScheme.name == "Ayu Mirage", "an unknown name takes the default")
+        #expect(model.darkScheme.name == "Blueberry Dark", "an unknown name takes the default")
         #expect(!model.weekNotes && model.weekFolder == "Periodic Notes/Weekly Notes")
 
         try folder.write("{\"dailyNotes\": {\"dailyTemplate\": null}}", Vault.settingsPath)
@@ -224,11 +224,11 @@ struct AppModelTests {
 
     @Test func anOutsideEditToTheSettingsFileReloadsThem() async throws {
         let model = await folder.model()
-        #expect(model.themeSet.name == "Ayu" && model.dailyFolder == "Periodic Notes/Daily Notes")
-        try folder.write("{\"theme\": {\"themeSet\": \"TokyoNight\"}, \"dailyNotes\": {\"dailyFolder\": \"Journal\"}}", Vault.settingsPath)
+        #expect(model.themeSet.name == "Blueberry" && model.dailyFolder == "Periodic Notes/Daily Notes")
+        try folder.write("{\"theme\": {\"themeSet\": \"Grape\"}, \"dailyNotes\": {\"dailyFolder\": \"Journal\"}}", Vault.settingsPath)
         await model.refresh()
-        #expect(model.themeSet.name == "TokyoNight" && model.dailyFolder == "Journal")
-        #expect(try folder.read(Vault.settingsPath).contains("TokyoNight") && !folder.read(Vault.settingsPath).contains("dailyTemplate"),
+        #expect(model.themeSet.name == "Grape" && model.dailyFolder == "Journal")
+        #expect(try folder.read(Vault.settingsPath).contains("Grape") && !folder.read(Vault.settingsPath).contains("dailyTemplate"),
                 "reloading doesn't write the file")
     }
 
@@ -251,24 +251,33 @@ struct AppModelTests {
         #expect(!FileManager.default.fileExists(atPath: folder.url.appending(path: Vault.settingsPath).path))
     }
 
-    @Test func unknownThemeNamesFallBackToAyu() {
+    @Test func removedAndUnknownThemeNamesFallBackToBlueberry() {
         folder.defaults.set("Monokai", forKey: "themeSet")
         folder.defaults.set("Monokai Light", forKey: "lightScheme")
         folder.defaults.set(true, forKey: "usesSchemePerAppearance")
         folder.defaults.set("Light", forKey: "appearance")
         let model = AppModel(defaults: folder.defaults)
-        #expect(model.themeSet.name == "Ayu" && model.theme.name == "Ayu Light")
+        #expect(model.themeSet.name == "Blueberry" && model.theme.name == "Blueberry Light")
+    }
+
+    @Test func aSavedTokyoNightFallsBackToBlueberry() {
+        folder.defaults.set("TokyoNight", forKey: "themeSet")
+        folder.defaults.set("TokyoNight Day", forKey: "lightScheme")
+        folder.defaults.set("TokyoNight", forKey: "darkScheme")
+        let model = AppModel(defaults: folder.defaults)
+        #expect(model.themeSet.name == "Blueberry")
+        #expect(model.lightScheme.name == "Blueberry Light" && model.darkScheme.name == "Blueberry Dark")
     }
 
     @Test func theSchemeFollowsTheAppearance() {
         let model = AppModel(defaults: folder.defaults)
-        model.choose(ThemeSet.named("TokyoNight")!)
+        model.choose(ThemeSet.named("Grape")!)
         model.systemIsDark = false
-        #expect(model.theme.name == "TokyoNight Day")
+        #expect(model.theme.name == "Grape Light")
         model.systemIsDark = true
-        #expect(model.theme.name == "TokyoNight")
+        #expect(model.theme.name == "Grape Dark")
         model.appearance = .light
-        #expect(model.theme.name == "TokyoNight Day", "a fixed appearance ignores the Mac's")
+        #expect(model.theme.name == "Grape Light", "a fixed appearance ignores the Mac's")
     }
 
     @Test func aWindowTakesItsSchemesAppearanceAndTheModelFollowsTheMacs() async throws {
@@ -306,8 +315,8 @@ struct AppModelTests {
         await model.finishSavingSettings()
         let reopened = await folder.model()
         #expect(reopened.usesSchemePerAppearance && reopened.theme.name == "Catppuccin Mocha", "survives a relaunch")
-        model.choose(ThemeSet.named("TokyoNight")!)
-        #expect(!model.usesSchemePerAppearance && model.theme.name == "TokyoNight")
+        model.choose(ThemeSet.named("Grape")!)
+        #expect(!model.usesSchemePerAppearance && model.theme.name == "Grape Dark")
     }
 
     @Test func aNewLinkedTaskIsNotStartedAndLeavesTheProjectPageOpen() async throws {

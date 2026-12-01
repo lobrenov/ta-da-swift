@@ -127,10 +127,10 @@ The settings that belong to the folder, not the device, are in `Ta Da/settings.j
     "weekTemplate": null
   },
   "theme": {
-    "themeSet": "Ayu",
+    "themeSet": "Blueberry",
     "usesSchemePerAppearance": false,
-    "lightScheme": "Ayu Light",
-    "darkScheme": "Ayu Mirage"
+    "lightScheme": "Blueberry Light",
+    "darkScheme": "Blueberry Dark"
   },
   "editor": {
     "autocomplete": { "brackets": true, "formatting": true, "wikiLinks": true, "tags": true },

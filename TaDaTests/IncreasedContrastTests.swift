@@ -3,11 +3,26 @@ import Testing
 
 @MainActor @Suite struct IncreasedContrastTests {
     @Test func contrastRatioMatchesWCAG() {
-        let theme = Theme.all[0]
+        let theme = Theme.named("Ayu Light")!
         #expect(abs(Theme.contrastRatio(theme.bg, theme.bg) - 1) < 0.001)
         #expect(Theme.contrastRatio(theme.bg, theme.fg) == Theme.contrastRatio(theme.fg, theme.bg))
         // Ayu Light's #f8f9fa on #5c6166 is 5.9:1.
         #expect(abs(Theme.contrastRatio(theme.bg, theme.fg) - 5.9) < 0.1)
+    }
+
+    @Test func blueberryIsTheDefaultSet() {
+        #expect(ThemeSet.standard.name == "Blueberry")
+        #expect(ThemeSet.all.map(\.name) == ["Blueberry", "Grape", "Notebook", "Ayu", "Catppuccin"])
+    }
+
+    @Test(arguments: ["Blueberry", "Grape", "Notebook"])
+    func taDaSchemesReadOnTheirBackground(setName: String) throws {
+        let set = try #require(ThemeSet.named(setName))
+        for scheme in [set.light, set.dark] {
+            #expect(Theme.contrastRatio(scheme.fg, scheme.bg) >= 5.5, "\(scheme.name) fg")
+            #expect(Theme.contrastRatio(scheme.muted, scheme.bg) >= 4.5, "\(scheme.name) muted")
+            #expect(Theme.contrastRatio(scheme.accent, scheme.bg) >= 4.5, "\(scheme.name) accent")
+        }
     }
 
     @Test(arguments: Theme.all)

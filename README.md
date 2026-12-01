@@ -25,7 +25,7 @@ All three read and write the same files, so any file-synced vault accessible by 
 - **Tasks, Tags and Notes**: areas with their projects, Loose tasks, the tag tree and the folder tree, each beside the open file.
 - **Live editor**: markdown drawn as you type, with checkboxes, callouts, tables, embeds and `[[links]]`.
 - **Quick Entry**: a global hotkey (⌃Space) opens a panel for a new task over any app.
-- **Repeating tasks**, the **Logbook** for completed work, **Attachments** and **themes** (Ayu, TokyoNight and Catppuccin, light and dark).
+- **Repeating tasks**, the **Logbook** for completed work, **Attachments** and **themes** (Blueberry, Grape, Notebook, Ayu and Catppuccin, light and dark).
 
 <p>
   <img alt="Tasks: an area's projects" src="docs/images/mac-tasks.png" width="49%">

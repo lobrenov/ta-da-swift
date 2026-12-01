@@ -7,7 +7,7 @@ struct AcknowledgementsTests {
         let all = Acknowledgement.all
         #expect(all.map(\.name) == [
             "swift-markdown-engine-extended (the Live editor)", "Yams", "libyaml (inside Yams)",
-            "Ayu (the Ayu Light and Ayu Mirage themes)", "TokyoNight (the TokyoNight Day and TokyoNight themes)",
+            "Ayu (the Ayu Light and Ayu Mirage themes)",
             "Catppuccin (the Catppuccin Latte and Catppuccin Mocha themes)",
             "Sparkle (software updates)",
         ])
@@ -16,11 +16,10 @@ struct AcknowledgementsTests {
             "https://github.com/jpsim/Yams",
             "https://github.com/yaml/libyaml",
             "https://github.com/ayu-theme/ayu-colors",
-            "https://github.com/folke/tokyonight.nvim",
             "https://github.com/catppuccin/palette",
             "https://github.com/sparkle-project/Sparkle",
         ])
-        #expect(all.map(\.licence) == ["Apache License 2.0", "MIT", "MIT", "MIT", "Apache License 2.0", "MIT", "MIT"])
+        #expect(all.map(\.licence) == ["Apache License 2.0", "MIT", "MIT", "MIT", "MIT", "MIT"])
     }
 
     @Test func parsesSectionsAndTakesTheFirstLicenceHeading() {

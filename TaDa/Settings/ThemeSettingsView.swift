@@ -1,4 +1,4 @@
-// Settings ▸ Themes: the appearance, the theme set (or a scheme per appearance), previews of the pair
+// Settings ▸ Themes: the appearance, a scheme per appearance when chosen, previews of the pair
 // and the bundled sets.
 #if os(macOS)
 import SwiftUI
@@ -20,8 +20,8 @@ struct ThemeSettingsView: View {
                         .font(.system(size: 12))
                         .foregroundStyle(theme.color(\.muted))
                 }
-                HStack(spacing: 12) {
-                    if model.usesSchemePerAppearance {
+                if model.usesSchemePerAppearance {
+                    HStack(spacing: 12) {
                         label("Light scheme")
                         ThemeMenu(title: "Light scheme", selection: model.lightScheme.name, options: Theme.all.map(\.name)) {
                             model.lightScheme = Theme.named($0) ?? model.lightScheme
@@ -35,12 +35,6 @@ struct ThemeSettingsView: View {
                             model.darkScheme = Theme.named($0) ?? model.darkScheme
                         }
                         .frame(maxWidth: 200)
-                    } else {
-                        label("Theme set")
-                        ThemeMenu(title: "Theme set", selection: model.themeSet.name, options: ThemeSet.all.map(\.name)) {
-                            model.choose(ThemeSet.named($0) ?? model.themeSet)
-                        }
-                        .frame(width: 220)
                     }
                 }
                 Toggle("Use a different scheme for each appearance", isOn: $model.usesSchemePerAppearance)
@@ -56,7 +50,7 @@ struct ThemeSettingsView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 SectionLabel(title: "Bundled theme sets")
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 8), spacing: 8) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
                     ForEach(ThemeSet.all) { set in
                         ThemeSetButton(set: set, selected: !model.usesSchemePerAppearance && set == model.themeSet) {
                             model.choose(set)
