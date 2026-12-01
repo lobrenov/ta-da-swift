@@ -51,11 +51,7 @@ struct AreaBrowserView: View {
                 }
                 Spacer(minLength: 12)
                 GroupFilterButton(model: model, list: .project, domain: .area(area.path), items: files)
-                Button { model.selection = area.path } label: {
-                    Label("Open area file", systemImage: "doc")
-                }
-                .buttonStyle(ActionButtonStyle(height: 28))
-                .fixedSize()
+                OpenFileButton(label: "Open area file") { model.selection = area.path }
             }
             Text("^[\(projects) project](inflect: true) · ^[\(tasks) task](inflect: true)")
                 .font(.system(size: 11.5))
