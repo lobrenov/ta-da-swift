@@ -261,7 +261,7 @@ private struct AgendaRepeats: View {
     }
 }
 
-/// A day's or a week's note: as a card with its checkbox lines and first paragraph when `isInline`, else as a row with
+/// A day's or a week's note: as a card with its subtask lines and first paragraph when `isInline`, else as a row with
 /// its first paragraph; or, with no note, the row that starts it. Each opens the file.
 private struct AgendaNote: View {
     let model: AppModel
@@ -278,7 +278,7 @@ private struct AgendaNote: View {
     var body: some View {
         Group {
             if let note, isInline {
-                AgendaNoteCard(model: model, note: note, name: name, systemImage: isDay ? "doc.text" : "calendar")
+                card(note)
             } else if let note {
                 row(note)
             } else {
@@ -287,6 +287,34 @@ private struct AgendaNote: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 10)
+    }
+
+    private func card(_ note: Item) -> some View {
+        let boxes = note.subtasks
+        return SubtaskCardView(model: model, path: note.path, lines: model.index.noteSubtasks(in: note),
+                               context: isDay ? .agendaDay : .agendaWeek) {
+            Button { nav.push(.file(note.path)) } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 10) {
+                        Image(systemName: isDay ? "doc.text" : "calendar").scaledFont(size: 17).foregroundStyle(theme.color(\.muted)).accessibilityHidden(true)
+                        Text(name).scaledFont(size: 15, weight: .semibold).foregroundStyle(theme.color(\.strong))
+                        Spacer(minLength: 8)
+                        if boxes.total > 0 {
+                            Text("\(boxes.done)/\(boxes.total)").scaledFont(size: 13).foregroundStyle(theme.color(\.muted))
+                        }
+                        Image(systemName: "chevron.right").scaledFont(size: 13, weight: .semibold).foregroundStyle(theme.color(\.muted))
+                            .accessibilityHidden(true)
+                    }
+                    if let summary = note.summary {
+                        Text(summary).scaledFont(size: 15).foregroundStyle(theme.color(\.muted)).lineLimit(1)
+                    }
+                }
+                .frame(minHeight: 36, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open the \(name.lowercased()), \(boxes.done) of \(boxes.total) done")
+        }
     }
 
     private func row(_ note: Item) -> some View {
@@ -341,86 +369,6 @@ private struct AgendaNote: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Start the \(name.lowercased()) \(file)")
-    }
-}
-
-/// A note drawn in the page: its name and checkbox count, its checkbox lines, then its first paragraph.
-private struct AgendaNoteCard: View {
-    let model: AppModel
-    let note: Item
-    let name: String
-    let systemImage: String
-    @State private var loaded: [NoteBoxLine]?
-    @Environment(PhoneNavigation.self) private var nav
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        let boxes = note.subtasks
-        Button { nav.push(.file(note.path)) } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 10) {
-                    Image(systemName: systemImage).scaledFont(size: 17).foregroundStyle(theme.color(\.muted)).accessibilityHidden(true)
-                    Text(name).scaledFont(size: 15, weight: .semibold).foregroundStyle(theme.color(\.strong))
-                    Spacer(minLength: 8)
-                    if boxes.total > 0 {
-                        Text("\(boxes.done)/\(boxes.total)").scaledFont(size: 13).foregroundStyle(theme.color(\.muted))
-                    }
-                    Image(systemName: "chevron.right").scaledFont(size: 13, weight: .semibold).foregroundStyle(theme.color(\.muted))
-                        .accessibilityHidden(true)
-                }
-                .padding(.top, 10)
-                .padding(.bottom, 6)
-                VStack(alignment: .leading, spacing: 0) {
-                    if let lines = model.cachedBoxLines(of: note) ?? loaded {
-                        ForEach(lines.indices, id: \.self) { line(lines[$0]) }
-                    } else {
-                        // Room for the lines until they're read, so nothing below moves.
-                        ForEach(0..<NoteBoxLine.count(of: note.checkboxes), id: \.self) { _ in Color.clear.scaledMinHeight(26) }
-                    }
-                    if let summary = note.summary {
-                        Text(summary).scaledFont(size: 15).foregroundStyle(theme.color(\.muted)).lineLimit(1).padding(.top, 4)
-                    }
-                }
-                .padding(.leading, 29)
-                .padding(.bottom, 12)
-            }
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.color(\.side), in: .rect(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(theme.color(\.border)))
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Open the \(name.lowercased()), \(boxes.done) of \(boxes.total) done")
-        .task(id: note) { loaded = await model.boxLines(of: note) }
-    }
-
-    private func line(_ line: NoteBoxLine) -> some View {
-        let tint: KeyPath<Theme, PlatformColor> = switch line.state {
-        case .done: \.done
-        case .doing: \.doing
-        case .open: \.muted
-        }
-        return HStack(spacing: 9) {
-            RoundedRectangle(cornerRadius: 4)
-                .strokeBorder(theme.color(tint), lineWidth: 1.5)
-                .background(line.state == .done ? theme.color(tint) : .clear, in: .rect(cornerRadius: 4))
-                .frame(width: 16, height: 16)
-                .overlay {
-                    switch line.state {
-                    case .done: Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy)).foregroundStyle(theme.color(\.bg))
-                    case .doing: RoundedRectangle(cornerRadius: 1.5).fill(theme.color(tint)).frame(width: 6, height: 6)
-                    case .open: EmptyView()
-                    }
-                }
-                .accessibilityHidden(true)
-            Text(line.text)
-                .scaledFont(size: 15)
-                .strikethrough(line.state == .done)
-                .foregroundStyle(theme.color(line.state == .done ? \.muted : \.fg))
-                .lineLimit(1)
-        }
-        .scaledMinHeight(26)
     }
 }
 #endif

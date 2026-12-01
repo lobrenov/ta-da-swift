@@ -41,6 +41,11 @@ extension VaultIndex {
         }
     }
 
+    /// The listed lines of one file, in file order.
+    public func noteSubtasks(in item: Item) -> [Checkbox] {
+        item.checkboxes.filter { isListed($0, in: item) }
+    }
+
     /// Every project's and area's cards at once, by the parent's path, as `noteSubtasks(parent:)` gives them, in one pass.
     public func noteSubtasksByParent() -> [String: [SubtaskCard]] {
         var resolved: [String: String?] = [:]

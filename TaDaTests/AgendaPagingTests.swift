@@ -67,21 +67,6 @@ struct AgendaPagingTests {
         #expect(weeks == AgendaPaging.weeks(today: today) && weeks.count == 2 * AgendaPaging.weekReach + 1)
     }
 
-    @Test func boxLinesTakeOpenAndDoneBoxesInOrder() throws {
-        let text = "---\ntags: []\n---\n## Plan\n\n- [x] Call the bank\n- [/] Draft the Starfall rules\n- [-] Dropped\n- [ ] Book the Kombi’s roadworthy\n  - [ ] Nested\n"
-        let item = try #require(Item(parsing: text, path: "Daily/2026-10-02.md"))
-        let lines = NoteBoxLine.lines(in: text, boxes: item.checkboxes)
-        #expect(lines == [NoteBoxLine(text: "Call the bank", state: .done), NoteBoxLine(text: "Draft the Starfall rules", state: .doing),
-                          NoteBoxLine(text: "Book the Kombi’s roadworthy", state: .open), NoteBoxLine(text: "Nested", state: .open)])
-        #expect(NoteBoxLine.count(of: item.checkboxes) == 4, "the cancelled box takes no room")
-        #expect(NoteBoxLine.lines(in: "", boxes: item.checkboxes).isEmpty)
-
-        let many = (1...9).map { "- [ ] Box \($0)\n" }.joined()
-        let long = try #require(Item(parsing: many, path: "Daily/2026-10-03.md"))
-        #expect(NoteBoxLine.count(of: long.checkboxes) == NoteBoxLine.limit)
-        #expect(NoteBoxLine.lines(in: many, boxes: long.checkboxes).count == NoteBoxLine.limit)
-    }
-
     @Test func swipingByWeekMovesSevenDaysOrAWeek() {
         #expect(AgendaPaging.selection(stepping: 1, byMonth: false, from: day("2026-10-02")) == day("2026-10-09"))
         #expect(AgendaPaging.selection(stepping: -1, byMonth: false, from: day("2026-01-02")) == day("2025-12-26"), "across a year")

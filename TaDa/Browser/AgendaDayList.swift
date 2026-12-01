@@ -132,12 +132,11 @@ private struct AgendaRepeats: View {
     }
 }
 
-/// A day's or week's note as one row: its name, file and first paragraph, and its checkboxes; or, with no note, the
+/// A day's or week's note as one card: its name and first paragraph, and its subtask lines as the From notes cards draw them; or, with no note, the
 /// row that starts it.
 struct AgendaNoteRow: View {
     let model: AppModel
     let period: AppModel.AgendaSelection
-    @State private var loaded: [NoteBoxLine]?
     @Environment(\.theme) private var theme
 
     private var isDay: Bool { if case .day = period { true } else { false } }
@@ -169,78 +168,41 @@ struct AgendaNoteRow: View {
         let boxes = note.subtasks
         let open = model.index.openCheckboxCount(note)
         let past = if case let .day(day) = period { day < model.today } else { false }
-        return Button { model.selection = note.path } label: {
-            HStack(alignment: .top, spacing: 10) {
-                NoteIcon().padding(.top, 1)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(isDay ? "Daily note" : "Week note").font(.system(size: 13.5, weight: .semibold)).foregroundStyle(theme.color(\.strong))
-                    if let lines = model.cachedBoxLines(of: note) ?? loaded {
-                        ForEach(lines.indices, id: \.self) { boxLine(lines[$0]) }
-                    } else {
-                        // Room for the lines until they're read, so nothing below moves.
-                        ForEach(0..<NoteBoxLine.count(of: note.checkboxes), id: \.self) { _ in Color.clear.frame(height: 20) }
+        return SubtaskCardView(model: model, path: note.path, lines: model.index.noteSubtasks(in: note),
+                               context: isDay ? .agendaDay : .agendaWeek, selected: selected) {
+            Button { model.selection = note.path } label: {
+                HStack(alignment: .top, spacing: 10) {
+                    NoteIcon().padding(.top, 1)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(isDay ? "Daily note" : "Week note").font(.system(size: 13.5, weight: .semibold)).foregroundStyle(theme.color(\.strong))
+                        if let summary = note.summary {
+                            Text(summary).font(.system(size: 11.5)).foregroundStyle(theme.color(\.muted)).lineLimit(1)
+                        }
                     }
-                    if let summary = note.summary {
-                        Text(summary).font(.system(size: 11.5)).foregroundStyle(theme.color(\.muted)).lineLimit(1)
+                    Spacer(minLength: 8)
+                    if past, open > 0 {
+                        HStack(spacing: 4) {
+                            Circle().fill(theme.color(\.due)).frame(width: 5, height: 5)
+                            Text("\(open) open")
+                        }
+                        .font(.system(size: 11))
+                        .foregroundStyle(theme.color(\.strong))
+                        .padding(.horizontal, 7)
+                        .frame(height: 18)
+                        .background(theme.dueFill, in: .capsule)
+                    } else if boxes.total > 0 {
+                        Text("\(boxes.done)/\(boxes.total)").font(.system(size: 11.5)).foregroundStyle(theme.color(\.muted))
                     }
+                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(theme.color(\.muted))
+                        .padding(.top, 2)
+                        .accessibilityHidden(true)
                 }
-                Spacer(minLength: 8)
-                if past, open > 0 {
-                    HStack(spacing: 4) {
-                        Circle().fill(theme.color(\.due)).frame(width: 5, height: 5)
-                        Text("\(open) open")
-                    }
-                    .font(.system(size: 11))
-                    .foregroundStyle(theme.color(\.strong))
-                    .padding(.horizontal, 7)
-                    .frame(height: 18)
-                    .background(theme.dueFill, in: .capsule)
-                } else if boxes.total > 0 {
-                    Text("\(boxes.done)/\(boxes.total)").font(.system(size: 11.5)).foregroundStyle(theme.color(\.muted))
-                }
-                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(theme.color(\.muted))
-                    .padding(.top, 2)
-                    .accessibilityHidden(true)
+                .contentShape(.rect)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.color(selected ? \.surface : \.side), in: .rect(cornerRadius: 7))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(theme.color(\.border)))
-            .contentShape(.rect)
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(isDay ? "Daily note" : "Week note"), \(file)")
+            .accessibilityAddTraits(selected ? .isSelected : [])
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(isDay ? "Daily note" : "Week note"), \(file)")
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .task(id: note) { loaded = await model.boxLines(of: note) }
-    }
-
-    private func boxLine(_ line: NoteBoxLine) -> some View {
-        let tint: KeyPath<Theme, PlatformColor> = switch line.state {
-        case .done: \.done
-        case .doing: \.doing
-        case .open: \.muted
-        }
-        return HStack(spacing: 7) {
-            RoundedRectangle(cornerRadius: 3.5)
-                .strokeBorder(theme.color(tint), lineWidth: 1.5)
-                .background(line.state == .done ? theme.color(tint) : .clear, in: .rect(cornerRadius: 3.5))
-                .frame(width: 13, height: 13)
-                .overlay {
-                    switch line.state {
-                    case .done: Image(systemName: "checkmark").font(.system(size: 7.5, weight: .heavy)).foregroundStyle(theme.color(\.bg))
-                    case .doing: RoundedRectangle(cornerRadius: 1.5).fill(theme.color(tint)).frame(width: 5, height: 5)
-                    case .open: EmptyView()
-                    }
-                }
-                .accessibilityHidden(true)
-            Text(line.text)
-                .font(.system(size: 13))
-                .strikethrough(line.state == .done)
-                .foregroundStyle(theme.color(line.state == .done ? \.muted : \.fg))
-                .lineLimit(1)
-        }
-        .frame(minHeight: 20)
     }
 }
 

@@ -162,3 +162,19 @@ private func day(_ text: String) -> LocalDate { LocalDate(text)! }
     }
     #expect(Set(byParent.keys) == ["Ta Da/projects/Ta Da MVP.md", "Ta Da/areas/Work.md"])
 }
+
+@Test func aNotesListedLinesAreItsOpenUnnestedUnquotedBoxesInFileOrder() throws {
+    let index = vault()
+    let standup = try #require(index["Meetings/Standup.md"])
+    #expect(index.noteSubtasks(in: standup).map(\.title) == [
+        "Loose", "Doing", "Overdue", "Both", "Unresolved", "Unresolved but dated", "Parent with nest", "Two dates >2026-10-02",
+        "Logged parent", "Logged parent but dated",
+    ])
+    #expect(try index.noteSubtasks(in: #require(index["Daily/A note.md"])).map(\.title) == ["Dated", "Another"])
+}
+
+@Test func aLoggedOrClosedFileListsNoLines() throws {
+    let index = vault()
+    #expect(try index.noteSubtasks(in: #require(index["Ta Da/logbook/2026-09/Old project.md"])).isEmpty)
+    #expect(try index.noteSubtasks(in: #require(index["Ta Da/tasks/Finished.md"])).isEmpty)
+}
