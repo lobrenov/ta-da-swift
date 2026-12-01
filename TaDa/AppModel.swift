@@ -603,6 +603,32 @@ import UIKit
         await openVault(bookmark)
     }
 
+    /// The Ta Da folder's iCloud container.
+    nonisolated static let taDaContainerID = "iCloud.com.lobrenov.TaDa"
+    /// The container's folder name under `Mobile Documents`.
+    nonisolated static let taDaContainerFolder = taDaContainerID.replacingOccurrences(of: ".", with: "~")
+
+    /// The Ta Da folder's container, or nil without iCloud. Tests replace it.
+    @ObservationIgnored var taDaContainer: @Sendable () async -> URL? = {
+        await Task.detached { FileManager.default.url(forUbiquityContainerIdentifier: AppModel.taDaContainerID) }.value
+    }
+
+    /// Opens the Ta Da folder, the container's `Documents`, making it if it's missing.
+    func useTaDaFolder() async {
+        guard let container = await taDaContainer() else {
+            state = .failed("Sign in to iCloud to use the Ta Da folder.")
+            return
+        }
+        let documents = container.appending(path: "Documents", directoryHint: .isDirectory)
+        do {
+            try await Task.detached { try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true) }.value
+        } catch {
+            state = .failed(Self.couldNot("make the Ta Da folder", error))
+            return
+        }
+        await choose(documents)
+    }
+
     /// Opens a remembered folder. The caller offers the folder picker for a missing one.
     func switchVault(to remembered: RememberedVault) async {
         guard !remembered.isMissing, !remembered.isOpen else { return }
@@ -3245,7 +3271,8 @@ import UIKit
 
     var folderDisplayName: String { vault.map { Self.displayName(for: $0.root) } ?? "" }
 
-    /// "iCloud Drive/Ta Da" or "Obsidian/Personal" for folders in iCloud Drive, otherwise the folder's name.
+    /// "iCloud Drive/Work" or "Obsidian/Personal" for folders in iCloud Drive (the Ta Da folder is "iCloud Drive/Ta Da"),
+    /// otherwise the folder's name.
     static func displayName(for root: URL) -> String {
         let components = root.pathComponents
         if let mobile = components.firstIndex(of: "Mobile Documents"), mobile + 1 < components.count {
@@ -3253,6 +3280,9 @@ import UIKit
             let rest = components.dropFirst(mobile + 2)
             if container == "com~apple~CloudDocs" { return (["iCloud Drive"] + rest).joined(separator: "/") }
             if container.hasSuffix("~obsidian"), rest.first == "Documents" { return (["Obsidian"] + rest.dropFirst()).joined(separator: "/") }
+            if container == taDaContainerFolder {
+                return rest.first == "Documents" ? (["iCloud Drive", "Ta Da"] + rest.dropFirst()).joined(separator: "/") : "iCloud Drive"
+            }
         }
         return root.lastPathComponent
     }

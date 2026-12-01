@@ -657,6 +657,9 @@ struct AppModelTests {
     @Test(arguments: [
         ("/Users/me/Library/Mobile Documents/com~apple~CloudDocs/Ta Da", "iCloud Drive/Ta Da"),
         ("/Users/me/Library/Mobile Documents/iCloud~md~obsidian/Documents/Personal", "Obsidian/Personal"),
+        ("/Users/me/Library/Mobile Documents/iCloud~com~lobrenov~TaDa/Documents", "iCloud Drive/Ta Da"),
+        ("/Users/me/Library/Mobile Documents/iCloud~com~lobrenov~TaDa/Documents/Work", "iCloud Drive/Ta Da/Work"),
+        ("/Users/me/Library/Mobile Documents/iCloud~com~lobrenov~TaDa", "iCloud Drive"),
         ("/Users/me/Projects/Ta Da/SampleVault", "SampleVault"),
     ])
     func folderNamesReadLikeFinder(_ path: String, _ expected: String) {

@@ -1,4 +1,4 @@
-// First run, or the saved folder is gone: pick the folder that holds the task and project files.
+// First run, or the saved folder is gone: the Ta Da folder, or a folder the user picks.
 import SwiftUI
 import UniformTypeIdentifiers
 #if os(macOS)
@@ -9,6 +9,7 @@ struct FolderPickerView: View {
     let model: AppModel
     @Environment(\.theme) private var theme
     @State private var isPicking = false
+    @State private var hasICloud = FileManager.default.ubiquityIdentityToken != nil
 
     var body: some View {
         VStack(spacing: 16) {
@@ -19,7 +20,7 @@ struct FolderPickerView: View {
             Text("Ta Da")
                 .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(theme.color(\.strong))
-            Text("Choose the folder that holds your tasks and projects. Ta Da reads the markdown files whose frontmatter says `type: task` or `type: project`, and leaves every other file alone.")
+            Text("Keep your tasks on their own in the Ta Da folder in iCloud Drive, or choose a folder, such as an Obsidian vault, to keep them beside your notes. Ta Da reads the markdown files whose frontmatter says `type: task` or `type: project`, and leaves every other file alone.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(theme.color(\.fg))
                 .frame(maxWidth: 420)
@@ -29,21 +30,41 @@ struct FolderPickerView: View {
                     .foregroundStyle(theme.color(\.deadline))
                     .frame(maxWidth: 420)
             }
-            Button("Choose Folder…") { isPicking = true }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.color(\.accent))
-                .controlSize(.large)
-                .keyboardShortcut(.defaultAction)
+            VStack(spacing: 10) {
+                Button { Task { await model.useTaDaFolder() } } label: { Text("Use the Ta Da Folder").frame(width: 200) }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(!hasICloud)
+                if !hasICloud {
+                    Text("Sign in to iCloud to use the Ta Da folder.")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(theme.color(\.muted))
+                }
+                Button { isPicking = true } label: { Text("Choose Folder…").frame(width: 200) }
+                    .buttonStyle(.bordered)
+            }
+            .tint(theme.color(\.accent))
+            .controlSize(.large)
         }
         .font(.system(size: 13))
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.color(\.bg))
         .folderImporter(isPresented: $isPicking, model: model)
+        .watchesICloud($hasICloud)
     }
 }
 
 extension View {
+    /// Keeps `hasICloud` to whether an iCloud account is signed in, for Use the Ta Da Folder.
+    func watchesICloud(_ hasICloud: Binding<Bool>) -> some View {
+        task {
+            for await _ in NotificationCenter.default.notifications(named: .NSUbiquityIdentityDidChange) {
+                hasICloud.wrappedValue = FileManager.default.ubiquityIdentityToken != nil
+            }
+        }
+    }
+
     /// The system folder picker, with New Folder (on iPhone, in its ••• menu); the chosen folder replaces the current one.
     func folderImporter(isPresented: Binding<Bool>, model: AppModel) -> some View {
         #if os(macOS)

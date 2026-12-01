@@ -527,10 +527,11 @@ struct PhoneTrashScreen: View {
 
 // MARK: Onboarding
 
-/// First run, or the saved folder is gone: what Ta Da does with a folder, and Choose Folder.
+/// First run, or the saved folder is gone: what Ta Da does with a folder, Use the Ta Da Folder and Choose Folder.
 struct PhoneOnboardingView: View {
     let model: AppModel
     @State private var isPicking = false
+    @State private var hasICloud = FileManager.default.ubiquityIdentityToken != nil
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -552,11 +553,11 @@ struct PhoneOnboardingView: View {
                 }
                 VStack(alignment: .leading, spacing: 20) {
                     feature("folder", \.accent, "Your folder, your files",
-                            "Pick a folder on iCloud Drive. One inside your Obsidian vault works too.")
+                            "The Ta Da folder in iCloud Drive keeps your tasks on their own. Or choose a folder, such as an Obsidian vault, to keep them beside your notes.")
                     feature("doc.text", \.link, "Plain markdown",
                             "Frontmatter holds status and dates. Ta Da edits only the lines it changes.")
                     feature("icloud", \.done, "Same tasks on your Mac",
-                            "iCloud Drive keeps the folder in step with Ta Da on macOS.")
+                            "iCloud Drive, or your own syncing service, keeps your files in sync.")
                 }
                 if case let .failed(message) = model.state {
                     Text(message)
@@ -568,16 +569,30 @@ struct PhoneOnboardingView: View {
             .padding(.horizontal, 32)
         }
         .safeAreaInset(edge: .bottom) {
-            Button { isPicking = true } label: {
-                Text("Choose Folder…").scaledFont(size: 17, weight: .semibold).frame(maxWidth: .infinity, minHeight: 36)
+            VStack(spacing: 10) {
+                Button { Task { await model.useTaDaFolder() } } label: {
+                    Text("Use the Ta Da Folder").scaledFont(size: 17, weight: .semibold).frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.glassProminent)
+                .disabled(!hasICloud)
+                if !hasICloud {
+                    Text("Sign in to iCloud to use the Ta Da folder.")
+                        .scaledFont(size: 13)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(theme.color(\.muted))
+                }
+                Button { isPicking = true } label: {
+                    Text("Choose Folder…").scaledFont(size: 17, weight: .semibold).frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.glass)
             }
-            .buttonStyle(.glassProminent)
             .tint(theme.color(\.accent))
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
         }
         .background(theme.color(\.bg))
         .folderImporter(isPresented: $isPicking, model: model)
+        .watchesICloud($hasICloud)
     }
 
     private func feature(_ symbol: String, _ tint: KeyPath<Theme, PlatformColor>, _ title: String, _ text: String) -> some View {

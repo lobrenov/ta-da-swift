@@ -4,7 +4,7 @@ import TaDaCore
 
 struct RememberedVault: Identifiable, Equatable {
     let bookmark: Data
-    /// The folder's name.
+    /// The folder's name; "Ta Da" for the Ta Da folder.
     let name: String
     /// Where the folder is: "On My iPhone", or its parent as `AppModel.displayName(for:)` names it ("iCloud Drive",
     /// "Obsidian/Personal", or the parent folder's name).
@@ -27,7 +27,7 @@ struct RememberedVault: Identifiable, Equatable {
             ?? URL.resourceValues(forKeys: [.pathKey], fromBookmarkData: bookmark)?.path.map { URL(filePath: $0) }
             ?? URL(filePath: "/")
         path = folder.resolvingSymlinksInPath().path
-        name = folder.lastPathComponent
+        name = path.hasSuffix("/\(AppModel.taDaContainerFolder)/Documents") ? "Ta Da" : folder.lastPathComponent
         location = path.contains("/File Provider Storage/") ? "On My iPhone" : AppModel.displayName(for: folder.deletingLastPathComponent())
         isInICloud = path.contains("/Mobile Documents/")
         isOpen = path == openPath
