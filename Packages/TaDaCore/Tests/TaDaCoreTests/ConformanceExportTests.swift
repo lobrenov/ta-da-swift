@@ -233,9 +233,12 @@ private func b1Queries(_ vault: LoadedVault) -> [String: Any] {
 
 private func json(_ cards: [SubtaskCard]) -> [[String: Any]] {
     cards.map { card in
-        ["path": card.path, "lines": card.lines.map { ["lineIndex": $0.lineIndex, "text": $0.text, "due": orNull($0.due?.description),
-                                                       "parent": orNull($0.parent)] as [String: Any] }]
+        ["path": card.path, "lines": json(card.lines)]
     }
+}
+
+private func json(_ lines: [Checkbox]) -> [[String: Any]] {
+    lines.map { ["lineIndex": $0.lineIndex, "text": $0.text, "due": orNull($0.due?.description), "parent": orNull($0.parent)] as [String: Any] }
 }
 
 private func subtaskQueries(_ vault: LoadedVault) -> [String: Any] {
@@ -250,6 +253,8 @@ private func subtaskQueries(_ vault: LoadedVault) -> [String: Any] {
         "subtasksIn": Dictionary(uniqueKeysWithValues: parents.map { ($0.path, json(index.noteSubtasks(parent: $0)) as Any) }),
         "subtasksLoose": json(index.looseNoteSubtasks()),
         "subtasksByParent": Dictionary(uniqueKeysWithValues: index.noteSubtasksByParent().map { ($0.key, json($0.value) as Any) }),
+        "subtasksOfFile": Dictionary(uniqueKeysWithValues: index.items.values.filter { !$0.checkboxes.isEmpty }
+            .map { ($0.path, json(index.noteSubtasks(in: $0)) as Any) }),
         "dayMarksWithoutSubtasks": index.dayMarks(from: LocalDate("2026-10-01")!, through: LocalDate("2026-10-31")!, today: today,
                                                    includingSubtasks: false).keys.sorted().map(\.description),
     ]

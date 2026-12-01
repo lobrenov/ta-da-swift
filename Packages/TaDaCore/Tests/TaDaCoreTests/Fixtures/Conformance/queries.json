@@ -625,6 +625,70 @@
           "path" : "notes/Not a task.md"
         }
       ],
+      "subtasksOfFile" : {
+        "notes/Not a task.md" : [
+          {
+            "due" : null,
+            "lineIndex" : 2,
+            "parent" : null,
+            "text" : "This is not a subtask of anything"
+          }
+        ],
+        "Periodic Notes/Daily Notes/2026-10-01.md" : [
+          {
+            "due" : null,
+            "lineIndex" : 4,
+            "parent" : null,
+            "text" : "Sketch the tab bar options"
+          }
+        ],
+        "Periodic Notes/Daily Notes/2026-10-02.md" : [
+          {
+            "due" : null,
+            "lineIndex" : 7,
+            "parent" : null,
+            "text" : "Draft the Starfall rules summary"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 8,
+            "parent" : null,
+            "text" : "Book the Kombi’s roadworthy"
+          }
+        ],
+        "Periodic Notes/Weekly Notes/2026-W40.md" : [
+          {
+            "due" : null,
+            "lineIndex" : 4,
+            "parent" : null,
+            "text" : "Ship the Today redesign"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 6,
+            "parent" : null,
+            "text" : "Run the Starfall playtest"
+          }
+        ],
+        "Ta Da/tasks/Create a system testing plan.md" : [
+
+        ],
+        "Ta Da/tasks/Live preview editor on swift-markdown-engine.md" : [
+
+        ],
+        "Ta Da/tasks/Read and write files through iCloud Drive.md" : [
+
+        ],
+        "Ta Da/tasks/Resolve the cabin payback.md" : [
+
+        ],
+        "Ta Da/tasks/Update Dan’s website for Starfall.md" : [
+
+        ],
+        "Ta Da/tasks/Update my claude.md files.md" : [
+
+        ]
+      },
       "subtasksOn" : {
         "2026-09-30" : [
 
@@ -1685,6 +1749,31 @@
           "path" : "Periodic Notes/Daily Notes/2026-10-03.md"
         }
       ],
+      "subtasksOfFile" : {
+        "Periodic Notes/Daily Notes/2026-10-03.md" : [
+          {
+            "due" : null,
+            "lineIndex" : 4,
+            "parent" : null,
+            "text" : "Mow the lawn"
+          }
+        ],
+        "Ta Da/projects/Garden.md" : [
+
+        ],
+        "Ta Da/tasks/Broken yaml.md" : [
+
+        ],
+        "Ta Da/tasks/Buy seed.md" : [
+
+        ],
+        "Ta Da/tasks/Water plants.md" : [
+
+        ],
+        "Ta Da/tasks/Windows task.md" : [
+
+        ]
+      },
       "subtasksOn" : {
         "2026-09-30" : [
 
@@ -3880,6 +3969,278 @@
           "path" : "Notes/Windows.md"
         }
       ],
+      "subtasksOfFile" : {
+        "Meetings/Standup.md" : [
+          {
+            "due" : null,
+            "lineIndex" : 4,
+            "parent" : null,
+            "text" : "Loose"
+          },
+          {
+            "due" : "2026-10-09",
+            "lineIndex" : 5,
+            "parent" : null,
+            "text" : "Doing >2026-10-09"
+          },
+          {
+            "due" : "2026-09-30",
+            "lineIndex" : 9,
+            "parent" : null,
+            "text" : "Overdue >2026-09-30"
+          },
+          {
+            "due" : "2026-10-03",
+            "lineIndex" : 10,
+            "parent" : "Ta Da MVP",
+            "text" : "Both >2026-10-03 @[[Ta Da MVP]]"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 11,
+            "parent" : "Nowhere",
+            "text" : "Unresolved @[[Nowhere]]"
+          },
+          {
+            "due" : "2026-10-02",
+            "lineIndex" : 12,
+            "parent" : "Nowhere",
+            "text" : "Unresolved but dated >2026-10-02 @[[Nowhere]]"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 13,
+            "parent" : "Ta Da MVP",
+            "text" : "Parent with nest @[[Ta Da MVP]]"
+          },
+          {
+            "due" : "2026-10-02",
+            "lineIndex" : 16,
+            "parent" : null,
+            "text" : "Under a bullet >2026-10-02"
+          },
+          {
+            "due" : "2026-10-04",
+            "lineIndex" : 23,
+            "parent" : null,
+            "text" : "Two dates >2026-10-04 >2026-10-02"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 24,
+            "parent" : "Work",
+            "text" : "Two parents @[[Work]] @[[Ta Da MVP]]"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 25,
+            "parent" : "Old project",
+            "text" : "Logged parent @[[Old project]]"
+          },
+          {
+            "due" : "2026-10-03",
+            "lineIndex" : 26,
+            "parent" : "Old project",
+            "text" : "Logged parent but dated >2026-10-03 @[[Old project]]"
+          }
+        ],
+        "Notes/Syntax.md" : [
+          {
+            "due" : null,
+            "lineIndex" : 0,
+            "parent" : null,
+            "text" : "`>2026-10-02` in code"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 1,
+            "parent" : null,
+            "text" : "a>2026-10-02 glued"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 2,
+            "parent" : null,
+            "text" : "mail@[[Work]] glued"
+          },
+          {
+            "due" : "2026-10-02",
+            "lineIndex" : 3,
+            "parent" : null,
+            "text" : ">2026-10-02 at the start"
+          },
+          {
+            "due" : "2026-10-02",
+            "lineIndex" : 4,
+            "parent" : null,
+            "text" : "Ends with a date >2026-10-02."
+          },
+          {
+            "due" : null,
+            "lineIndex" : 5,
+            "parent" : null,
+            "text" : "Bad date >2026-02-30"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 6,
+            "parent" : null,
+            "text" : "Short date >2026-10-2"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 7,
+            "parent" : null,
+            "text" : "Longer >2026-10-021"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 8,
+            "parent" : null,
+            "text" : "At sign @ [[Work]] apart"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 9,
+            "parent" : "Ta Da MVP",
+            "text" : "Alias @[[Ta Da MVP|the MVP]]"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 10,
+            "parent" : "Work",
+            "text" : "Heading @[[Work#Goals]]"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 11,
+            "parent" : "Ta Da MVP",
+            "text" : "Folder @[[Ta Da/projects/Ta Da MVP.md]]"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 12,
+            "parent" : null,
+            "text" : "Link text [[Work >2026-10-02]] and [x >2026-10-03](https://a.b/ >2026-10-04) end"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 13,
+            "parent" : "ta da mvp",
+            "text" : "Case @[[ta da mvp]]"
+          },
+          {
+            "due" : "2026-10-02",
+            "lineIndex" : 14,
+            "parent" : null,
+            "text" : "Tabbed\t>2026-10-02\tend"
+          },
+          {
+            "due" : "2026-10-02",
+            "lineIndex" : 15,
+            "parent" : null,
+            "text" : "Numbered >2026-10-02"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 16,
+            "parent" : "Work",
+            "text" : "Nested brackets [a [b] >2026-10-05 c](https://a.b) @[[Work]]"
+          },
+          {
+            "due" : "2026-10-07",
+            "lineIndex" : 17,
+            "parent" : null,
+            "text" : "Reference [text >2026-10-06][ref] >2026-10-07"
+          },
+          {
+            "due" : "2026-10-08",
+            "lineIndex" : 18,
+            "parent" : null,
+            "text" : "Spaced  >2026-10-08  twice"
+          }
+        ],
+        "Notes/Windows.md" : [
+          {
+            "due" : "2026-10-02",
+            "lineIndex" : 4,
+            "parent" : null,
+            "text" : "Windows >2026-10-02"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 6,
+            "parent" : null,
+            "text" : "Windows loose"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 7,
+            "parent" : "Work",
+            "text" : "Windows parent @[[Work]]"
+          }
+        ],
+        "Periodic Notes/Daily Notes/2026-10-02.md" : [
+          {
+            "due" : null,
+            "lineIndex" : 4,
+            "parent" : null,
+            "text" : "Plain daily line"
+          },
+          {
+            "due" : "2026-10-02",
+            "lineIndex" : 5,
+            "parent" : null,
+            "text" : "Call Sam >2026-10-02"
+          },
+          {
+            "due" : "2026-10-03",
+            "lineIndex" : 6,
+            "parent" : "Ta Da MVP",
+            "text" : "Tomorrow >2026-10-03 @[[Ta Da MVP]]"
+          }
+        ],
+        "Ta Da/logbook/2026-09/Old project.md" : [
+
+        ],
+        "Ta Da/projects/Ta Da MVP.md" : [
+          {
+            "due" : "2026-10-09",
+            "lineIndex" : 6,
+            "parent" : null,
+            "text" : "Own dated >2026-10-09"
+          },
+          {
+            "due" : null,
+            "lineIndex" : 8,
+            "parent" : "Ta Da MVP",
+            "text" : "Own to self @[[Ta Da MVP]]"
+          },
+          {
+            "due" : "2026-10-09",
+            "lineIndex" : 9,
+            "parent" : "Ta Da MVP",
+            "text" : "Own to self and dated >2026-10-09 @[[Ta Da MVP]]"
+          }
+        ],
+        "Ta Da/tasks/Draft.md" : [
+          {
+            "due" : null,
+            "lineIndex" : 7,
+            "parent" : "Work",
+            "text" : "Filed elsewhere @[[Work]]"
+          },
+          {
+            "due" : "2026-10-03",
+            "lineIndex" : 8,
+            "parent" : null,
+            "text" : "Dated here >2026-10-03"
+          }
+        ],
+        "Ta Da/tasks/Finished.md" : [
+
+        ]
+      },
       "subtasksOn" : {
         "2026-09-30" : [
           {
