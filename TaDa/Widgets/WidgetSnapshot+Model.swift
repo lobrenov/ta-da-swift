@@ -51,7 +51,7 @@ extension WidgetSnapshot.Colors {
             #endif
             return String(format: "#%02x%02x%02x", Int((red * 255).rounded()), Int((green * 255).rounded()), Int((blue * 255).rounded()))
         }
-        self.init(accent: hex(theme.accent), due: hex(theme.due), deadline: hex(theme.deadline), done: hex(theme.done),
+        self.init(accent: hex(theme.accent), link: hex(theme.link), due: hex(theme.due), deadline: hex(theme.deadline), done: hex(theme.done),
                   doing: hex(theme.doing), muted: hex(theme.muted), text: hex(theme.fg), strong: hex(theme.strong),
                   background: hex(theme.bg))
     }

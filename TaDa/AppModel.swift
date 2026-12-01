@@ -565,6 +565,9 @@ import UIKit
     }
     @ObservationIgnored private var starting: Task<Void, Never>?
 
+    /// The saved folder's bookmark, as the folder picker gave it.
+    var savedBookmark: Data? { defaults.data(forKey: Keys.bookmark) }
+
     /// Opens the saved folder if it isn't open, as when an intent launches the app, and says whether a folder is ready.
     func ready() async -> Bool {
         if state != .ready { await start() }
@@ -2590,6 +2593,11 @@ import UIKit
     func create(_ draft: QuickEntryDraft) async -> String? {
         await create(draft.text(today: today), in: draft.folder, title: draft.title,
                      taken: draft.kind == .project ? index.projectFilenames() : [])
+    }
+
+    /// Writes a share as a task in Loose tasks, in one write, as the share extension does.
+    func create(_ share: ShareInbox.Entry) async -> String? {
+        await create(ShareInbox.text(share, today: today), in: Vault.taskFolder, title: share.title)
     }
 
     /// The names `create(_:)` numbers a new file against, by kind: its folder's files, and for a project every project's.

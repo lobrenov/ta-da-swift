@@ -23,7 +23,7 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
 
     /// A scheme's colours, as `#rrggbb`.
     struct Colors: Codable, Equatable, Sendable {
-        var accent, due, deadline, done, doing, muted, text, strong, background: String
+        var accent, link, due, deadline, done, doing, muted, text, strong, background: String
     }
 
     static let appGroup = "group.com.lobrenov.TaDa"

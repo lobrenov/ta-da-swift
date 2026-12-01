@@ -18,6 +18,7 @@ Signed automatically for team `U398Z5XX5X`; each target's provisioning profile c
 
 - **TaDa** (`com.lobrenov.TaDa`): the app, for macOS and iOS. Its entitlements are `TaDa/TaDa.entitlements` on the Mac (`CODE_SIGN_ENTITLEMENTS[sdk=macosx*]`, with Sparkle's exceptions) and `TaDa/iOS/TaDa.entitlements` on iOS (`[sdk=iphone*]`); both hold the App Group `group.com.lobrenov.TaDa` and the iCloud container `iCloud.com.lobrenov.TaDa` with iCloud Documents.
 - **TaDaWidgets** (`com.lobrenov.TaDa.Widgets`, folder `TaDaWidgets/`): the WidgetKit extension, for macOS and iOS, embedded in the app. `TaDaWidgets/TaDaWidgets.entitlements` holds the App Group. It doesn't link TaDaCore: it builds `WidgetShared/` (with `TADA_WIDGETS` set) and reads the snapshot the app writes. See Widgets below.
+- **TaDaShare** (`com.lobrenov.TaDa.Share`, folder `TaDaShare/`): the share extension, for macOS and iOS, embedded in the app. `TaDaShare/TaDaShare.entitlements` holds the App Group. It links TaDaCore and builds `ShareShared/` and, of `WidgetShared/`, `WidgetSnapshot.swift` only. See Share extension below.
 - **TaDaTests** and **TaDaUITests**: the test bundles.
 
 ## Files
@@ -44,6 +45,7 @@ TaDa/
 ├── Notifications/             NotificationsStore (the Badges switch, notification access, the app icon's badge)
 ├── Intents/                   Entities (TaskEntity, ParentEntity and their queries), Intents (Add Task, Complete Task, Open Task, Open Project or Area, Show View), Shortcuts (the App Shortcuts), RemindersSchema (the Reminders assistant schema), SpotlightSync (the entities in Spotlight), FileActivity (the open file's NSUserActivity)
 ├── Widgets/                   WidgetSnapshot+Model (the model's snapshot and theme colours), WidgetSync (writes it to the App Group), WidgetOpening (the `taDa://` links)
+├── Share/                     ShareIntake (takes the share extension's inbox; on iPhone, keeps the folder's bookmark in the App Group)
 ├── QuickEntry/                Hotkey (a key and Carbon modifiers), HotkeyService (registers the global hotkey with Carbon), QuickEntryPanel (the floating panel), QuickEntryView (its content)
 ├── Updates/                   Updater: Sparkle on the Mac (see Updates below)
 ├── Sidebar/                   SidebarView: search, domains, the Tasks | Tags | Notes switch over Loose, loose projects and areas with their projects, Untagged and the tag tree, or Loose and the folder tree, folder line, Settings, New buttons; SidebarSplitView: the sidebar beside the workspace, hidden or floating in a narrow window; SidebarState: whether it is docked, hidden or floating; SidebarSwipe: the two-finger swipes that float and hide it
@@ -101,9 +103,11 @@ TaDa/
 ├── iOS/                       the iPhone app (see iPhone below)
 └── Shared/                    LocalDate display formats and month grids; PopupMenu (the panel and list the slash, checkbox, callout, file and property menus share, and `PopupField`, the menus' search field and the calendar's date field); FileMenu (right-click on an area, project, task or note, and `actionMenu` for a notes folder); AreaIcon (the cube); NoteIcon (the page); ConvertSheet (converting a note, or a task to a project); AttachmentText (the words for an image: size, type, added date, where it's embedded), AttachmentViews (the where-line, the large preview, pixel size) and CleanUpTicks (Clean Up's ticks, reasons and words), which the Mac and iPhone share; TrashConfirmationText (the delete question for an area, and the words of the attachments dialog); DeleteFilesDialog (deleting files that embed images: each image to tick); AgendaShared (a day's dots, the Agenda's motion, relative day names, a week's day summary); RepeatWording (what the status menus, rows and chips say about a repeating task, and the chips' `RepeatChipSuffix`); AgendaRepeats (the Repeats rows' pills, place and spoken label); AgendaPaging (the keys of the Agenda's pages and strip pages, and the strip's swipe and month-drag rules); NoteBoxLines (a note's checkbox lines for the iPhone's note card); CompletionDialog (completing a project with open tasks); LogbookGroup (the Logbook's groups); TaskDrag (task and note rows dragged as files onto the sidebar or into other apps, and ⌘P's, ⌘S's, ⌘D's and ⌘T's menus under a row); Buttons (the text button style and segmented control); InlineTitleField (a title renamed in place); ListGrouping (`GroupedList`: each grouped list's choices and default; section fold names; the filter menu's rows, `FilterTagChoice`); EventRow (with CalendarApp) and ReminderRow (Calendar events and reminders in the Agenda); SubtaskCards (the From notes cards); Acknowledgement (the packages and licences in Acknowledgements.txt, for Settings ▸ About); UndoToast (what was just completed, moved or deleted, with Undo); Motion (Reduce Motion's animations and transitions)
 
-WidgetShared/                  built by the app and TaDaWidgets: WidgetSnapshot (and its roll to a new day), WidgetDay (dates, labels, chips), WidgetLink,
+WidgetShared/                  built by the app and TaDaWidgets (and WidgetSnapshot by TaDaShare): WidgetSnapshot (and its roll to a new day), WidgetDay (dates, labels, chips), WidgetLink,
                                CompleteWidgetTaskIntent, ControlIntents
 TaDaWidgets/                   the extension: TaDaWidgetsBundle, WidgetProvider (timeline, palette), WidgetViews, Controls, WidgetPreviews
+ShareShared/                   built by the app and TaDaShare: ShareInbox (the inbox, a share's title and task, where it's saved)
+TaDaShare/                     the extension: ShareViewController (iOS and macOS), ShareView (SharedItem, ShareColors)
 
 Packages/TaDaCore/Sources/TaDaCore/
 ├── Model/      Item, Status, LocalDate (with ISOWeek), DatePhrase, WikiLink, Checkbox, CalloutType, Tag, RepeatRule (with Repeat), RepeatRuleNext
@@ -179,6 +183,17 @@ The app writes a `WidgetSnapshot` (JSON) to the App Group container; the extensi
 The timeline has an entry now and one at midnight, built with `rolled(to:)`: days up to the new day join Today, overdue is recomputed and the done count resets. Chips follow the Agenda's (`Row.chip(today:)`).
 
 Widgets: Today (small, medium, and the iOS Lock Screen families), Add Task (small) and Agenda (large). A row's checkbox is a `Toggle` running `CompleteWidgetTaskIntent`, which sets Done in the app (a `LiveActivityIntent` on iOS, so it runs in the app process) and syncs; the row leaves Today. Tapping elsewhere opens a `taDa://` link (`WidgetLink`: `file/<path>`, `agenda`, `new-task`), which `opensWidgetLinks` reveals once the folder is ready. Controls (iOS Control Centre, macOS): Add Task and Agenda, whose intents open the app (`.foreground`) and call `AppModel.reveal(link:)`; Agenda shows Today's open count.
+
+## Share extension
+
+Ta Da is in the share sheet for one web URL or plain text (`TaDaShare/Info.plist`). `ShareViewController` (a `UIViewController` on iOS, an `NSViewController` on the Mac) reads the item (`SharedItem.read`) and hosts `ShareView`: "Add to Ta Da", the title field, the link, Cancel and Add. The title is the page title the sharing app gives, else the URL's host; for text, the text on one line (`ShareInbox.title`). The accent and link colours come from the widgets' snapshot.
+
+Add writes the task as Siri's Add Task does (`ShareInbox.text`): in Loose tasks, the URL on its own line under the frontmatter. `ShareInbox.save` writes it to the folder or, failing that, to the inbox, never both:
+
+- **Folder** (iOS): the iPhone app keeps the open folder's saved bookmark in the group's `UserDefaults` (`vaultBookmark`), removed when no folder is ready. The extension resolves it and writes the file (`ShareInbox.addTask`); the folder watcher picks it up.
+- **Inbox**: on the Mac, or when the bookmark is missing or the write fails, one JSON file per share (`title`, `url`, `sharedAt`) in the group container's `Inbox/`.
+
+Then the extension posts the Darwin notification `com.lobrenov.TaDa.share`. `ShareIntake` (started beside `WidgetSync`) takes the inbox, oldest first, when a folder is ready, when the app becomes active and on that notification: each entry becomes a task through `AppModel.create(_:)` and is deleted once written. An entry whose task isn't written stays; with no folder open, the inbox waits.
 
 ## Quick Entry
 

@@ -57,9 +57,9 @@ struct Palette {
 
 extension WidgetSnapshot.Colors {
     /// Ayu's schemes, for a widget with no snapshot and for previews.
-    static let ayuLight = Self(accent: "#3096dc", due: "#b88435", deadline: "#e56a6b", done: "#5ba038", doing: "#3ca07f",
+    static let ayuLight = Self(accent: "#3096dc", link: "#9e75c7", due: "#b88435", deadline: "#e56a6b", done: "#5ba038", doing: "#3ca07f",
                                muted: "#686868", text: "#5c6166", strong: "#333538", background: "#f8f9fa")
-    static let ayuMirage = Self(accent: "#6dcbfa", due: "#facc6e", deadline: "#ed8274", done: "#87d96c", doing: "#90e1c6",
+    static let ayuMirage = Self(accent: "#6dcbfa", link: "#dabafa", due: "#facc6e", deadline: "#ed8274", done: "#87d96c", doing: "#90e1c6",
                                 muted: "#8e8e8d", text: "#cccac2", strong: "#e3e2dd", background: "#1f2430")
 }
 

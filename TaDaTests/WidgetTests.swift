@@ -61,7 +61,7 @@ struct WidgetSnapshotTests {
         let model = await folder.model()
         model.choose(try #require(ThemeSet.named("Ayu")))
         let snapshot = model.widgetSnapshot
-        #expect(snapshot.light == WidgetSnapshot.Colors(accent: "#3096dc", due: "#b88435", deadline: "#e56a6b", done: "#5ba038",
+        #expect(snapshot.light == WidgetSnapshot.Colors(accent: "#3096dc", link: "#9e75c7", due: "#b88435", deadline: "#e56a6b", done: "#5ba038",
                                                         doing: "#3ca07f", muted: "#686868", text: "#5c6166", strong: "#333538",
                                                         background: "#f8f9fa"))
         #expect(snapshot.dark.accent == "#6dcbfa")

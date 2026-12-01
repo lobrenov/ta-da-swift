@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var quickEntry = QuickEntryPanel(model: model)
     private lazy var spotlight = SpotlightSync(model: model)
     private lazy var widgets = WidgetSync(model: model)
+    private lazy var shares = ShareIntake(model: model)
 
     override init() {
         super.init()
@@ -49,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotkeys.onPress = { [weak self] in self?.hotkeyPressed() }
         spotlight.start()
         widgets.start()
+        shares.start()
         registerHotkey()
         observeNewTask()
     }
@@ -93,6 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidBecomeActive(_ notification: Notification) {
         // Catches anything the folder watcher missed (or everything, if it couldn't start).
         Task { await model.refresh() }
+        Task { await shares.intake() }
         // Calendar or Reminders access may have changed in System Settings.
         model.integrations.refresh()
         // So could badges.
@@ -124,6 +127,7 @@ struct TaDaApp: App {
     @State private var model: AppModel
     private let spotlight: SpotlightSync
     private let widgets: WidgetSync
+    private let shares: ShareIntake
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -136,6 +140,8 @@ struct TaDaApp: App {
         self.widgets = widgets
         AppDependencyManager.shared.add { widgets }
         widgets.start()
+        shares = ShareIntake(model: model, bookmarks: UserDefaults(suiteName: WidgetSnapshot.appGroup))
+        shares.start()
     }
 
     var body: some Scene {
@@ -157,6 +163,7 @@ struct TaDaApp: App {
                 model.integrations.refresh()
                 Task { await model.notifications.refresh() }
                 Task { await model.becomeActive() }
+                Task { await shares.intake() }
             case .inactive:
                 if let document = model.document { Task { await model.save(document) } }
             case .background:

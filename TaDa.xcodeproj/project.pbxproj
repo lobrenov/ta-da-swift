@@ -10,6 +10,8 @@
 		07791A6430BD10C600D09CD3 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 07791A6330BD10C600D09CD3 /* WidgetKit.framework */; };
 		07791A6630BD10C600D09CD3 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 07791A6530BD10C600D09CD3 /* SwiftUI.framework */; };
 		07791A7130BD10C800D09CD3 /* TaDaWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 07791A6130BD10C600D09CD3 /* TaDaWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		07FC392830BD4253006AC73B /* TaDaShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 07FC391E30BD4253006AC73B /* TaDaShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		07FC393030BD4253006AC73B /* TaDaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 07FC393130BD4253006AC73B /* TaDaCore */; };
 		2B593608306FCE4600D4BBDB /* TaDaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2B593607306FCE4600D4BBDB /* TaDaCore */; };
 		2B59360B306FCF3A00D4BBDB /* MarkdownEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 2B59360A306FCF3A00D4BBDB /* MarkdownEngine */; };
 		2B59360D306FD00100D4BBDB /* Packages/TaDaCore/Sources/TaDaCoreTesting/GeneratedVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B59360C306FD00100D4BBDB /* Packages/TaDaCore/Sources/TaDaCoreTesting/GeneratedVault.swift */; };
@@ -23,6 +25,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 07791A6030BD10C600D09CD3;
 			remoteInfo = TaDaWidgets;
+		};
+		07FC392630BD4253006AC73B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2B5935CA306FCAE300D4BBDB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 07FC391D30BD4253006AC73B;
+			remoteInfo = TaDaShare;
 		};
 		2B5935E0306FCAE500D4BBDB /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -46,6 +55,7 @@
 			dstPath = "";
 			dstSubfolder = PlugIns;
 			files = (
+				07FC392830BD4253006AC73B /* TaDaShare.appex in Embed Foundation Extensions */,
 				07791A7130BD10C800D09CD3 /* TaDaWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
@@ -56,6 +66,7 @@
 		07791A6130BD10C600D09CD3 /* TaDaWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TaDaWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		07791A6330BD10C600D09CD3 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		07791A6530BD10C600D09CD3 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		07FC391E30BD4253006AC73B /* TaDaShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TaDaShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2B5935D2306FCAE300D4BBDB /* TaDa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaDa.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2B5935DF306FCAE500D4BBDB /* TaDaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaDaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2B5935E9306FCAE500D4BBDB /* TaDaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaDaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -70,6 +81,23 @@
 			);
 			target = 07791A6030BD10C600D09CD3 /* TaDaWidgets */;
 		};
+		07FC392C30BD4253006AC73B /* Exceptions for "TaDaShare" folder in "TaDaShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 07FC391D30BD4253006AC73B /* TaDaShare */;
+		};
+		07FC394130BD4253006AC73B /* Exceptions for "WidgetShared" folder in "TaDaShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CompleteWidgetTaskIntent.swift,
+				ControlIntents.swift,
+				WidgetDay.swift,
+				WidgetLink.swift,
+			);
+			target = 07FC391D30BD4253006AC73B /* TaDaShare */;
+		};
 		2B59F00D306FCF3A00D4BBDB /* Exceptions for "TaDa" folder in "TaDa" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -81,17 +109,33 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		0779A00130BD200000D09CD3 /* WidgetShared */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = WidgetShared;
-			sourceTree = "<group>";
-		};
 		07791A6730BD10C600D09CD3 /* TaDaWidgets */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				07791A7630BD10C800D09CD3 /* Exceptions for "TaDaWidgets" folder in "TaDaWidgets" target */,
 			);
 			path = TaDaWidgets;
+			sourceTree = "<group>";
+		};
+		0779A00130BD200000D09CD3 /* WidgetShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				07FC394130BD4253006AC73B /* Exceptions for "WidgetShared" folder in "TaDaShare" target */,
+			);
+			path = WidgetShared;
+			sourceTree = "<group>";
+		};
+		07FC391F30BD4253006AC73B /* TaDaShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				07FC392C30BD4253006AC73B /* Exceptions for "TaDaShare" folder in "TaDaShare" target */,
+			);
+			path = TaDaShare;
+			sourceTree = "<group>";
+		};
+		07FC394030BD4253006AC73B /* ShareShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ShareShared;
 			sourceTree = "<group>";
 		};
 		2B5935D4306FCAE300D4BBDB /* TaDa */ = {
@@ -120,6 +164,12 @@
 			files = (
 				07791A6630BD10C600D09CD3 /* SwiftUI.framework in Frameworks */,
 				07791A6430BD10C600D09CD3 /* WidgetKit.framework in Frameworks */,
+			);
+		};
+		07FC391B30BD4253006AC73B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				07FC393030BD4253006AC73B /* TaDaCore in Frameworks */,
 			);
 		};
 		2B5935CF306FCAE300D4BBDB /* Frameworks */ = {
@@ -161,6 +211,8 @@
 				2B59360C306FD00100D4BBDB /* Packages/TaDaCore/Sources/TaDaCoreTesting/GeneratedVault.swift */,
 				07791A6730BD10C600D09CD3 /* TaDaWidgets */,
 				0779A00130BD200000D09CD3 /* WidgetShared */,
+				07FC391F30BD4253006AC73B /* TaDaShare */,
+				07FC394030BD4253006AC73B /* ShareShared */,
 				07791A6230BD10C600D09CD3 /* Frameworks */,
 				2B5935D3306FCAE300D4BBDB /* Products */,
 			);
@@ -173,6 +225,7 @@
 				2B5935DF306FCAE500D4BBDB /* TaDaTests.xctest */,
 				2B5935E9306FCAE500D4BBDB /* TaDaUITests.xctest */,
 				07791A6130BD10C600D09CD3 /* TaDaWidgets.appex */,
+				07FC391E30BD4253006AC73B /* TaDaShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -199,6 +252,29 @@
 			productReference = 07791A6130BD10C600D09CD3 /* TaDaWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		07FC391D30BD4253006AC73B /* TaDaShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 07FC392B30BD4253006AC73B /* Build configuration list for PBXNativeTarget "TaDaShare" */;
+			buildPhases = (
+				07FC391A30BD4253006AC73B /* Sources */,
+				07FC391B30BD4253006AC73B /* Frameworks */,
+				07FC391C30BD4253006AC73B /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				0779A00130BD200000D09CD3 /* WidgetShared */,
+				07FC391F30BD4253006AC73B /* TaDaShare */,
+				07FC394030BD4253006AC73B /* ShareShared */,
+			);
+			name = TaDaShare;
+			packageProductDependencies = (
+				07FC393130BD4253006AC73B /* TaDaCore */,
+			);
+			productName = TaDaShare;
+			productReference = 07FC391E30BD4253006AC73B /* TaDaShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		2B5935D1306FCAE300D4BBDB /* TaDa */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2B5935F1306FCAE500D4BBDB /* Build configuration list for PBXNativeTarget "TaDa" */;
@@ -212,10 +288,12 @@
 			);
 			dependencies = (
 				07791A7030BD10C800D09CD3 /* PBXTargetDependency */,
+				07FC392730BD4253006AC73B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				2B5935D4306FCAE300D4BBDB /* TaDa */,
 				0779A00130BD200000D09CD3 /* WidgetShared */,
+				07FC394030BD4253006AC73B /* ShareShared */,
+				2B5935D4306FCAE300D4BBDB /* TaDa */,
 			);
 			name = TaDa;
 			packageProductDependencies = (
@@ -282,6 +360,9 @@
 					07791A6030BD10C600D09CD3 = {
 						CreatedOnToolsVersion = 27.2;
 					};
+					07FC391D30BD4253006AC73B = {
+						CreatedOnToolsVersion = 27.2;
+					};
 					2B5935D1306FCAE300D4BBDB = {
 						CreatedOnToolsVersion = 27.0;
 					};
@@ -318,12 +399,18 @@
 				2B5935DE306FCAE500D4BBDB /* TaDaTests */,
 				2B5935E8306FCAE500D4BBDB /* TaDaUITests */,
 				07791A6030BD10C600D09CD3 /* TaDaWidgets */,
+				07FC391D30BD4253006AC73B /* TaDaShare */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		07791A5F30BD10C600D09CD3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		07FC391C30BD4253006AC73B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -351,6 +438,11 @@
 			files = (
 			);
 		};
+		07FC391A30BD4253006AC73B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 		2B5935CE306FCAE300D4BBDB /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
@@ -374,6 +466,11 @@
 			isa = PBXTargetDependency;
 			target = 07791A6030BD10C600D09CD3 /* TaDaWidgets */;
 			targetProxy = 07791A6F30BD10C800D09CD3 /* PBXContainerItemProxy */;
+		};
+		07FC392730BD4253006AC73B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 07FC391D30BD4253006AC73B /* TaDaShare */;
+			targetProxy = 07FC392630BD4253006AC73B /* PBXContainerItemProxy */;
 		};
 		2B5935E1306FCAE500D4BBDB /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -473,6 +570,89 @@
 			};
 			name = Release;
 		};
+		07FC392930BD4253006AC73B /* Debug configuration for PBXNativeTarget "TaDaShare" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TaDaShare/TaDaShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = U398Z5XX5X;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TaDaShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Ta Da";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Leon Obrenov";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lobrenov.TaDa.Share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		07FC392A30BD4253006AC73B /* Release configuration for PBXNativeTarget "TaDaShare" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TaDaShare/TaDaShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = U398Z5XX5X;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TaDaShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Ta Da";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Leon Obrenov";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lobrenov.TaDa.Share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		2B5935EF306FCAE500D4BBDB /* Debug configuration for PBXProject "TaDa" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -507,7 +687,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 66;
+				CURRENT_PROJECT_VERSION = 67;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = U398Z5XX5X;
@@ -529,7 +709,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.46.0;
+				MARKETING_VERSION = 0.47.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -573,7 +753,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 66;
+				CURRENT_PROJECT_VERSION = 67;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = U398Z5XX5X;
@@ -589,7 +769,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.46.0;
+				MARKETING_VERSION = 0.47.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -844,6 +1024,14 @@
 			);
 			defaultConfigurationName = Release;
 		};
+		07FC392B30BD4253006AC73B /* Build configuration list for PBXNativeTarget "TaDaShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				07FC392930BD4253006AC73B /* Debug configuration for PBXNativeTarget "TaDaShare" */,
+				07FC392A30BD4253006AC73B /* Release configuration for PBXNativeTarget "TaDaShare" */,
+			);
+			defaultConfigurationName = Release;
+		};
 		2B5935CD306FCAE300D4BBDB /* Build configuration list for PBXProject "TaDa" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -905,6 +1093,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		07FC393130BD4253006AC73B /* TaDaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TaDaCore;
+		};
 		2B593607306FCE4600D4BBDB /* TaDaCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TaDaCore;
