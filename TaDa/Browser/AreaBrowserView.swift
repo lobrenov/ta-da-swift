@@ -65,7 +65,7 @@ struct AreaBrowserView: View {
     private func projectRow(_ progress: ProjectProgress) -> some View {
         let project = progress.project
         let p = project.properties
-        return Button { model.show(.project(project.path)) } label: {
+        return Button { if !model.opensInTab(project.path) { model.show(.project(project.path)) } } label: {
             HStack(spacing: 10) {
                 ProgressRing(progress)
                     .foregroundStyle(theme.color(\.accent))

@@ -73,7 +73,7 @@ struct SubtaskCards: View {
 
     private func openFile(_ path: String) {
         #if os(macOS)
-        model.selection = path
+        if !model.opensInTab(path) { model.selection = path }
         #else
         nav.push(.file(path))
         #endif

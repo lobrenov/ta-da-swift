@@ -170,7 +170,7 @@ struct AgendaNoteRow: View {
         let past = if case let .day(day) = period { day < model.today } else { false }
         return SubtaskCardView(model: model, path: note.path, lines: model.index.noteSubtasks(in: note),
                                context: isDay ? .agendaDay : .agendaWeek, selected: selected) {
-            Button { model.selection = note.path } label: {
+            Button { model.click(note.path) } label: {
                 HStack(alignment: .top, spacing: 10) {
                     NoteIcon().padding(.top, 1)
                     VStack(alignment: .leading, spacing: 3) {

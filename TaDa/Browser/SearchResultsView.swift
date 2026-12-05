@@ -29,14 +29,14 @@ struct SearchResultsView: View {
             ForEach(results) { item in
                 Group {
                     if item.properties.kind == .project {
-                        pageRow(item.title, hint: "Opens the project", open: { model.open(item.path) }) {
+                        pageRow(item.title, hint: "Opens the project", file: item.path, open: { model.open(item.path) }) {
                             ProgressRing(model.index.progress(of: item)).foregroundStyle(theme.color(\.accent))
                         } line: {
                             Text("Project")
                             StatusLabel(status: item.properties.status)
                         }
                     } else if item.properties.kind == .area {
-                        pageRow(item.title, hint: "Opens the area", open: { model.open(item.path) }) {
+                        pageRow(item.title, hint: "Opens the area", file: item.path, open: { model.open(item.path) }) {
                             AreaIcon()
                         } line: {
                             Text("Area")
@@ -77,10 +77,12 @@ struct SearchResultsView: View {
         EmptyState(systemImage: "magnifyingglass", title: "No results for “\(searched ?? "")”")
     }
 
-    /// A project, area or folder: its icon, its name over a muted `line`; a click leaves the search for its page.
-    private func pageRow(_ title: String, hint: String, open: @escaping () -> Void, @ViewBuilder icon: () -> some View,
-                         @ViewBuilder line: () -> some View) -> some View {
+    /// A project, area or folder: its icon, its name over a muted `line`; a click leaves the search for its page, and
+    /// ⌘-click or ⇧⌘-click opens a project's or area's `file` in a new tab.
+    private func pageRow(_ title: String, hint: String, file: String? = nil, open: @escaping () -> Void,
+                         @ViewBuilder icon: () -> some View, @ViewBuilder line: () -> some View) -> some View {
         Button {
+            if let file, model.opensInTab(file) { return }
             model.searchText = ""
             open()
         } label: {

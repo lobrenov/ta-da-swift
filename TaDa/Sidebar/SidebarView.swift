@@ -350,6 +350,7 @@ struct SidebarView: View {
     private func areaRow(_ area: Item) -> some View {
         let path = area.path
         return SidebarRow(selected: model.domain == .area(path) && !model.isSearching, height: 32, count: nil) {
+            if model.opensInTab(path) { return }
             model.pickProjectOrArea(.area(path))
             picked()
         } icon: {
@@ -364,6 +365,7 @@ struct SidebarView: View {
     private func projectRow(_ progress: ProjectProgress) -> some View {
         let path = progress.project.path
         return SidebarRow(selected: model.domain == .project(path) && !model.isSearching, height: 30, count: progress.open) {
+            if model.opensInTab(path) { return }
             model.pickProjectOrArea(.project(path))
             picked()
         } icon: {

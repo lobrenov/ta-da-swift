@@ -1155,6 +1155,11 @@ import UIKit
         multiSelection = []
     }
 
+    /// ⌘A in a list: picks `paths`, one opening as a plain click does.
+    func pickAll(_ paths: [String]) {
+        pick(Set(paths))
+    }
+
     /// Drops picked tasks that the list on screen no longer shows (a filter hid them, or they moved away).
     func keepPicked(in paths: [String]) {
         multiSelection.formIntersection(paths)

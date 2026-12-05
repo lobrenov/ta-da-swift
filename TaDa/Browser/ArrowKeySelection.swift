@@ -1,5 +1,6 @@
-// Selection in the browser lists. A click opens a file; in lists that allow it, shift-click picks a range and
-// ⌘-click adds or removes a task. Keys: ↑/↓ move the selection, ←/→ step the Agenda, Escape clears it, ⌫ or ⌘⌫ moves the selected file to
+// Selection in the browser lists. A click opens a file in the foreground tab; ⌘-click opens it in a new background tab
+// and ⇧⌘-click in a new foreground tab. In lists that allow it, shift-click picks a range and ⌘A picks every row; in
+// Trash and Attachments ⌘-click adds or removes a row. Keys: ↑/↓ move the selection, ←/→ step the Agenda, Escape clears it, ⌫ or ⌘⌫ moves the selected file to
 // the trash (in Trash, ⌘⌫ restores and ⌥⌘⌫ deletes forever). A key view behind each list takes the keyboard when the
 // list appears, when nothing has it and when a row is picked. Keys reach it through the responder chain, so a text
 // view (an editor, the title or the search field) with the keyboard keeps its own keys.
@@ -17,17 +18,34 @@ extension View {
 }
 
 extension AppModel {
-    /// A click on a row in the browser list on screen. Shift-click picks a range and ⌘-click adds or removes
-    /// the row, where the list allows several; otherwise the file opens (in Trash, only it is picked).
-    func click(_ path: String) {
-        let modifiers = NSEvent.modifierFlags
-        if arrowKeyList?.allowsMultipleSelection == true, modifiers.contains(.shift) {
-            extendSelection(to: path)
-        } else if arrowKeyList?.allowsMultipleSelection == true, modifiers.contains(.command) {
+    /// A click on a row in the browser list on screen. ⌘-click opens the file in a new background tab and ⇧⌘-click in
+    /// a new foreground tab (in Trash and Attachments ⌘-click adds or removes the row); shift-click picks a range,
+    /// where the list allows several; otherwise the file opens (in Trash and Attachments, only it is picked).
+    func click(_ path: String, modifiers: NSEvent.ModifierFlags = NSEvent.modifierFlags) {
+        let multiple = arrowKeyList?.allowsMultipleSelection == true
+        if opensInTab(path, modifiers: modifiers) { return }
+        if multiple, modifiers.contains(.command) {
             toggleSelection(path)
+        } else if multiple, modifiers.contains(.shift) {
+            extendSelection(to: path)
         } else {
             selectOnly(path)
         }
+    }
+
+    /// ⌘-click opens the file at `path` in a new background tab and ⇧⌘-click in a new foreground tab. False for any
+    /// other click, and in Trash and Attachments, whose rows aren't tabs.
+    func opensInTab(_ path: String, modifiers: NSEvent.ModifierFlags = NSEvent.modifierFlags) -> Bool {
+        guard modifiers.contains(.command), domain != .trash, domain != .attachments, index[path] != nil else { return false }
+        openInNewTab(path, background: !modifiers.contains(.shift))
+        return true
+    }
+
+    /// ⌘A: picks every row of the list on screen, where it allows several.
+    func pickAllInList() {
+        if domain == .attachments { return selectAllAttachments() }
+        guard let list = arrowKeyList, list.allowsMultipleSelection, !list.paths.isEmpty else { return }
+        pickAll(list.paths)
     }
 }
 
@@ -140,7 +158,7 @@ final class ListKeyView: NSView, NSMenuItemValidation {
 
     /// ⌘A in Attachments picks every image.
     override func selectAll(_ sender: Any?) {
-        if model.domain == .attachments { model.selectAllAttachments() } else { super.selectAll(sender) }
+        if model.arrowKeyList?.allowsMultipleSelection == true || model.domain == .attachments { model.pickAllInList() } else { super.selectAll(sender) }
     }
 
     /// ⌘C puts a `[[Title]]` link for each picked file on the pasteboard, in list order.

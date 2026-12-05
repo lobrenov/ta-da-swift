@@ -25,8 +25,8 @@ struct FileMenuTests {
 
     @Test func everyFileCanBeRevealedInFinderWithoutAShortcut() async {
         let model = await folder.model()
-        #expect(titles("Ta Da/tasks/One.md", model) == ["Move", "Schedule", "Set Deadline…", "Tags…", "Convert to Project…", "Reveal in Finder", "Delete"])
-        #expect(titles("Ta Da/projects/Ta Da MVP.md", model) == ["Move", "Schedule", "Set Deadline…", "Tags…", "Reveal in Finder", "Delete"])
+        #expect(titles("Ta Da/tasks/One.md", model) == ["Open in New Tab", "Open in New Background Tab", "Move", "Schedule", "Set Deadline…", "Tags…", "Convert to Project…", "Reveal in Finder", "Delete"])
+        #expect(titles("Ta Da/projects/Ta Da MVP.md", model) == ["Open in New Tab", "Open in New Background Tab", "Move", "Schedule", "Set Deadline…", "Tags…", "Reveal in Finder", "Delete"])
 
         let paths = ["Ta Da/tasks/One.md", "Ta Da/tasks/Two.md", "Ta Da/tasks/Three.md"]
         model.arrowKeyList = AppModel.ArrowKeyList(id: UUID(), paths: paths, allowsMultipleSelection: true)
@@ -46,7 +46,7 @@ struct FileMenuTests {
         try folder.write("A note\n", "Meetings/Ark.md")
         let model = await folder.model()
         let row = FileMenuAction.noteActions(for: "Meetings/Ark.md", model: model, onRow: true, at: .zero, in: NSWindow())
-        #expect(row.map(\.title) == ["Task…", "Project…", "Area…", "Tags…", "Move to Folder…",
+        #expect(row.map(\.title) == ["Open in New Tab", "Open in New Background Tab", "Task…", "Project…", "Area…", "Tags…", "Move to Folder…",
                                      "Reveal in Finder", "Move to Trash"])
         let page = FileMenuAction.noteActions(for: "Meetings/Ark.md", model: model, onRow: false, at: nil, in: nil)
         #expect(page.map(\.title) == ["Task…", "Project…", "Area…", "Reveal in Finder", "Move to Trash"])
@@ -96,7 +96,7 @@ struct FileMenuTests {
     @Test func anAreasMenuMakesFilesInItOpensItAndDeletes() async throws {
         try folder.write("---\ntype: area\n---\n", "Ta Da/areas/Home.md")
         let model = await folder.model()
-        #expect(titles("Ta Da/areas/Home.md", model) == ["New Task in Home", "New Project in Home", "Open Area File", "Tags…", "Reveal in Finder", "Delete"])
+        #expect(titles("Ta Da/areas/Home.md", model) == ["Open in New Tab", "Open in New Background Tab", "New Task in Home", "New Project in Home", "Open Area File", "Tags…", "Reveal in Finder", "Delete"])
         FileMenuAction.actions(for: "Ta Da/areas/Home.md", model: model).first { $0.title == "Open Area File" }?.run()
         #expect(model.domain == .area("Ta Da/areas/Home.md") && model.selection == "Ta Da/areas/Home.md")
     }

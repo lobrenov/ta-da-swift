@@ -1,5 +1,6 @@
 // The file menu: a compact themed menu of file actions in a borderless panel, opened by a right-click on an area,
-// project, task or note. Rows add it with `.fileMenu(model, path:)`. A task's or project's menu starts with its status boxes. A note's menu (also its page's Note ▾) has Task…,
+// project, task or note. Rows add it with `.fileMenu(model, path:)`. A task's or project's menu starts with its status boxes. On one
+// file's row it starts with Open in New Tab and Open in New Background Tab. A note's menu (also its page's Note ▾) has Task…,
 // Project… and Area… to convert it, Tags… and Move to Folder… (a row's), Reveal in Finder and Move to Trash. Move, Schedule, Set Deadline…, Tags… (one file),
 // Convert to Project… (one task), Reveal in Finder and Delete for tasks and projects; New Task and New Project in it, Open Area File, Tags…,
 // Reveal in Finder and Delete for an area; Restore, Reveal in Finder and Delete Forever in Trash.
@@ -90,7 +91,8 @@ struct FileMenuAction: PopupMenuItem {
                     model.convertRequest = AppModel.ConvertRequest(path: path, kind: .project)
                 }]
             }
-            return (moved.isEmpty ? [] : [move]) + [schedule, deadline] + (paths.count == 1 ? [tags(path, model: model, at: point, in: window)] : []) + convert + [reveal(paths, model: model), delete]
+            let actions = (moved.isEmpty ? [] : [move]) + [schedule, deadline] + (paths.count == 1 ? [tags(path, model: model, at: point, in: window)] : []) + convert + [reveal(paths, model: model), delete]
+            return paths.count == 1 ? withTabs(path, model: model, actions) : actions
         }
         let paths = model.trashSelection.contains(path) ? model.trashSelection : [path]
         return [
@@ -142,7 +144,21 @@ struct FileMenuAction: PopupMenuItem {
         }
         var revealAction = reveal([path], model: model)
         revealAction.startsGroup = true
-        return actions + [revealAction, trash]
+        return onRow ? withTabs(path, model: model, actions + [revealAction, trash]) : actions + [revealAction, trash]
+    }
+
+    /// Open in New Tab and Open in New Background Tab, then `actions` after a divider.
+    private static func withTabs(_ path: String, model: AppModel, _ actions: [FileMenuAction]) -> [FileMenuAction] {
+        var rest = actions
+        if !rest.isEmpty { rest[0].startsGroup = true }
+        return [
+            FileMenuAction(title: "Open in New Tab", systemImage: "plus.square.on.square", shortcut: "") {
+                model.openInNewTab(path, background: false)
+            },
+            FileMenuAction(title: "Open in New Background Tab", systemImage: "square.on.square", shortcut: "") {
+                model.openInNewTab(path, background: true)
+            },
+        ] + rest
     }
 
     /// The folders a note can move to: Loose, then the tree, indented, less its own folder.
@@ -168,7 +184,7 @@ struct FileMenuAction: PopupMenuItem {
 
     /// An area's page opens before a new file is made in it, so the file lands there.
     private static func areaActions(for area: Item, model: AppModel, at point: CGPoint?, in window: NSWindow?) -> [FileMenuAction] {
-        [
+        withTabs(area.path, model: model, [
             FileMenuAction(title: "New Task in \(area.title)", systemImage: "plus", shortcut: "") {
                 model.show(.area(area.path))
                 Task { await model.newTask() }
@@ -185,7 +201,7 @@ struct FileMenuAction: PopupMenuItem {
             FileMenuAction(title: "Delete", systemImage: "trash", shortcut: "⌘⌫", isDestructive: true, startsGroup: true) {
                 Task { await model.moveToTrash([area.path]) }
             },
-        ]
+        ])
     }
 
     /// Opens tagMenu for the file at `path`, at `point` in `window`, else under the row or the open file's chip.

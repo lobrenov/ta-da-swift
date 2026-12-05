@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import TaDa
@@ -117,5 +118,81 @@ struct TabTests {
         #expect(model.tabs == [a, "tasks/Bee.md"] && model.selection == a)
         await model.rename(a, to: "Ay")
         #expect(model.tabs == ["tasks/Ay.md", "tasks/Bee.md"] && model.selection == "tasks/Ay.md")
+    }
+}
+
+/// What each click opens.
+@MainActor
+struct TabClickTests {
+    let folder: TestFolder
+    let a = "tasks/A.md", b = "tasks/B.md", c = "tasks/C.md"
+
+    init() throws {
+        folder = try TestFolder(["tasks/A.md": TabTests.task, "tasks/B.md": TabTests.task, "tasks/C.md": TabTests.task,
+                                 "projects/P.md": "---\ntype: project\n---\n"])
+    }
+
+    private func model() async -> AppModel {
+        let model = await folder.model()
+        model.show(.loose)
+        model.arrowKeyList = AppModel.ArrowKeyList(id: UUID(), paths: [a, b, c], allowsMultipleSelection: true)
+        return model
+    }
+
+    @Test func aPlainClickOpensInTheForegroundTab() async {
+        let model = await model()
+        model.click(a, modifiers: [])
+        model.click(b, modifiers: [])
+        #expect(model.tabs == [b] && model.selection == b)
+    }
+
+    @Test func commandClickOpensABackgroundTabAndShiftCommandClickAForegroundOne() async {
+        let model = await model()
+        model.click(a, modifiers: [])
+        model.click(b, modifiers: .command)
+        #expect(model.tabs == [a, b] && model.selection == a && model.multiSelection.isEmpty, "no longer adds to the picked rows")
+        model.click(c, modifiers: [.command, .shift])
+        #expect(model.tabs == [a, c, b] && model.selection == c)
+    }
+
+    @Test func shiftClickAndCommandAStillPickSeveral() async {
+        let model = await model()
+        model.click(a, modifiers: [])
+        model.click(c, modifiers: .shift)
+        #expect(model.multiSelection == [a, b, c] && model.selection == nil)
+        #expect(model.tabs == [a], "picking leaves the tabs")
+        model.click(b, modifiers: [])
+        model.pickAllInList()
+        #expect(model.multiSelection == [a, b, c])
+        model.click(c, modifiers: [])
+        #expect(model.tabs == [c] && model.selection == c, "a plain click after picking fills the foreground tab")
+    }
+
+    @Test func commandClickInTrashStillAddsARow() async {
+        let model = await model()
+        await model.moveToTrash([a, b])
+        model.show(.trash)
+        model.arrowKeyList = AppModel.ArrowKeyList(id: UUID(), paths: [".trash/A.md", ".trash/B.md"], allowsMultipleSelection: true)
+        model.click(".trash/A.md", modifiers: [])
+        model.click(".trash/B.md", modifiers: .command)
+        #expect(model.trashSelection == [".trash/A.md", ".trash/B.md"] && model.tabs.isEmpty)
+    }
+
+    @Test func commandClickingAProjectOpensItsFileInATab() async {
+        let model = await model()
+        model.click(a, modifiers: [])
+        #expect(model.opensInTab("projects/P.md", modifiers: .command))
+        #expect(model.tabs == [a, "projects/P.md"] && model.domain == .loose && model.selection == a)
+        #expect(!model.opensInTab("projects/P.md", modifiers: []), "a plain click shows its page")
+    }
+
+    @Test func theFileMenuOpensInANewTab() async {
+        let model = await model()
+        model.click(a, modifiers: [])
+        let actions = FileMenuAction.actions(for: b, model: model)
+        actions.first { $0.title == "Open in New Background Tab" }?.run()
+        #expect(model.tabs == [a, b] && model.selection == a)
+        FileMenuAction.actions(for: c, model: model).first { $0.title == "Open in New Tab" }?.run()
+        #expect(model.tabs == [a, c, b] && model.selection == c)
     }
 }
