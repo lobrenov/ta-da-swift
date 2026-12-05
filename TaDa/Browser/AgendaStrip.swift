@@ -181,6 +181,7 @@ struct AgendaStrip: View {
                 .font(.system(size: 11, weight: selected ? .bold : .semibold, design: .monospaced))
                 .foregroundStyle(theme.color(selected ? \.bg : hasNote ? \.link : \.muted))
                 .frame(width: 24, height: 22)
+                .hoverFill(radius: 11, isOn: !selected)
                 .background(selected ? theme.color(\.strong) : .clear, in: .rect(cornerRadius: 11))
                 .padding(.top, 4)
                 .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight, alignment: .top)
@@ -201,6 +202,7 @@ struct AgendaStrip: View {
                     .font(.system(size: 13, weight: selected || isToday ? .bold : .medium))
                     .foregroundStyle(theme.color(selected ? \.bg : isToday ? \.accent : faded ? \.muted : \.fg))
                     .frame(width: 24, height: 22)
+                    .hoverFill(radius: 11, isOn: !selected)
                     .background(selected ? theme.color(isToday ? \.accent : \.strong) : .clear, in: .rect(cornerRadius: 11))
                 AgendaDots(model: model, day: day, size: 4, marks: marks[day])
             }

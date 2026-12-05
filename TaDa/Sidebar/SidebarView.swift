@@ -584,7 +584,7 @@ private struct SidebarModeSwitch: View {
     }
 }
 
-/// One selectable sidebar row: icon, label, optional count; selected rows sit on the surface colour.
+/// One selectable sidebar row: icon, label, optional count; selected rows sit on the surface colour, hovered ones on `border`.
 struct SidebarRow<Icon: View, Label: View>: View {
     let selected: Bool
     let height: CGFloat
@@ -622,6 +622,7 @@ struct SidebarRow<Icon: View, Label: View>: View {
             .padding(.leading, leading)
             .padding(.trailing, 10)
             .frame(height: height)
+            .hoverFill(\.border, isOn: !selected)
             .background(selected ? theme.color(\.surface) : .clear, in: .rect(cornerRadius: 7))
             .contentShape(.rect)
         }

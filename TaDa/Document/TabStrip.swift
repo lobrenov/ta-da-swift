@@ -1,6 +1,6 @@
 // The document column's band: the tabs, equal width up to 220pt, narrowing only when the strip is full, then + (the
 // quick switcher, opening its pick in a new tab). The foreground tab is `bg` with a `border` ring and a close button;
-// a background tab shows its close button under the pointer.
+// a background tab shows its close button and a `border` fill under the pointer.
 #if os(macOS)
 import SwiftUI
 import TaDaCore
@@ -67,7 +67,7 @@ private struct TabButton: View {
         .foregroundStyle(theme.color(isFront ? \.strong : \.muted))
         .padding(.horizontal, 10)
         .frame(height: 28)
-        .background(isFront ? theme.color(\.bg) : .clear, in: .rect(cornerRadius: 7))
+        .background(isFront ? theme.color(\.bg) : hovers ? theme.color(\.border) : .clear, in: .rect(cornerRadius: 7))
         .overlay {
             if isFront { RoundedRectangle(cornerRadius: 7).strokeBorder(theme.color(\.border), lineWidth: 1) }
         }

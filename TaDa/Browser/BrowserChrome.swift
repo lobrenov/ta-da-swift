@@ -207,7 +207,8 @@ struct ProjectSubheader: View {
 }
 
 /// A group's name in bold with its count after it, over a rule ("Open 6"). With `isExpanded`, a chevron before the
-/// name points down when the group is open and right when it's folded, and clicking the header folds or opens it.
+/// name points down when the group is open and right when it's folded, `strong` under the pointer, and clicking the
+/// header folds or opens it.
 /// `quiet` (a Completed group) is a smaller muted name with the count on the right.
 struct CountGroupHeader: View {
     let title: String
@@ -215,12 +216,14 @@ struct CountGroupHeader: View {
     var isExpanded: Binding<Bool>? = nil
     var quiet = false
     @Environment(\.theme) private var theme
+    @State private var hovering = false
 
     var body: some View {
         VStack(spacing: 7) {
             if let isExpanded {
                 Button { isExpanded.wrappedValue.toggle() } label: { label(expanded: isExpanded.wrappedValue) }
                     .buttonStyle(.plain)
+                    .onHover { hovering = $0 }
                     .accessibilityValue(isExpanded.wrappedValue ? "Expanded" : "Collapsed")
                     .accessibilityHint(isExpanded.wrappedValue ? "Folds the group" : "Opens the group")
             } else {
@@ -238,7 +241,7 @@ struct CountGroupHeader: View {
             if let expanded {
                 Image(systemName: expanded ? "chevron.down" : "chevron.right")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(theme.color(\.muted))
+                    .foregroundStyle(theme.color(hovering ? \.strong : \.muted))
                     .frame(width: 12)
                     .accessibilityHidden(true)
             }

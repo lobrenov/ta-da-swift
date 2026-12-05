@@ -5,6 +5,7 @@ import SwiftUI
 /// A text button. `outlined` has a 1pt `border` and a 12pt `fg` label; `outlinedStrong` a 12.5pt semibold `strong`
 /// one, beside a primary button; `primary` an `accent` fill and `danger` a `deadline` fill, with bold `bg` labels.
 /// Disabled labels are `muted` and a disabled filled button is `surface`, all at half opacity as plain buttons are.
+/// Under the pointer an outlined button fills with `border` (`surface` pressed) and a filled one drops to 90% (80% pressed).
 struct ActionButtonStyle: ButtonStyle {
     enum Kind { case outlined, outlinedStrong, primary, danger }
 
@@ -15,15 +16,17 @@ struct ActionButtonStyle: ButtonStyle {
     var fill: KeyPath<Theme, PlatformColor>? = nil
 
     func makeBody(configuration: Configuration) -> some View {
-        ActionButtonBody(label: configuration.label, style: self)
+        ActionButtonBody(label: configuration.label, style: self, isPressed: configuration.isPressed)
     }
 }
 
 private struct ActionButtonBody<Label: View>: View {
     let label: Label
     let style: ActionButtonStyle
+    let isPressed: Bool
     @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var isEnabled
+    @State private var hovering = false
 
     var body: some View {
         let (size, weight, padding, text): (CGFloat, Font.Weight, CGFloat, KeyPath<Theme, PlatformColor>) = switch style.kind {
@@ -44,11 +47,18 @@ private struct ActionButtonBody<Label: View>: View {
             }
             .opacity(isEnabled ? 1 : 0.5)
             .contentShape(.rect)
+            .onHover { hovering = $0 }
     }
 
     private func fill(isOutlined: Bool) -> Color {
-        if isOutlined { return style.fill.map { theme.color($0) } ?? .clear }
-        return theme.color(!isEnabled ? \.surface : style.kind == .primary ? \.accent : \.deadline)
+        if isOutlined {
+            if isEnabled && isPressed { return theme.color(\.surface) }
+            if isEnabled && hovering { return theme.color(\.border) }
+            return style.fill.map { theme.color($0) } ?? .clear
+        }
+        let fill = theme.color(!isEnabled ? \.surface : style.kind == .primary ? \.accent : \.deadline)
+        guard isEnabled else { return fill }
+        return isPressed ? fill.opacity(0.8) : hovering ? fill.opacity(0.9) : fill
     }
 }
 

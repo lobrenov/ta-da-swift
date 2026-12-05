@@ -176,7 +176,7 @@ struct TagCountChip: View {
 }
 
 /// A task's row in a browser list, 32pt high: its status checkbox, then a button holding `leading` (the date), its title
-/// and `trailing` (glyphs and place), which opens it. A selected row fills with `surface`.
+/// and `trailing` (glyphs and place), which opens it. A selected row fills with `surface`, a hovered one with `code`.
 struct SelectableRow<Leading: View, Trailing: View>: View {
     let item: Item
     let selected: Bool
@@ -206,6 +206,7 @@ struct SelectableRow<Leading: View, Trailing: View>: View {
         }
         .padding(.horizontal, 10)
         .frame(height: 32)
+        .hoverFill(isOn: !selected)
         .background(selected ? theme.color(\.surface) : .clear, in: .rect(cornerRadius: 7))
     }
 }
@@ -230,22 +231,24 @@ struct TaskTitle: View {
 }
 
 /// The box left of a task: empty for Not Started, a square for Doing, a bar for Blocked, a tick for Done, a slash for
-/// Cancelled. Clicking completes the task, or reopens a done or cancelled one.
+/// Cancelled. An empty box is `strong` under the pointer. Clicking completes the task, or reopens a done or cancelled one.
 struct StatusCheckbox: View {
     let status: Status
     let title: String
     var size: CGFloat = 16
     let action: () -> Void
     @Environment(\.theme) private var theme
+    @State private var hovering = false
 
     var body: some View {
         let (marker, tint) = Self.box(for: status, theme: theme)
         Button(action: action) {
-            InlineCheckboxView(marker: marker, tint: tint, background: theme.bg)
+            InlineCheckboxView(marker: marker, tint: hovering && marker == " " ? theme.strong : tint, background: theme.bg)
                 .frame(width: size, height: size)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .onHover { hovering = $0 }
         .accessibilityLabel("\(Self.action(for: status)): \(title)")
         .help(Self.action(for: status))
     }

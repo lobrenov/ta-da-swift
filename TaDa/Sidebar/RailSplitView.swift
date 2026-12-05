@@ -394,6 +394,7 @@ private struct RailView: View {
                     .padding(.vertical, 6)
                 }
             }
+            .hoverFill(\.border, radius: compact ? 7 : 8, isOn: !selected)
             .background(selected ? theme.color(\.surface) : .clear, in: .rect(cornerRadius: compact ? 7 : 8))
             .contentShape(.rect)
         }

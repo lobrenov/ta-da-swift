@@ -49,6 +49,7 @@ struct NoteRow: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
+        .hoverFill(isOn: !selected)
         .background(selected ? theme.color(\.surface) : .clear, in: .rect(cornerRadius: 7))
     }
 }
