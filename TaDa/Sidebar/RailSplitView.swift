@@ -21,8 +21,8 @@ struct RailSplitView: View {
 
     static let comfortableRail: CGFloat = 76
     static let compactRail: CGFloat = 44
-    static let minList: CGFloat = 280
-    static let minAgenda: CGFloat = 280
+    /// The narrowest a list panel or the Agenda's panel draws its content, as Roomy's browser.
+    static let minPanel: CGFloat = 320
 
     private var gutter: CGFloat { WorkspaceView.gutter }
     private var compact: Bool { model.layout == .compact }
@@ -93,7 +93,7 @@ struct RailSplitView: View {
                 .frame(width: wide ? nil : listWidth)
             }
             if !wide {
-                resizeHandle($listWidth, min: Self.minList, sign: 1)
+                resizeHandle($listWidth, min: Self.minPanel, sign: 1)
                 VStack(spacing: 0) {
                     documentBand
                     Group {
@@ -104,7 +104,7 @@ struct RailSplitView: View {
             }
             if agendaPanelShown {
                 HStack(spacing: 0) {
-                    resizeHandle($agendaWidth, min: Self.minAgenda, sign: -1)
+                    resizeHandle($agendaWidth, min: Self.minPanel, sign: -1)
                     VStack(spacing: 0) {
                         agendaBand
                         agendaList.insetPanel()
@@ -309,10 +309,6 @@ struct RailSplitView: View {
 
     private var agendaBand: some View {
         HStack(spacing: 0) {
-            Text("Agenda")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(theme.color(\.strong))
-                .padding(.leading, 10)
             WindowBand()
             agendaToggle.padding(.trailing, 4)
         }
