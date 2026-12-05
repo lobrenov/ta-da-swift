@@ -1,6 +1,6 @@
 // Menu commands: ⌘N new task, or note in Notes; ⇧⌘N/⌥⌘N new project/area; File ▸ New Folder; ⌘O the quick switcher; File ▸ Open Vault and ⇧⌘O the vault menu; File ▸ Convert to for the open or
 // picked note; File ▸ Reveal in Finder for the picked or open files; ⌥⌘F search; ⌘1–4 switch domains; ⌘E Live/Source; View ▸ Theme Set and Appearance;
-// Window ▸ ⌃Tab and ⌃⇧Tab step tabs.
+// ⌘W closes the foreground tab (the window when it has none); ⇧⌘W closes every tab; ⌥⌘W every window; Window ▸ ⌃Tab and ⌃⇧Tab step tabs.
 // Help ▸ Ta Da Help opens the README. Task ▸ ⌘K complete or reopen the selected task, ⌘L add a subtask in the editor, or complete the one
 // the caret is on, Extract to Task for the caret's subtask, ⌘P move the selected or picked tasks to a project, ⌘S/⌘D set their due date/deadline, ⌘T opens the open file's tag menu;
 // Format ▸ ⌘B/⌘I/⇧⌘H/⇧⌘S bold, italic, highlight, strikethrough in the Live editor.
@@ -66,6 +66,17 @@ struct AppCommands: Commands {
             .disabled(pickedNote == nil)
             Button("Reveal in Finder") { model.revealInFinder(model.picked.sorted()) }
                 .disabled(model.picked.isEmpty)
+        }
+        CommandGroup(replacing: .saveItem) {
+            Button(model.tabs.isEmpty ? "Close" : "Close Tab") { closeTabOrWindow() }
+                .keyboardShortcut("w")
+            Button("Close All Tabs") { model.closeAllTabs() }
+                .keyboardShortcut("w", modifiers: [.command, .shift])
+                .disabled(model.tabs.isEmpty)
+            Button("Close All") {
+                for window in NSApp.windows where window.isVisible && window.styleMask.contains(.closable) { window.performClose(nil) }
+            }
+            .keyboardShortcut("w", modifiers: [.command, .option])
         }
         CommandGroup(after: .textEditing) {
             Button("Search Files") { model.searchFocusRequest += 1 }
@@ -168,6 +179,18 @@ struct AppCommands: Commands {
         return Button(title) { formatting?.apply(format) }
             .keyboardShortcut(key, modifiers: modifiers)
             .disabled(formatting == nil)
+    }
+
+    /// ⌘W: in the main window the foreground tab closes, or the window when it has none; any other window closes.
+    private func closeTabOrWindow() {
+        let window = NSApp.keyWindow
+        if window.map(AppCommands.isMain) == true, model.closeForegroundTab() { return }
+        window?.performClose(nil)
+    }
+
+    /// The main window: SwiftUI names it from the scene's id, `main`, and a suffix.
+    static func isMain(_ window: NSWindow) -> Bool {
+        window.identifier?.rawValue.hasPrefix("main") == true
     }
 
     /// Shows a domain, under its name in title case as macOS menu commands are.

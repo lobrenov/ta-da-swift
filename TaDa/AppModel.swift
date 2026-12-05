@@ -1536,6 +1536,22 @@ import UIKit
         savePlace()
     }
 
+    /// ⌘W: closes the foreground tab and gives true, or false when there's none, for the window to close.
+    func closeForegroundTab() -> Bool {
+        guard let front = frontTab else { return false }
+        closeTab(at: front)
+        return true
+    }
+
+    /// ⇧⌘W: closes every tab.
+    func closeAllTabs() {
+        tabs = []
+        frontTab = nil
+        lastBackgroundTab = nil
+        selection = nil
+        savePlace()
+    }
+
     /// ⌃Tab and ⌃⇧Tab: brings the tab `offset` places along forward, wrapping at the ends.
     func stepTab(by offset: Int) {
         guard !tabs.isEmpty else { return }

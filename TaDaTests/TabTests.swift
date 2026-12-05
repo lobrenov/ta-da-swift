@@ -75,6 +75,23 @@ struct TabTests {
         #expect(model.tabs.isEmpty && model.selection == nil && model.frontTab == nil)
     }
 
+    @Test func commandWClosesTheForegroundTabUntilThereIsNone() async {
+        let model = await model(tabs: [a, b], front: 1)
+        #expect(model.closeForegroundTab())
+        #expect(model.tabs == [a] && model.selection == a)
+        #expect(model.closeForegroundTab())
+        #expect(model.tabs.isEmpty && model.selection == nil)
+        #expect(!model.closeForegroundTab(), "with no tab it leaves it to the window")
+    }
+
+    @Test func closeAllTabsLeavesNone() async {
+        let model = await model(tabs: [a, b, c], front: 1)
+        model.closeAllTabs()
+        #expect(model.tabs.isEmpty && model.selection == nil && model.frontTab == nil)
+        model.selection = b
+        #expect(model.tabs == [b] && model.frontTab == 0, "a plain open takes a new tab")
+    }
+
     @Test func closingABackgroundTabLeavesTheForegroundOne() async {
         let model = await model(tabs: [a, b, c], front: 2)
         model.closeTab(at: 0)
