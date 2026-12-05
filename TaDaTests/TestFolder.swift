@@ -8,8 +8,18 @@ final class TestFolder {
     let url = FileManager.default.temporaryDirectory.appending(path: "TaDaVault-\(UUID().uuidString)", directoryHint: .isDirectory)
     let defaults = TestSettings()
 
+    /// Raises the process's open-file limit to its hard limit (at most `OPEN_MAX`): each live model's watcher holds
+    /// files open, and the suite runs many models at once.
+    private static let raisesFileLimit: Void = {
+        var limit = rlimit()
+        getrlimit(RLIMIT_NOFILE, &limit)
+        limit.rlim_cur = min(limit.rlim_max, rlim_t(OPEN_MAX))
+        setrlimit(RLIMIT_NOFILE, &limit)
+    }()
+
     /// `files` are paths in the folder and their text.
     init(_ files: KeyValuePairs<String, String> = [:]) throws {
+        Self.raisesFileLimit
         for (path, text) in files { try create(text, path) }
     }
 
