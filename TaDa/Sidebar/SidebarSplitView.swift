@@ -16,6 +16,7 @@ struct SidebarSplitView: View {
     @State private var swipe = SidebarSwipe()
     @State private var swipeMonitor: Any?
     @State private var mouseButtonMonitor: Any?
+    @State private var windowButtons = WindowButtons()
 
     /// The window's buttons, at the band's leading edge.
     static let windowButtonsWidth: CGFloat = 76
@@ -44,7 +45,10 @@ struct SidebarSplitView: View {
         .overlay(alignment: .leading) { floatingSidebar }
         .ignoresSafeArea(.container, edges: .top)
         .background(ScreenAnchorReader(anchor: anchor))
-        .background(WindowReader { fit(width: $0.frame.width) })
+        .background(WindowReader { window in
+            windowButtons.centre(in: window)
+            fit(width: window.frame.width)
+        })
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResizeNotification)) { note in
             if let window = note.object as? NSWindow, window === anchor.window { fit(width: window.frame.width) }
         }
@@ -160,6 +164,37 @@ struct WindowBand: View {
             .contentShape(Rectangle())
             .gesture(WindowDragGesture())
             .allowsWindowActivationEvents(true)
+    }
+}
+
+/// Keeps the window's close, minimise and zoom buttons centred in the bands' row, moving them again after AppKit lays
+/// them or the title bar out, at once and once more after.
+@MainActor final class WindowButtons {
+    private var observers: [NSObjectProtocol] = []
+
+    func centre(in window: NSWindow) {
+        guard observers.isEmpty else { return }
+        let buttons = [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton].compactMap { window.standardWindowButton($0) }
+        let views = buttons + [buttons.first?.superview].compactMap { $0 }
+        for view in views {
+            view.postsFrameChangedNotifications = true
+            observers.append(NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: view,
+                                                                    queue: nil) { _ in
+                MainActor.assumeIsolated {
+                    buttons.forEach(Self.centre)
+                    // AppKit lays out a button after its moved neighbour without telling; this catches it.
+                    Task { buttons.forEach(Self.centre) }
+                }
+            })
+        }
+        buttons.forEach(Self.centre)
+    }
+
+    private static func centre(_ button: NSButton) {
+        guard let bar = button.superview, button.window?.styleMask.contains(.fullScreen) == false else { return }
+        let fromTop = (WorkspaceView.bandHeight - button.frame.height) / 2
+        let y = bar.isFlipped ? fromTop : bar.bounds.height - fromTop - button.frame.height
+        if button.frame.origin.y != y { button.setFrameOrigin(NSPoint(x: button.frame.origin.x, y: y)) }
     }
 }
 
