@@ -73,6 +73,14 @@ struct IntegrationsStoreTests {
         }
     }
 
+    @Test func aGrantStandsWhileEventKitStillReadsNotDetermined() {
+        typealias Store = IntegrationsStore
+        #expect(Store.status(read: .notDetermined, isGranted: true) == .fullAccess)
+        #expect(Store.status(read: .notDetermined, isGranted: false) == .notDetermined)
+        #expect(Store.status(read: .denied, isGranted: true) == .denied)
+        #expect(Store.status(read: .fullAccess, isGranted: false) == .fullAccess)
+    }
+
     @Test func oneFetchFillsTodayUpcomingAndTheDots() {
         let model = AppModel(defaults: TestSettings())
         let today = model.today

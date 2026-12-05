@@ -47,6 +47,8 @@ final class IntegrationsStore {
     private(set) var eventStatus: EKAuthorizationStatus
     private(set) var reminderStatus: EKAuthorizationStatus
     private var asking: Set<Kind> = []
+    /// The kinds this process was granted full access to.
+    @ObservationIgnored private var granted: Set<Kind> = []
 
     /// The calendars and the Reminders lists, by account, while their switch is on.
     private(set) var calendarSources: [Source] = []
@@ -121,7 +123,9 @@ final class IntegrationsStore {
         if status(kind) != .fullAccess {
             asking.insert(kind)
             let store = store()
-            _ = try? await (kind == .events ? store.requestFullAccessToEvents() : store.requestFullAccessToReminders())
+            if (try? await (kind == .events ? store.requestFullAccessToEvents() : store.requestFullAccessToReminders())) == true {
+                granted.insert(kind)
+            }
             asking.remove(kind)
             readStatuses()
         }
@@ -178,11 +182,17 @@ final class IntegrationsStore {
     /// Whether either changed.
     @discardableResult
     private func readStatuses() -> Bool {
-        let events = EKEventStore.authorizationStatus(for: .event), reminders = EKEventStore.authorizationStatus(for: .reminder)
+        let events = Self.status(read: EKEventStore.authorizationStatus(for: .event), isGranted: granted.contains(.events))
+        let reminders = Self.status(read: EKEventStore.authorizationStatus(for: .reminder), isGranted: granted.contains(.reminders))
         guard events != eventStatus || reminders != reminderStatus else { return false }
         eventStatus = events
         reminderStatus = reminders
         return true
+    }
+
+    /// EventKit's status, or full access when this process was granted it: EventKit reads `.notDetermined` until relaunch.
+    static func status(read: EKAuthorizationStatus, isGranted: Bool) -> EKAuthorizationStatus {
+        isGranted && read == .notDetermined ? .fullAccess : read
     }
 
     /// The one event store, made on first use and watched for changes.
