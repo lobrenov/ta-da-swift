@@ -1,4 +1,4 @@
-// Settings window: a themed sidebar with the Vault, Themes, Editor, Daily notes, Integrations, Notifications, Hotkeys and About pages, and the parts the pages share.
+// Settings window: a themed sidebar with the Vault, Appearance, Editor, Daily notes, Integrations, Notifications, Hotkeys and About pages, and the parts the pages share.
 #if os(macOS)
 import SwiftUI
 import TaDaCore
@@ -17,13 +17,13 @@ private struct SettingsWindow: View {
     @State private var page = Page.vault
     @Environment(\.theme) private var theme
 
-    enum Page { case vault, themes, editor, dailyNotes, integrations, notifications, hotkeys, about }
+    enum Page { case vault, appearance, editor, dailyNotes, integrations, notifications, hotkeys, about }
 
     var body: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 row(.vault, "Vault", systemImage: "folder", tint: \.accent)
-                row(.themes, "Themes", systemImage: "paintpalette", tint: \.link)
+                row(.appearance, "Appearance", systemImage: "paintpalette", tint: \.link)
                 row(.editor, "Editor", systemImage: "pencil", tint: \.doing)
                 row(.dailyNotes, "Daily notes", systemImage: "calendar.badge.clock", tint: \.done)
                 row(.integrations, "Integrations", systemImage: "calendar", tint: \.deadline)
@@ -39,7 +39,7 @@ private struct SettingsWindow: View {
             ScrollView {
                 switch page {
                 case .vault: VaultSettingsView(model: model)
-                case .themes: ThemeSettingsView(model: model)
+                case .appearance: AppearanceSettingsView(model: model)
                 case .editor: EditorSettingsView(model: model)
                 case .dailyNotes: DailyNotesSettingsView(model: model)
                 case .integrations: IntegrationsSettingsView(model: model)

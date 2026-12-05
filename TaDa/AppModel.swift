@@ -63,6 +63,10 @@ import UIKit
             trashNote = nil
             attachmentSelection = []
             attachmentNote = nil
+            #if os(macOS)
+            railSection = Self.railSection(for: domain)
+            listAtRoot = false
+            #endif
             switch domain {
             case .tag: sidebarMode = .tags
             case .folder: sidebarMode = .notes
@@ -394,6 +398,26 @@ import UIKit
     var browserWidth: Double? {
         didSet { defaults.set(browserWidth, forKey: Keys.browserWidth) }
     }
+    /// The Mac window's layout.
+    var layout: WindowLayout {
+        didSet { defaults.set(layout.rawValue, forKey: Keys.layout); fitRailToLayout() }
+    }
+    /// With a rail: the Agenda as a rail section or a panel at the right.
+    var agendaPlacement: AgendaPlacement {
+        didSet { defaults.set(agendaPlacement.rawValue, forKey: Keys.agendaPlacement); fitRailToLayout() }
+    }
+    /// With a rail: Notes as a tree with its notes inline, or the folder tree then a folder's page.
+    var notesLayout: NotesLayout {
+        didSet { defaults.set(notesLayout.rawValue, forKey: Keys.notesLayout) }
+    }
+    /// The Agenda panel at the right is open.
+    var agendaPanelOpen: Bool {
+        didSet { defaults.set(!agendaPanelOpen, forKey: Keys.agendaPanelClosed) }
+    }
+    /// The rail's picked section.
+    var railSection = RailSection.agenda
+    /// Tasks, Tags or Notes show their root list in the list panel, not the domain's page.
+    var listAtRoot = false
     /// Another app or a macOS shortcut has `quickEntryHotkey`'s keys.
     var quickEntryHotkeyTaken = false
     /// Settings ▸ Hotkeys is recording a new hotkey, so the current one is let go.
@@ -542,6 +566,10 @@ import UIKit
         static let lastLogged = "lastLogged"
         static let quickEntryHotkey = "quickEntryHotkey"
         static let browserWidth = "browserWidth"
+        static let layout = "layout"
+        static let agendaPlacement = "agendaPlacement"
+        static let notesLayout = "notesLayout"
+        static let agendaPanelClosed = "agendaPanelClosed"
         static let groupings = "groupings"
         static let dailyFolder = "dailyFolder"
         static let weekFolder = "weekFolder"
@@ -574,6 +602,10 @@ import UIKit
         weekTemplate = defaults.string(forKey: Keys.weekTemplate)
         let width = defaults.double(forKey: Keys.browserWidth)
         browserWidth = width > 0 ? width : nil
+        layout = defaults.string(forKey: Keys.layout).flatMap(WindowLayout.init) ?? .roomy
+        agendaPlacement = defaults.string(forKey: Keys.agendaPlacement).flatMap(AgendaPlacement.init) ?? .left
+        notesLayout = defaults.string(forKey: Keys.notesLayout).flatMap(NotesLayout.init) ?? .tree
+        agendaPanelOpen = !defaults.bool(forKey: Keys.agendaPanelClosed)
         // Missing: the default. Stored `[:]`: cleared.
         if let stored = defaults.dictionary(forKey: Keys.quickEntryHotkey) {
             quickEntryHotkey = Hotkey(stored)
@@ -1106,12 +1138,20 @@ import UIKit
     /// Shows a domain from the sidebar or a menu, ending any search.
     func show(_ domain: Domain) {
         searchText = ""
+        #if os(macOS)
+        // The Agenda in its panel opens the panel.
+        if domain == .agenda, agendaInSidePanel { return agendaPanelOpen = true }
+        #endif
         self.domain = domain
     }
 
     /// A sidebar click on the project or area at `path`: its browser, or its file when the browser is already showing
     /// and from its file back to the browser.
     func pickProjectOrArea(_ domain: Domain) {
+        #if os(macOS)
+        // From a rail's root list, the open project or area shows its page again.
+        if layout.hasRail, listAtRoot, self.domain == domain, !isSearching { return listAtRoot = false }
+        #endif
         switch domain {
         case let .project(path), let .area(path):
             if self.domain == domain, !isSearching {

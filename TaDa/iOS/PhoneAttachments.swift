@@ -15,7 +15,7 @@ struct PhoneAttachmentsScreen: View {
     var body: some View {
         let groups = model.attachmentGroups
         let all = groups.candidates + groups.inUse
-        PhoneList(model: model, title: "Attachments", subtitle: subtitle(groups, all: all), icon: AnyView(icon),
+        PhoneList(model: model, title: AppModel.Domain.attachments.title, subtitle: subtitle(groups, all: all), icon: AnyView(icon),
                   pickable: all.map(\.id), pickingActions: AnyView(AttachmentsPickingBar(model: model)),
                   searchResults: { query in AnyView(results(groups, query: query)) },
                   menu: {}, content: {

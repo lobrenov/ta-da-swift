@@ -109,6 +109,7 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .sidebar) {
             Button("Toggle Sidebar") { model.sidebarToggleRequest += 1 }
                 .keyboardShortcut("s", modifiers: [.control, .command])
+                .disabled(model.layout.hasRail)
         }
         CommandMenu("Task") {
             let selected = model.selection.flatMap { model.index[$0] }

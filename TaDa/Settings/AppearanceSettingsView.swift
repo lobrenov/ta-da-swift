@@ -1,15 +1,40 @@
-// Settings ▸ Themes: the appearance, a scheme per appearance when chosen, previews of the pair
-// and the bundled sets.
+// Settings ▸ Appearance: Layout (Roomy, Comfortable or Compact as cards, then where the Agenda sits and how Notes
+// lists, which apply with a rail), then Themes (the appearance, a scheme per appearance when chosen, previews of the
+// pair and the bundled sets).
 #if os(macOS)
 import SwiftUI
 
-struct ThemeSettingsView: View {
+struct AppearanceSettingsView: View {
     @Bindable var model: AppModel
     @Environment(\.theme) private var theme
 
     var body: some View {
-        SettingsPage(title: "Themes", spacing: 18) {
+        SettingsPage(title: "Appearance", spacing: 18) {
             VStack(alignment: .leading, spacing: 12) {
+                SectionLabel(title: "Layout")
+                HStack(spacing: 14) {
+                    ForEach(WindowLayout.allCases) { layout in
+                        LayoutCard(layout: layout, selected: model.layout == layout) { model.layout = layout }
+                    }
+                }
+                Group {
+                    HStack(spacing: 12) {
+                        label("Agenda")
+                        SegmentedControl(label: "Agenda", options: AgendaPlacement.allCases.map { ($0, $0.title) },
+                                         selection: $model.agendaPlacement, height: 26, unselectedWeight: .medium)
+                    }
+                    HStack(spacing: 12) {
+                        label("Notes")
+                        SegmentedControl(label: "Notes", options: NotesLayout.allCases.map { ($0, $0.title) },
+                                         selection: $model.notesLayout, height: 26, unselectedWeight: .medium)
+                    }
+                }
+                .disabled(!model.layout.hasRail)
+                .opacity(model.layout.hasRail ? 1 : 0.4)
+            }
+
+            VStack(alignment: .leading, spacing: 12) {
+                SectionLabel(title: "Themes")
                 HStack(spacing: 12) {
                     label("Appearance")
                     SegmentedControl(label: "Appearance", options: Appearance.allCases.map { ($0, $0.rawValue) },
@@ -65,6 +90,120 @@ struct ThemeSettingsView: View {
         Text(title)
             .foregroundStyle(theme.color(\.muted))
             .frame(width: 92, alignment: .leading)
+    }
+}
+
+/// A layout's card: a drawing of its columns in the theme's tones, then its name; the picked one ringed in `accent`.
+private struct LayoutCard: View {
+    let layout: WindowLayout
+    let selected: Bool
+    let pick: () -> Void
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Button(action: pick) {
+            VStack(alignment: .leading, spacing: 6) {
+                drawing
+                    .frame(height: 96)
+                    .frame(maxWidth: .infinity)
+                    .background(theme.color(\.side))
+                    .clipShape(.rect(cornerRadius: 9))
+                    .overlay(RoundedRectangle(cornerRadius: 9)
+                        .strokeBorder(theme.color(selected ? \.accent : \.border), lineWidth: selected ? 2 : 1))
+                Text(layout.title)
+                    .font(.system(size: 12, weight: selected ? .bold : .medium))
+                    .foregroundStyle(theme.color(selected ? \.strong : \.fg))
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(layout.title) layout")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// The window's columns: Roomy's sidebar, browser and document; Comfortable's labelled rail, list and document;
+    /// Compact's title bar over its icon rail and list, then the document.
+    private var drawing: some View {
+        HStack(alignment: .top, spacing: 4) {
+            switch layout {
+            case .roomy:
+                VStack(alignment: .leading, spacing: 4) { lights; lines(5) }
+                    .padding(6).frame(width: 46)
+                panel(lines(5)).frame(width: 46).padding(.top, 4)
+                document.padding(.top, 4)
+            case .comfortable:
+                VStack(spacing: 5) {
+                    lights.scaleEffect(0.8)
+                    ForEach(0..<4, id: \.self) { i in
+                        VStack(spacing: 2) { icon(i == 1); bar(width: 12, height: 2) }
+                    }
+                }
+                .padding(.vertical, 6).frame(width: 26)
+                panel(lines(6)).frame(width: 56).padding(.top, 4)
+                document.padding(.top, 4)
+            case .compact:
+                VStack(alignment: .leading, spacing: 0) {
+                    lights.frame(height: 13).padding(.leading, 6)
+                    HStack(alignment: .top, spacing: 0) {
+                        VStack(spacing: 5) { ForEach(0..<5, id: \.self) { icon($0 == 1) } }
+                            .padding(.top, 3).frame(width: 16)
+                        panel(lines(6))
+                    }
+                }
+                .frame(width: 78)
+                document.padding(.top, 4)
+            }
+        }
+        .padding(.trailing, 4)
+        .padding(.bottom, 4)
+    }
+
+    private var lights: some View {
+        HStack(spacing: 2) {
+            ForEach([Color(red: 1, green: 0.37, blue: 0.34), Color(red: 1, green: 0.74, blue: 0.18), Color(red: 0.16, green: 0.78, blue: 0.25)], id: \.self) {
+                Circle().fill($0).frame(width: 4, height: 4)
+            }
+        }
+    }
+
+    private func panel(_ content: some View) -> some View {
+        VStack(alignment: .leading, spacing: 4) { bar(width: 28, height: 4, \.strong); content }
+            .padding(.horizontal, 6).padding(.vertical, 7)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .background(theme.color(\.bg), in: .rect(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(theme.color(\.border)))
+    }
+
+    private var document: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 2) {
+                ForEach(0..<3, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: 2).fill(theme.color(i == 0 ? \.surface : \.side)).frame(height: 6)
+                }
+            }
+            .padding([.horizontal, .top], 3)
+            VStack(alignment: .leading, spacing: 4) { bar(width: 40, height: 4, \.strong); lines(4) }
+                .padding(8)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(theme.color(\.bg), in: .rect(cornerRadius: 4))
+        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(theme.color(\.border)))
+    }
+
+    private func lines(_ count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(0..<count, id: \.self) { bar(width: [26, 20, 30, 22, 16, 24][$0 % 6], height: 3) }
+        }
+    }
+
+    private func icon(_ on: Bool) -> some View {
+        RoundedRectangle(cornerRadius: 2).fill(theme.color(on ? \.accent : \.muted)).opacity(on ? 1 : 0.5)
+            .frame(width: 6, height: 6)
+    }
+
+    private func bar(width: CGFloat, height: CGFloat, _ tone: KeyPath<Theme, NSColor> = \.muted) -> some View {
+        RoundedRectangle(cornerRadius: 2).fill(theme.color(tone)).opacity(tone == \.muted ? 0.55 : 1)
+            .frame(width: width, height: height)
     }
 }
 
@@ -279,6 +418,6 @@ private struct ThemeSetButton: View {
 }
 
 #Preview {
-    ThemeSettingsView(model: AppModel())
+    AppearanceSettingsView(model: AppModel())
 }
 #endif

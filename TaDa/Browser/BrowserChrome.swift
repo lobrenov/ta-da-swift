@@ -88,7 +88,7 @@ extension AppModel.Domain {
         case .agenda: "Agenda"
         case .loose: "Loose tasks"
         case .logbook: "Logbook"
-        case .attachments: "Attachments"
+        case .attachments: "Files"
         case .trash: "Trash"
         case .project(let path), .area(let path): Item.title(ofPath: path)
         case .tag(let path): path.flatMap(Tag.init)?.leaf ?? "Untagged"

@@ -3,6 +3,8 @@
 // without an area, then each area with its active projects under it; Tags lists Untagged and the tag tree; Notes lists
 // Loose (the top level) and the folder tree. Task rows drop onto Today, Loose tasks, the projects and the areas;
 // project rows drop onto the areas; note rows drop onto Loose and the notes folders.
+// With a rail, the list panel shows one of the lists alone (`list`); Notes as a tree lists each folder's notes under it,
+// and a folder's click folds it.
 import SwiftUI
 import TaDaCore
 
@@ -17,6 +19,8 @@ struct SidebarView: View {
     var opensVaultMenu = false
     /// A domain, area or project was picked, the open one included.
     var picked: () -> Void = {}
+    /// With a rail: the one list the list panel shows, without the search field, the Agenda, the switch or the foot.
+    var list: AppModel.SidebarMode?
     @Environment(\.theme) private var theme
     @Environment(\.openSettings) private var openSettings
     @FocusState private var searchFocused: Bool
@@ -31,8 +35,9 @@ struct SidebarView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: AppModel, takesSearchFocus: Bool = true, focusesSearch: Bool = false, opensVaultMenu: Bool = false,
-         picked: @escaping () -> Void = {}) {
+         list: AppModel.SidebarMode? = nil, picked: @escaping () -> Void = {}) {
         self.model = model
+        self.list = list
         self.takesSearchFocus = takesSearchFocus
         self.focusesSearch = focusesSearch
         self.opensVaultMenu = opensVaultMenu
@@ -41,6 +46,44 @@ struct SidebarView: View {
     }
 
     var body: some View {
+        Group {
+            if let list {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 2) {
+                        switch list {
+                        case .projects: hierarchy
+                        case .tags: tags
+                        case .notes: if notesAsTree { treeNotes } else { notes }
+                        }
+                    }
+                    .padding(8)
+                    .taskDragContainer(model)
+                }
+            } else {
+                sidebar
+            }
+        }
+        .onChange(of: model.searchFocusRequest) { if takesSearchFocus { searchFocused = true } }
+        .onChange(of: VaultMenu.shared.request) { if takesSearchFocus, folderAnchor.window?.isMainWindow == true { openVaultMenu() } }
+        .task {
+            // The floating sidebar's slide in has to finish for the line to be where the menu opens.
+            guard opensVaultMenu else { return }
+            try? await Task.sleep(for: .milliseconds(300))
+            openVaultMenu()
+        }
+        .onChange(of: model.folderNameFocus, initial: true) {
+            // A hidden sidebar leaves it to the floating one, as it does search.
+            guard takesSearchFocus, let path = model.folderNameFocus else { return }
+            model.folderNameFocus = nil
+            name(path)
+        }
+        .onAppear { if focusesSearch { searchFocused = true } }
+    }
+
+    /// Notes lists each folder's notes under it, in the list panel with Notes as a tree.
+    private var notesAsTree: Bool { list == .notes && model.notesLayout == .tree }
+
+    private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
             searchField
                 .padding(.horizontal, 10)
@@ -85,21 +128,6 @@ struct SidebarView: View {
             slidesForward = new.position > old.position
             withAnimation(.sidebarSlide) { listed = new }
         }
-        .onChange(of: model.searchFocusRequest) { if takesSearchFocus { searchFocused = true } }
-        .onChange(of: VaultMenu.shared.request) { if takesSearchFocus, folderAnchor.window?.isMainWindow == true { openVaultMenu() } }
-        .task {
-            // The floating sidebar's slide in has to finish for the line to be where the menu opens.
-            guard opensVaultMenu else { return }
-            try? await Task.sleep(for: .milliseconds(300))
-            openVaultMenu()
-        }
-        .onChange(of: model.folderNameFocus, initial: true) {
-            // A hidden sidebar leaves it to the floating one, as it does search.
-            guard takesSearchFocus, let path = model.folderNameFocus else { return }
-            model.folderNameFocus = nil
-            name(path)
-        }
-        .onAppear { if focusesSearch { searchFocused = true } }
     }
 
     private var listTransition: AnyTransition {
@@ -163,6 +191,63 @@ struct SidebarView: View {
         }
     }
 
+    /// Loose and the folder tree, each with its notes under it while unfolded; a folder's click folds it.
+    @ViewBuilder private var treeNotes: some View {
+        let looseFolded = model.isFolderFolded("")
+        SidebarRow(selected: false, height: 30, count: model.looseNoteCount, leading: Self.treeInset) {
+            model.toggleFolderFolded("")
+        } icon: {
+            Image(systemName: AppModel.Domain.folder("").systemImage)
+                .font(.system(size: 13))
+                .foregroundStyle(theme.color(AppModel.Domain.folder("").tint))
+                .frame(width: 16)
+                .accessibilityHidden(true)
+        } label: {
+            Text("Loose")
+        }
+        .overlay(alignment: .leading) { foldChevron(folded: looseFolded, name: "Loose") { model.toggleFolderFolded("") } }
+        .taskDrop(model, onto: .folder(""))
+        if !looseFolded { treeNoteRows(in: "", depth: 1) }
+        Spacer().frame(height: 10)
+        ForEach(visibleFolders, id: \.node.id) { entry in
+            folderRow(entry.node, depth: entry.depth)
+            if !model.isFolderFolded(entry.node.path) { treeNoteRows(in: entry.node.path, depth: entry.depth + 1) }
+        }
+    }
+
+    /// A folder's notes in the tree, one row each: click opens it, as in a folder's page.
+    private func treeNoteRows(in folder: String, depth: Int) -> some View {
+        ForEach(model.index.notes(in: folder)) { note in
+            SidebarRow(selected: model.selection == note.path, height: 28, count: nil, leading: Self.treeInset) {
+                model.click(note.path)
+            } icon: {
+                Image(systemName: "doc.text")
+                    .font(.system(size: 11))
+                    .foregroundStyle(theme.color(\.muted))
+                    .frame(width: 16)
+                    .accessibilityHidden(true)
+            } label: {
+                Text(note.title)
+            }
+            .fileMenu(model, path: note.path)
+            .draggable(containerItemID: note.path)
+            .padding(.leading, CGFloat(depth) * 16)
+        }
+    }
+
+    private func foldChevron(folded: Bool, name: String, toggle: @escaping () -> Void) -> some View {
+        Button(action: toggle) {
+            Image(systemName: folded ? "chevron.right" : "chevron.down")
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(theme.color(\.muted))
+                .frame(width: 14, height: 30)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, 8)
+        .accessibilityLabel(folded ? "Expand \(name)" : "Collapse \(name)")
+    }
+
     /// The folder tree's rows, less the folded folders' children.
     private var visibleFolders: [(node: FolderNode, depth: Int)] {
         func rows(_ nodes: [FolderNode], depth: Int) -> [(node: FolderNode, depth: Int)] {
@@ -195,8 +280,9 @@ struct SidebarView: View {
                 }
                 .padding(.leading, Self.treeInset)
             } else {
-                SidebarRow(selected: model.domain == .folder(path) && !model.isSearching, height: 30, count: node.count,
-                           leading: Self.treeInset) {
+                SidebarRow(selected: !notesAsTree && model.domain == .folder(path) && !model.isSearching, height: 30,
+                           count: node.count, leading: Self.treeInset) {
+                    if notesAsTree { return model.toggleFolderFolded(path) }
                     model.show(.folder(path))
                     picked()
                 } icon: {
@@ -214,17 +300,8 @@ struct SidebarView: View {
             }
         }
         .overlay(alignment: .leading) {
-            if !node.children.isEmpty, namingFolder != path {
-                Button { model.toggleFolderFolded(path) } label: {
-                    Image(systemName: folded ? "chevron.right" : "chevron.down")
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(theme.color(\.muted))
-                        .frame(width: 14, height: 30)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .padding(.leading, 8)
-                .accessibilityLabel(folded ? "Expand \(node.name)" : "Collapse \(node.name)")
+            if !node.children.isEmpty || notesAsTree, namingFolder != path {
+                foldChevron(folded: folded, name: node.name) { model.toggleFolderFolded(path) }
             }
         }
         .padding(.leading, CGFloat(depth) * 16)

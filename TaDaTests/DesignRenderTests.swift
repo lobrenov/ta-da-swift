@@ -188,6 +188,63 @@ struct DesignRenderTests {
         try await render(SidebarView(model: areas).themed(by: areas), width: 240, to: output.appending(path: "area-sidebar.png"))
     }
 
+    /// Comfortable and Compact on the design's data and the notes fixture, in the standard light scheme, and Settings ▸
+    /// Appearance with each layout picked.
+    @Test(.enabled(if: output != nil))
+    func renderRailLayouts() async throws {
+        let output = URL(filePath: try #require(Self.output), directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+            .appending(path: "../Packages/TaDaCore/Tests/TaDaCoreTests/Fixtures").standardized
+        let defaults = TestSettings()
+        let design = fixtures.appending(path: "DesignVault")
+        AppModel.setLastLogged(design, to: LocalDate("2026-10-02")!, in: defaults)
+        let model = AppModel(defaults: defaults)
+        model.today = LocalDate("2026-10-02")!
+        await model.choose(design)
+        model.appearance = .light
+        let project = "Ta Da/projects/Ta Da MVP.md"
+        let task = "Ta Da/tasks/Live preview editor on swift-markdown-engine.md"
+        let notesVault = fixtures.appending(path: "NoteVault")
+        AppModel.setLastLogged(notesVault, to: LocalDate("2026-10-02")!, in: defaults)
+        let notes = AppModel(defaults: defaults)
+        notes.today = LocalDate("2026-10-02")!
+        await notes.choose(notesVault)
+        notes.appearance = .light
+        for layout in [WindowLayout.comfortable, .compact] {
+            model.layout = layout
+            model.agendaPlacement = .left
+            model.pick(.tasks)
+            model.selection = task
+            try await render(model, to: output.appending(path: "\(layout.rawValue)-tasks.png"))
+            model.pickProjectOrArea(.project(project))
+            model.selection = task
+            try await render(model, to: output.appending(path: "\(layout.rawValue)-project.png"))
+            model.show(.agenda)
+            model.agendaSelection = .day(model.today)
+            model.selection = nil
+            try await render(model, to: output.appending(path: "\(layout.rawValue)-agenda.png"))
+            model.agendaPlacement = .right
+            model.agendaPanelOpen = true
+            model.pickProjectOrArea(.project(project))
+            model.selection = task
+            try await render(model, to: output.appending(path: "\(layout.rawValue)-agenda-panel.png"))
+            model.agendaPanelOpen = false
+            try await render(model, to: output.appending(path: "\(layout.rawValue)-agenda-panel-closed.png"))
+            notes.layout = layout
+            notes.pick(.notes)
+            notes.toggleFolderFolded("Meetings")
+            notes.selection = "Meetings/Ark planning call.md"
+            try await render(notes, to: output.appending(path: "\(layout.rawValue)-notes-tree.png"))
+            notes.toggleFolderFolded("Meetings")
+            let settings = AppearanceSettingsView(model: model).themed(by: model).frame(height: 900, alignment: .top)
+            try await render(settings, width: 700, to: output.appending(path: "settings-appearance-\(layout.rawValue).png"))
+        }
+        model.layout = .roomy
+        let settings = AppearanceSettingsView(model: model).themed(by: model).frame(height: 900, alignment: .top)
+        try await render(settings, width: 700, to: output.appending(path: "settings-appearance-roomy.png"))
+    }
+
     /// The tocPanel's rail and open panel on a task with headings, links and backlinks, in the standard light and dark schemes.
     @Test(.enabled(if: output != nil))
     func renderTocRailAndPanel() async throws {

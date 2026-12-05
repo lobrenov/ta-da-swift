@@ -14,7 +14,7 @@ struct ContentView: View {
             case .noFolder, .failed:
                 FolderPickerView(model: model)
             case .loading, .ready:
-                SidebarSplitView(model: model)
+                if model.layout.hasRail { RailSplitView(model: model) } else { SidebarSplitView(model: model) }
             }
         }
         .undoToast(model)

@@ -127,11 +127,7 @@ struct WorkspaceView: View {
     private func column(band: some View, @ViewBuilder content: () -> some View) -> some View {
         VStack(spacing: 0) {
             band
-            content()
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(theme.color(\.bg))
-                .clipShape(.rect(cornerRadius: Self.panelRadius))
-                .overlay { RoundedRectangle(cornerRadius: Self.panelRadius).strokeBorder(theme.color(\.border), lineWidth: 1) }
+            content().insetPanel()
         }
     }
 
@@ -159,8 +155,27 @@ struct WorkspaceView: View {
     }
 }
 
+extension View {
+    /// On an inset panel: `bg`, clipped to radius 10, with a `border` ring.
+    func insetPanel() -> some View {
+        modifier(InsetPanel())
+    }
+}
+
+private struct InsetPanel: ViewModifier {
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(theme.color(\.bg))
+            .clipShape(.rect(cornerRadius: WorkspaceView.panelRadius))
+            .overlay { RoundedRectangle(cornerRadius: WorkspaceView.panelRadius).strokeBorder(theme.color(\.border), lineWidth: 1) }
+    }
+}
+
 /// Back and Forward at the band's leading edge, `muted`, or `border` when there's no page to go to.
-private struct BackForwardButtons: View {
+struct BackForwardButtons: View {
     let model: AppModel
     @Environment(\.theme) private var theme
 

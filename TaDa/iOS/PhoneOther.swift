@@ -19,7 +19,7 @@ struct PhoneOtherScreen: View {
                     row("Logbook", AppModel.Domain.logbook.systemImage, tint: \.done, value: "")
                 }
                 NavigationLink(value: PhoneRoute.attachments) {
-                    row("Attachments", AppModel.Domain.attachments.systemImage, tint: \.link,
+                    row(AppModel.Domain.attachments.title, AppModel.Domain.attachments.systemImage, tint: \.link,
                         value: Attachment.sizeText(model.attachmentGroups.totalSize))
                 }
                 NavigationLink(value: PhoneRoute.trash) {

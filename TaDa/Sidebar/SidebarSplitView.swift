@@ -200,7 +200,7 @@ struct WindowBand: View {
 }
 
 /// Hands over the window its view joins. Clicks pass through it.
-private struct WindowReader: NSViewRepresentable {
+struct WindowReader: NSViewRepresentable {
     let joined: (NSWindow) -> Void
 
     func makeNSView(context: Context) -> NSView { WindowView(joined: joined) }
