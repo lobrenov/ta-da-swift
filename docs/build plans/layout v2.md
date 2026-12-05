@@ -21,6 +21,7 @@ Every layout has tabbed browsing. The designs are the Layout v2 boards (Roomy, C
   - ⌘-click a file or note opens it in a new background tab; ⇧⌘-click in a new foreground tab. This replaces ⌘-click's add-to-selection in lists; several rows are picked with ⇧-click and ⌘A.
   - The file menu on a task, note, project or area adds Open in New Tab and Open in New Background Tab.
   - Shortcuts act on the foreground tab's file.
+  - Picking another domain keeps the foreground tab, except a project's or area's own file when its page is picked.
   - ⌘W closes the foreground tab (the window when it's the last). ⌃Tab / ⌃⇧Tab step tabs. No ⌘1–9 (⌘1–4 are taken).
   - The strip sits in the document panel's title band. Tabs are 28pt, radius 7, equal width (up to 220pt), narrowing only when the strip is full. The foreground tab is `bg` with a `border` ring.
   - Tabs are kept per window and restored on relaunch. A tab whose file is gone closes.
