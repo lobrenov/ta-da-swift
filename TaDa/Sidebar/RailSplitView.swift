@@ -14,7 +14,8 @@ struct RailSplitView: View {
     @State private var windowButtons = WindowButtons()
     @State private var listWidth: CGFloat = 352
     @State private var agendaWidth: CGFloat = 320
-    @State private var dragStart: CGFloat?
+    /// A resize drag's starting width and the most it can reach.
+    @State private var dragStart: (width: CGFloat, upper: CGFloat)?
     @State private var totalWidth: CGFloat = 0
     @FocusState private var searchFocused: Bool
     @Environment(\.theme) private var theme
@@ -130,10 +131,9 @@ struct RailSplitView: View {
             .pointerStyle(.columnResize)
             .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
                 .onChanged { drag in
-                    let start = dragStart ?? width.wrappedValue
+                    let start = dragStart ?? (width.wrappedValue, Swift.max(lower, width.wrappedValue + spareWidth))
                     dragStart = start
-                    let upper = Swift.max(lower, width.wrappedValue + spareWidth)
-                    width.wrappedValue = Swift.min(Swift.max(round(start + sign * drag.translation.width), lower), upper)
+                    width.wrappedValue = Swift.min(Swift.max(round(start.width + sign * drag.translation.width), lower), start.upper)
                 }
                 .onEnded { _ in dragStart = nil })
     }
