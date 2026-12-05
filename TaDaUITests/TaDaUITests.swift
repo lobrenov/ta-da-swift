@@ -15,8 +15,10 @@ final class TaDaUITests: XCTestCase {
         XCTAssertTrue(alpha.waitForExistence(timeout: 10), "the test folder's tasks are listed")
     }
 
-    /// Alpha's row; its label goes on with the row's glyphs ("Alpha, Has a note").
-    private var alpha: XCUIElement { app.buttons.matching(NSPredicate(format: "label == 'Alpha' OR label BEGINSWITH 'Alpha, '")).firstMatch }
+    /// Alpha's row; its label goes on with the row's glyphs ("Alpha, Has a note"). Its tab is "Alpha, Close Tab".
+    private var alpha: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "(label == 'Alpha' OR label BEGINSWITH 'Alpha, ') AND label != 'Alpha, Close Tab'")).firstMatch
+    }
     private var title: XCUIElement { app.textViews["Title"].exists ? app.textViews["Title"] : app.textFields["Title"] }
     /// The label sits on the editor's scroll view.
     private var body: XCUIElement { app.scrollViews["Body"].textViews.firstMatch }
