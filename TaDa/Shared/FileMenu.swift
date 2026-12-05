@@ -1,9 +1,10 @@
 // The file menu: a compact themed menu of file actions in a borderless panel, opened by a right-click on an area,
 // project, task or note. Rows add it with `.fileMenu(model, path:)`. A task's or project's menu starts with its status boxes. On one
 // file's row it starts with New Tab and New Background Tab. A note's menu (also its page's Note ▾) has Task,
-// Project and Area to convert it, Tags and Move to Folder (a row's), Reveal in Finder and Delete. Move, Schedule, Deadline, Tags (one file),
-// Convert to Project (one task), Reveal in Finder and Delete for tasks and projects; New Task and New Project in it, Area File, Tags,
-// Reveal in Finder and Delete for an area; Restore, Reveal in Finder and Delete Forever in Trash.
+// Project and Area to convert it, Tags and Move to Folder (a row's), Copy Path, Reveal in Finder and Delete. Move, Schedule, Deadline,
+// Tags (one file), then Convert ▸ Project or Note (one task), Copy Path, Reveal in Finder and Delete for tasks and projects; New Task
+// and New Project in it, Area File, Tags, Copy Path, Reveal in Finder and Delete for an area; Restore, Copy Path, Reveal in Finder
+// and Delete Forever in Trash. Copy Path ▸ copies the paths from the vault folder or from the system root.
 #if os(macOS)
 import SwiftUI
 import AppKit
@@ -33,10 +34,13 @@ struct FileMenuAction: PopupMenuItem {
     var startsGroup = false
     /// Drawn dimmed and not picked.
     var isEnabled = true
+    /// Opens beside the row, which then doesn't run.
+    var submenu: [PopupMenuSection<FileMenuAction>] = []
     let run: () -> Void
 
     /// Move (to a project or area for tasks, to an area for projects), Schedule, Deadline, Tags (only when the
-    /// menu acts on one file), Convert to Project (one task that isn't logged), Reveal in Finder and Delete for a file in the folder; Restore, Reveal in Finder and Delete Forever for one in `.trash/`. A
+    /// menu acts on one file), then Convert ▸ Project or Note (one task that isn't logged), Copy Path, Reveal in Finder and Delete
+    /// for a file in the folder; Restore, Copy Path, Reveal in Finder and Delete Forever for one in `.trash/`. A
     /// right-click on a picked file acts on every picked file. Move, Schedule, Deadline and Tags open their menu at `point` (screen coordinates) in `window`, else under
     /// the row or the open file's chip.
     static func actions(for path: String, model: AppModel, at point: CGPoint? = nil, in window: NSWindow? = nil) -> [FileMenuAction] {
@@ -86,11 +90,20 @@ struct FileMenuAction: PopupMenuItem {
             }
             var convert: [FileMenuAction] = []
             if paths.count == 1, let task = model.index[path], task.properties.kind == .task, !task.isLogged {
-                convert = [FileMenuAction(title: "Convert to Project", systemImage: "checklist", shortcut: "") {
-                    model.convertRequest = AppModel.ConvertRequest(path: path, kind: .project)
-                }]
+                convert = [FileMenuAction(title: "Convert", systemImage: "arrow.triangle.2.circlepath", shortcut: "", submenu: [
+                    PopupMenuSection(items: [
+                        FileMenuAction(title: "Project", systemImage: "checklist", shortcut: "") {
+                            model.convertRequest = AppModel.ConvertRequest(path: path, kind: .project)
+                        },
+                        FileMenuAction(title: "Note", systemImage: "doc.text", shortcut: "") {
+                            Task { await model.convert(path, to: .note) }
+                        },
+                    ]),
+                ]) {}]
             }
-            let actions = (moved.isEmpty ? [] : [move]) + [schedule, deadline] + (paths.count == 1 ? [tags(path, model: model, at: point, in: window)] : []) + convert + [reveal(paths, model: model), delete]
+            var fileActions = convert + [copyPath(paths, model: model), reveal(paths, model: model), delete]
+            fileActions[0].startsGroup = true
+            let actions = (moved.isEmpty ? [] : [move]) + [schedule, deadline] + (paths.count == 1 ? [tags(path, model: model, at: point, in: window)] : []) + fileActions
             return paths.count == 1 ? withTabs(path, model: model, actions) : actions
         }
         let paths = model.trashSelection.contains(path) ? model.trashSelection : [path]
@@ -98,6 +111,7 @@ struct FileMenuAction: PopupMenuItem {
             FileMenuAction(title: "Restore", systemImage: "arrow.counterclockwise", shortcut: "⌘⌫") {
                 Task { await model.restore(paths) }
             },
+            copyPath(paths.sorted(), model: model),
             reveal(paths.sorted(), model: model),
             FileMenuAction(title: "Delete Forever", systemImage: "xmark.bin", shortcut: "⌥⌘⌫",
                            isDestructive: true, startsGroup: true) {
@@ -107,8 +121,8 @@ struct FileMenuAction: PopupMenuItem {
     }
 
     /// Task, Project and Area (converting it), each with its kind's icon and the folder it goes to; on a row, Tags and Move to Folder (when
-    /// there's a folder to move to); then Reveal in Finder and Delete. A right-click on a picked note reveals or
-    /// trashes every picked file. Without a point (VoiceOver's actions), Tags opens the note first and Move to Folder
+    /// there's a folder to move to); then Copy Path, Reveal in Finder and Delete. A right-click on a picked note copies the
+    /// paths of, reveals or trashes every picked file. Without a point (VoiceOver's actions), Tags opens the note first and Move to Folder
     /// is left out.
     static func noteActions(for path: String, model: AppModel, onRow: Bool, at point: CGPoint?, in window: NSWindow?) -> [FileMenuAction] {
         let paths = onRow && model.multiSelection.contains(path) ? model.multiSelection.sorted() : [path]
@@ -116,7 +130,7 @@ struct FileMenuAction: PopupMenuItem {
                                    systemImage: "trash", shortcut: "⌘⌫", isDestructive: true, startsGroup: paths.count == 1) {
             Task { await model.moveToTrash(paths) }
         }
-        guard paths.count == 1 else { return [reveal(paths, model: model), trash] }
+        guard paths.count == 1 else { return [copyPath(paths, model: model), reveal(paths, model: model), trash] }
         let convert: [FileMenuAction] = [(Item.Kind.task, "Task", "checkmark.square", Vault.taskFolder),
                                          (.project, "Project", "checklist", Vault.projectFolder),
                                          (.area, "Area", "cube", Vault.areaFolder)].map { kind, name, icon, folder in
@@ -141,9 +155,10 @@ struct FileMenuAction: PopupMenuItem {
                 })
             }
         }
-        var revealAction = reveal([path], model: model)
-        revealAction.startsGroup = true
-        return onRow ? withTabs(path, model: model, actions + [revealAction, trash]) : actions + [revealAction, trash]
+        var copyAction = copyPath([path], model: model)
+        copyAction.startsGroup = true
+        let files = [copyAction, reveal([path], model: model), trash]
+        return onRow ? withTabs(path, model: model, actions + files) : actions + files
     }
 
     /// New Tab and New Background Tab, then `actions` after a divider.
@@ -196,6 +211,7 @@ struct FileMenuAction: PopupMenuItem {
                 model.open(area.path)
             },
             tags(area.path, model: model, at: point, in: window),
+            copyPath([area.path], model: model),
             reveal([area.path], model: model),
             FileMenuAction(title: "Delete", systemImage: "trash", shortcut: "⌘⌫", isDestructive: true, startsGroup: true) {
                 Task { await model.moveToTrash([area.path]) }
@@ -217,6 +233,20 @@ struct FileMenuAction: PopupMenuItem {
         }
     }
 
+    /// Copy Path ▸ from vault folder or from system root.
+    private static func copyPath(_ paths: [String], model: AppModel) -> FileMenuAction {
+        FileMenuAction(title: "Copy Path", systemImage: "doc.on.clipboard", shortcut: "", submenu: [
+            PopupMenuSection(items: [
+                FileMenuAction(title: "from vault folder", systemImage: "folder", shortcut: "") {
+                    model.copyPaths(paths, fromRoot: false)
+                },
+                FileMenuAction(title: "from system root", systemImage: "internaldrive", shortcut: "⇧⌘C") {
+                    model.copyPaths(paths, fromRoot: true)
+                },
+            ]),
+        ]) {}
+    }
+
     private static func reveal(_ paths: [String], model: AppModel) -> FileMenuAction {
         FileMenuAction(title: "Reveal in Finder", systemImage: "arrow.up.forward.square", shortcut: "") {
             model.revealInFinder(paths)
@@ -229,6 +259,16 @@ extension AppModel {
     func revealInFinder(_ paths: [String]) {
         guard let vault, !paths.isEmpty else { return }
         NSWorkspace.shared.activateFileViewerSelecting(paths.map { vault.url(for: $0) })
+    }
+
+    /// Puts the paths of the files at `paths` on the pasteboard, one per line, from the vault folder or from the system
+    /// root, and says so in a toast.
+    func copyPaths(_ paths: [String], fromRoot: Bool) {
+        guard let vault, !paths.isEmpty else { return }
+        let lines = fromRoot ? paths.map { vault.url(for: $0).path(percentEncoded: false) } : paths
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)
+        undoToast = UndoToast(message: "Copied \(paths.count) file \(paths.count == 1 ? "path" : "paths")", actionName: nil)
     }
 }
 
@@ -407,7 +447,10 @@ private struct FileMenuTrigger: ViewModifier {
                 }
             }
             .accessibilityActions {
-                ForEach(Array((actions?() ?? FileMenuAction.actions(for: path, model: model)).enumerated()), id: \.offset) { _, action in
+                ForEach(Array((actions?() ?? FileMenuAction.actions(for: path, model: model)).flatMap { action in
+                    action.submenu.isEmpty ? [action]
+                        : action.submenu.flatMap(\.items).map { FileMenuAction(title: "\(action.title) \($0.title)", systemImage: "", shortcut: "", run: $0.run) }
+                }.enumerated()), id: \.offset) { _, action in
                     Button(action.title, action: action.run)
                 }
             }

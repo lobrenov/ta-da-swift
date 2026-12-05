@@ -451,6 +451,7 @@ private func propertyValue(_ kind: String, _ value: Any) -> (PropertyValue, [Str
         }
         for key in ["status", "tags", "missing"] {
             add("FrontmatterEditor.clear", "\(label) \(key)", ["key": key], input: text) { FrontmatterEditor.clear(key, in: $0) }
+            add("FrontmatterEditor.remove", "\(label) \(key)", ["key": key], input: text) { FrontmatterEditor.remove(key, in: $0) }
         }
     }
     let tops: [[(key: String, kind: String, value: Any)]] = [
@@ -689,6 +690,10 @@ private func propertyValue(_ kind: String, _ value: Any) -> (PropertyValue, [Str
                 NoteConversion.text($0, to: .project, status: status, parent: parent, today: today)
             }
         }
+    }
+
+    for (label, text) in core where taskLabels.contains(label) {
+        add("NoteConversion.noteText", label, [:], input: text) { NoteConversion.noteText($0) }
     }
 
     let names = cases.map { $0["name"] as! String }

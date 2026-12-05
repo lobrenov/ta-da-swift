@@ -1630,8 +1630,9 @@ import UIKit
     struct UndoToast: Equatable, Identifiable {
         let id = UUID()
         let message: String
-        /// The undo manager's name for the change; the toast's Undo button is on while it's the one to undo.
-        let actionName: String
+        /// The undo manager's name for the change; the toast's Undo button is on while it's the one to undo. Nil
+        /// for a toast without Undo.
+        let actionName: String?
     }
 
     /// What an undoable change did to the folder.

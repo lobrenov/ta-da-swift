@@ -298,3 +298,49 @@ private func exists(_ path: String, in folder: URL) -> Bool {
         #expect(try vault.restore([".trash/Meetings/Ark.md"], index: await vault.loadIndex(), today: today) == ["Ark.md"])
     }
 }
+
+// MARK: Converting a task to a note
+
+@Test func removeTakesTheKeyAndItsContinuationLines() {
+    #expect(FrontmatterEditor.remove("tags", in: "---\ntype: task\ntags:\n  - a\n  - b\nstatus: Doing\n---\nBody\n")
+        == "---\ntype: task\nstatus: Doing\n---\nBody\n")
+    #expect(FrontmatterEditor.remove("status", in: "---\r\nstatus: Doing\r\ntags: []\r\n---\r\n") == "---\r\ntags: []\r\n---\r\n")
+    #expect(FrontmatterEditor.remove("missing", in: "---\nstatus: Doing\n---\n") == "---\nstatus: Doing\n---\n")
+    #expect(FrontmatterEditor.remove("status", in: "status: Doing\n") == "status: Doing\n")
+}
+
+@Test func aTaskAsANoteKeepsCreatedDateTagsAndOtherKeys() throws {
+    let task = "---\ntype: task\nstatus: Done\nproject: \"[[Ark]]\"\narea:\ncreatedDate: 2026-10-01\ncompletedDate: 2026-10-05\ndueDate: 2026-10-02\ndeadline: 2026-10-03\nrepeat: every week\nsource: call\ntags:\n  - work\n---\n- [ ] Dates\n"
+    let text = NoteConversion.noteText(task)
+    #expect(text == "---\ncreatedDate: 2026-10-01\nsource: call\ntags:\n  - work\n---\n- [ ] Dates\n")
+    let note = try #require(Item(parsing: text, path: "Ark notes.md"))
+    #expect(note.properties.kind == .note && note.properties.createdDate == LocalDate("2026-10-01"))
+}
+
+@Test func aTaskBecomesANoteAtTheTopLevel() async throws {
+    try await withTemporaryFolder { folder in
+        let vault = Vault(root: folder)
+        try writeFile("---\ntype: task\nstatus: Doing\ncreatedDate: 2026-10-01\ntags: []\n---\nBody\n", "Ta Da/tasks/Call.md", in: folder)
+        try writeFile("Taken\n", "Call.md", in: folder)
+        try writeFile("See [[Ta Da/tasks/Call|the call]].\n", "Meetings/Links.md", in: folder)
+        let index = await vault.loadIndex()
+        let result = try vault.convert("Ta Da/tasks/Call.md", to: .note, index: index, today: today)
+        #expect(result.path == "Call 2.md" && result.failed.isEmpty)
+        #expect(try read("Call 2.md", in: folder) == "---\ncreatedDate: 2026-10-01\ntags: []\n---\nBody\n")
+        #expect(!exists("Ta Da/tasks/Call.md", in: folder))
+        #expect(try read("Meetings/Links.md", in: folder) == "See [[Call 2|the call]].\n")
+        #expect(await vault.loadIndex()["Call 2.md"]?.properties.kind == .note)
+    }
+}
+
+@Test func onlyATaskBecomesANote() async throws {
+    try await withTemporaryFolder { folder in
+        let vault = Vault(root: folder)
+        try writeFile("---\ntype: project\nstatus: Doing\n---\n", "Ta Da/projects/P.md", in: folder)
+        try writeFile("Body\n", "N.md", in: folder)
+        let index = await vault.loadIndex()
+        #expect(try vault.convert("Ta Da/projects/P.md", to: .note, index: index, today: today).path == "Ta Da/projects/P.md")
+        #expect(try vault.convert("N.md", to: .note, index: index, today: today).path == "N.md")
+        #expect(try read("Ta Da/projects/P.md", in: folder) == "---\ntype: project\nstatus: Doing\n---\n")
+    }
+}

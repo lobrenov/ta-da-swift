@@ -71,20 +71,26 @@ extension Vault {
         return try move(path, into: folder, index: index)
     }
 
-    /// Converts a note to a task, project or area, or a task to a project: splices the keys in (`NoteConversion.text`),
-    /// then moves the file to `tasks/`, `projects/` or `areas/`, numbering a name that's taken there or, for a project, by
-    /// another project, logged or not; links to it follow. When the move fails, the file's text is put back. Returns its
-    /// new path.
+    /// Converts a note to a task, project or area, or a task to a project or note: splices the keys in
+    /// (`NoteConversion.text`) or out (`NoteConversion.noteText`), then moves the file to `tasks/`, `projects/`,
+    /// `areas/` or, for a note, the top level, numbering a name that's taken there or, for a project, by another project,
+    /// logged or not; links to it follow. When the move fails, the file's text is put back. Returns its new path.
     public func convert(_ path: String, to kind: Item.Kind, status: Status = .notStarted, parent: Parent? = nil,
                         index: VaultIndex, today: LocalDate) throws -> Relinked {
         let source = index[path]?.properties.kind
-        guard kind != .note, source == .note || source == .task && kind == .project else { return (path, [], []) }
+        guard source == .note && kind != .note || source == .task && (kind == .project || kind == .note) else { return (path, [], []) }
         var original = ""
         _ = try update(path) { text in
             original = text
-            return NoteConversion.text(text, to: kind, status: status, parent: parent, today: today)
+            return kind == .note ? NoteConversion.noteText(text)
+                : NoteConversion.text(text, to: kind, status: status, parent: parent, today: today)
         }
-        let folder = kind == .area ? Self.areaFolder : kind == .project ? Self.projectFolder : Self.taskFolder
+        let folder = switch kind {
+        case .area: Self.areaFolder
+        case .project: Self.projectFolder
+        case .task: Self.taskFolder
+        case .note: ""
+        }
         do {
             return try move(path, into: folder, taken: kind == .project ? index.projectFilenames() : [], index: index)
         } catch {

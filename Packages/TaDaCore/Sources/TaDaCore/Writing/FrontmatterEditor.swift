@@ -68,6 +68,14 @@ public enum FrontmatterEditor {
         return file.text
     }
 
+    /// Removes an existing key and its continuation lines. A missing key stays missing.
+    public static func remove(_ key: String, in text: String) -> String {
+        var file = Lines(text)
+        guard let closing = closingFence(file), let range = keyRange(key, in: file, closing: closing) else { return text }
+        file.lines.removeSubrange(range)
+        return file.text
+    }
+
     // MARK: Locating
 
     /// The closing `---` line, when line 0 opens frontmatter.

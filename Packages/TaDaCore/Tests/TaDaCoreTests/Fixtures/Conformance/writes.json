@@ -10038,6 +10038,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\n---\n",
+      "input" : "---\ntype: task\nstatus: Not Started\n---\n",
+      "name" : "FrontmatterEditor.remove task status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Not Started\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove task status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\nstatus: Not Started\n---\n",
@@ -10056,6 +10074,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\nstatus: Not Started\n---\n",
+      "input" : "---\ntype: task\nstatus: Not Started\n---\n",
+      "name" : "FrontmatterEditor.remove task tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Not Started\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Not Started\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove task tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\nstatus: Not Started\n---\n",
@@ -10071,6 +10107,24 @@
       "input" : "---\r\ntype: task\r\nstatus: Not Started\r\n---\r\n",
       "name" : "FrontmatterEditor.clear task missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\nstatus: Not Started\n---\n",
+      "input" : "---\ntype: task\nstatus: Not Started\n---\n",
+      "name" : "FrontmatterEditor.remove task missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Not Started\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Not Started\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove task missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -10310,6 +10364,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\n---\nBody text.\n\n- [ ] one\n",
+      "input" : "---\ntype: task\nstatus: Doing\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\n---\nBody text.\n\n- [ ] one\n",
+      "name" : "FrontmatterEditor.remove task with body status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
+      "name" : "FrontmatterEditor.remove task with body status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\nstatus: Doing\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\n---\nBody text.\n\n- [ ] one\n",
@@ -10328,6 +10400,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\n---\nBody text.\n\n- [ ] one\n",
+      "input" : "---\ntype: task\nstatus: Doing\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\n---\nBody text.\n\n- [ ] one\n",
+      "name" : "FrontmatterEditor.remove task with body tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
+      "name" : "FrontmatterEditor.remove task with body tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\nstatus: Doing\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\n---\nBody text.\n\n- [ ] one\n",
@@ -10343,6 +10433,24 @@
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
       "name" : "FrontmatterEditor.clear task with body missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\n---\nBody text.\n\n- [ ] one\n",
+      "input" : "---\ntype: task\nstatus: Doing\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\n---\nBody text.\n\n- [ ] one\n",
+      "name" : "FrontmatterEditor.remove task with body missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
+      "name" : "FrontmatterEditor.remove task with body missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -10582,6 +10690,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\n# a comment\ntype: task # trailing\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
+      "input" : "---\n# a comment\ntype: task # trailing\nstatus: Doing   # c\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
+      "name" : "FrontmatterEditor.remove comments status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\n# a comment\r\ntype: task # trailing\r\ndueDate: 2026-10-05 # d\r\n# end\r\n---\r\nBody\r\n",
+      "input" : "---\r\n# a comment\r\ntype: task # trailing\r\nstatus: Doing   # c\r\ndueDate: 2026-10-05 # d\r\n# end\r\n---\r\nBody\r\n",
+      "name" : "FrontmatterEditor.remove comments status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\n# a comment\ntype: task # trailing\nstatus: Doing   # c\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
@@ -10600,6 +10726,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\n# a comment\ntype: task # trailing\nstatus: Doing   # c\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
+      "input" : "---\n# a comment\ntype: task # trailing\nstatus: Doing   # c\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
+      "name" : "FrontmatterEditor.remove comments tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\n# a comment\r\ntype: task # trailing\r\nstatus: Doing   # c\r\ndueDate: 2026-10-05 # d\r\n# end\r\n---\r\nBody\r\n",
+      "input" : "---\r\n# a comment\r\ntype: task # trailing\r\nstatus: Doing   # c\r\ndueDate: 2026-10-05 # d\r\n# end\r\n---\r\nBody\r\n",
+      "name" : "FrontmatterEditor.remove comments tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\n# a comment\ntype: task # trailing\nstatus: Doing   # c\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
@@ -10615,6 +10759,24 @@
       "input" : "---\r\n# a comment\r\ntype: task # trailing\r\nstatus: Doing   # c\r\ndueDate: 2026-10-05 # d\r\n# end\r\n---\r\nBody\r\n",
       "name" : "FrontmatterEditor.clear comments missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\n# a comment\ntype: task # trailing\nstatus: Doing   # c\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
+      "input" : "---\n# a comment\ntype: task # trailing\nstatus: Doing   # c\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
+      "name" : "FrontmatterEditor.remove comments missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\n# a comment\r\ntype: task # trailing\r\nstatus: Doing   # c\r\ndueDate: 2026-10-05 # d\r\n# end\r\n---\r\nBody\r\n",
+      "input" : "---\r\n# a comment\r\ntype: task # trailing\r\nstatus: Doing   # c\r\ndueDate: 2026-10-05 # d\r\n# end\r\n---\r\nBody\r\n",
+      "name" : "FrontmatterEditor.remove comments missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -10854,6 +11016,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\n---\nBody",
+      "input" : "---\ntype: task\nstatus: Doing\n---\nBody",
+      "name" : "FrontmatterEditor.remove no trailing newline status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\n---\r\nBody",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody",
+      "name" : "FrontmatterEditor.remove no trailing newline status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\nstatus: Doing\n---\nBody",
@@ -10872,6 +11052,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\n---\nBody",
+      "input" : "---\ntype: task\nstatus: Doing\n---\nBody",
+      "name" : "FrontmatterEditor.remove no trailing newline tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody",
+      "name" : "FrontmatterEditor.remove no trailing newline tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\nstatus: Doing\n---\nBody",
@@ -10887,6 +11085,24 @@
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody",
       "name" : "FrontmatterEditor.clear no trailing newline missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\n---\nBody",
+      "input" : "---\ntype: task\nstatus: Doing\n---\nBody",
+      "name" : "FrontmatterEditor.remove no trailing newline missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody",
+      "name" : "FrontmatterEditor.remove no trailing newline missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -11126,6 +11342,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "Just text\n- [ ] box\n",
+      "input" : "Just text\n- [ ] box\n",
+      "name" : "FrontmatterEditor.remove no frontmatter status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "Just text\r\n- [ ] box\r\n",
+      "input" : "Just text\r\n- [ ] box\r\n",
+      "name" : "FrontmatterEditor.remove no frontmatter status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "Just text\n- [ ] box\n",
@@ -11144,6 +11378,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "Just text\n- [ ] box\n",
+      "input" : "Just text\n- [ ] box\n",
+      "name" : "FrontmatterEditor.remove no frontmatter tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "Just text\r\n- [ ] box\r\n",
+      "input" : "Just text\r\n- [ ] box\r\n",
+      "name" : "FrontmatterEditor.remove no frontmatter tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "Just text\n- [ ] box\n",
@@ -11159,6 +11411,24 @@
       "input" : "Just text\r\n- [ ] box\r\n",
       "name" : "FrontmatterEditor.clear no frontmatter missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "Just text\n- [ ] box\n",
+      "input" : "Just text\n- [ ] box\n",
+      "name" : "FrontmatterEditor.remove no frontmatter missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "Just text\r\n- [ ] box\r\n",
+      "input" : "Just text\r\n- [ ] box\r\n",
+      "name" : "FrontmatterEditor.remove no frontmatter missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -11398,6 +11668,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "",
+      "input" : "",
+      "name" : "FrontmatterEditor.remove empty file status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "",
+      "input" : "",
+      "name" : "FrontmatterEditor.remove empty file status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "",
@@ -11416,6 +11704,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "",
+      "input" : "",
+      "name" : "FrontmatterEditor.remove empty file tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "",
+      "input" : "",
+      "name" : "FrontmatterEditor.remove empty file tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "",
@@ -11431,6 +11737,24 @@
       "input" : "",
       "name" : "FrontmatterEditor.clear empty file missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "",
+      "input" : "",
+      "name" : "FrontmatterEditor.remove empty file missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "",
+      "input" : "",
+      "name" : "FrontmatterEditor.remove empty file missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -11670,6 +11994,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\nproject:\ncompletedDate:\ntags:\n---\n",
+      "input" : "---\ntype: task\nstatus:\nproject:\ncompletedDate:\ntags:\n---\n",
+      "name" : "FrontmatterEditor.remove empty keys status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\nproject:\r\ncompletedDate:\r\ntags:\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus:\r\nproject:\r\ncompletedDate:\r\ntags:\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove empty keys status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\nstatus:\nproject:\ncompletedDate:\ntags:\n---\n",
@@ -11688,6 +12030,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\nstatus:\nproject:\ncompletedDate:\n---\n",
+      "input" : "---\ntype: task\nstatus:\nproject:\ncompletedDate:\ntags:\n---\n",
+      "name" : "FrontmatterEditor.remove empty keys tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus:\r\nproject:\r\ncompletedDate:\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus:\r\nproject:\r\ncompletedDate:\r\ntags:\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove empty keys tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\nstatus:\nproject:\ncompletedDate:\ntags:\n---\n",
@@ -11703,6 +12063,24 @@
       "input" : "---\r\ntype: task\r\nstatus:\r\nproject:\r\ncompletedDate:\r\ntags:\r\n---\r\n",
       "name" : "FrontmatterEditor.clear empty keys missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\nstatus:\nproject:\ncompletedDate:\ntags:\n---\n",
+      "input" : "---\ntype: task\nstatus:\nproject:\ncompletedDate:\ntags:\n---\n",
+      "name" : "FrontmatterEditor.remove empty keys missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus:\r\nproject:\r\ncompletedDate:\r\ntags:\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus:\r\nproject:\r\ncompletedDate:\r\ntags:\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove empty keys missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -11942,6 +12320,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\ncreatedDate: 2026-09-01\ntags: [a, \"b c\", d]\n---\n",
+      "input" : "---\ntype: task\nstatus: Doing\ncreatedDate: 2026-09-01\ntags: [a, \"b c\", d]\n---\n",
+      "name" : "FrontmatterEditor.remove flow tags status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\ncreatedDate: 2026-09-01\r\ntags: [a, \"b c\", d]\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\ncreatedDate: 2026-09-01\r\ntags: [a, \"b c\", d]\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove flow tags status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\nstatus: Doing\ncreatedDate: 2026-09-01\ntags:\n---\n",
@@ -11960,6 +12356,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\ncreatedDate: 2026-09-01\n---\n",
+      "input" : "---\ntype: task\nstatus: Doing\ncreatedDate: 2026-09-01\ntags: [a, \"b c\", d]\n---\n",
+      "name" : "FrontmatterEditor.remove flow tags tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\ncreatedDate: 2026-09-01\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\ncreatedDate: 2026-09-01\r\ntags: [a, \"b c\", d]\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove flow tags tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\nstatus: Doing\ncreatedDate: 2026-09-01\ntags: [a, \"b c\", d]\n---\n",
@@ -11975,6 +12389,24 @@
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\ncreatedDate: 2026-09-01\r\ntags: [a, \"b c\", d]\r\n---\r\n",
       "name" : "FrontmatterEditor.clear flow tags missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\ncreatedDate: 2026-09-01\ntags: [a, \"b c\", d]\n---\n",
+      "input" : "---\ntype: task\nstatus: Doing\ncreatedDate: 2026-09-01\ntags: [a, \"b c\", d]\n---\n",
+      "name" : "FrontmatterEditor.remove flow tags missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\ncreatedDate: 2026-09-01\r\ntags: [a, \"b c\", d]\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\ncreatedDate: 2026-09-01\r\ntags: [a, \"b c\", d]\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove flow tags missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -12214,6 +12646,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\ntags:\n  - a\n  - \"b c\"\ncreatedDate: 2026-09-01\n---\n",
+      "input" : "---\ntype: task\ntags:\n  - a\n  - \"b c\"\ncreatedDate: 2026-09-01\n---\n",
+      "name" : "FrontmatterEditor.remove block tags status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\ntags:\r\n  - a\r\n  - \"b c\"\r\ncreatedDate: 2026-09-01\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags:\r\n  - a\r\n  - \"b c\"\r\ncreatedDate: 2026-09-01\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove block tags status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\ntags:\ncreatedDate: 2026-09-01\n---\n",
@@ -12232,6 +12682,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\ncreatedDate: 2026-09-01\n---\n",
+      "input" : "---\ntype: task\ntags:\n  - a\n  - \"b c\"\ncreatedDate: 2026-09-01\n---\n",
+      "name" : "FrontmatterEditor.remove block tags tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\ncreatedDate: 2026-09-01\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags:\r\n  - a\r\n  - \"b c\"\r\ncreatedDate: 2026-09-01\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove block tags tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\ntags:\n  - a\n  - \"b c\"\ncreatedDate: 2026-09-01\n---\n",
@@ -12247,6 +12715,24 @@
       "input" : "---\r\ntype: task\r\ntags:\r\n  - a\r\n  - \"b c\"\r\ncreatedDate: 2026-09-01\r\n---\r\n",
       "name" : "FrontmatterEditor.clear block tags missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\ntags:\n  - a\n  - \"b c\"\ncreatedDate: 2026-09-01\n---\n",
+      "input" : "---\ntype: task\ntags:\n  - a\n  - \"b c\"\ncreatedDate: 2026-09-01\n---\n",
+      "name" : "FrontmatterEditor.remove block tags missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\ntags:\r\n  - a\r\n  - \"b c\"\r\ncreatedDate: 2026-09-01\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags:\r\n  - a\r\n  - \"b c\"\r\ncreatedDate: 2026-09-01\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove block tags missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -12486,6 +12972,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\ntags: a, b\n---\n",
+      "input" : "---\ntype: task\ntags: a, b\n---\n",
+      "name" : "FrontmatterEditor.remove string tags status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\ntags: a, b\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags: a, b\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove string tags status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\ntags:\n---\n",
@@ -12504,6 +13008,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\n---\n",
+      "input" : "---\ntype: task\ntags: a, b\n---\n",
+      "name" : "FrontmatterEditor.remove string tags tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags: a, b\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove string tags tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\ntags: a, b\n---\n",
@@ -12519,6 +13041,24 @@
       "input" : "---\r\ntype: task\r\ntags: a, b\r\n---\r\n",
       "name" : "FrontmatterEditor.clear string tags missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\ntags: a, b\n---\n",
+      "input" : "---\ntype: task\ntags: a, b\n---\n",
+      "name" : "FrontmatterEditor.remove string tags missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\ntags: a, b\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags: a, b\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove string tags missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -12758,6 +13298,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\ntags: [a, # c\n  b]\n---\n",
+      "input" : "---\ntype: task\ntags: [a, # c\n  b]\n---\n",
+      "name" : "FrontmatterEditor.remove tags with comment status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\ntags: [a, # c\r\n  b]\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags: [a, # c\r\n  b]\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove tags with comment status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\ntags:\n---\n",
@@ -12776,6 +13334,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\n---\n",
+      "input" : "---\ntype: task\ntags: [a, # c\n  b]\n---\n",
+      "name" : "FrontmatterEditor.remove tags with comment tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags: [a, # c\r\n  b]\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove tags with comment tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\ntags: [a, # c\n  b]\n---\n",
@@ -12791,6 +13367,24 @@
       "input" : "---\r\ntype: task\r\ntags: [a, # c\r\n  b]\r\n---\r\n",
       "name" : "FrontmatterEditor.clear tags with comment missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\ntags: [a, # c\n  b]\n---\n",
+      "input" : "---\ntype: task\ntags: [a, # c\n  b]\n---\n",
+      "name" : "FrontmatterEditor.remove tags with comment missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\ntags: [a, # c\r\n  b]\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags: [a, # c\r\n  b]\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove tags with comment missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -13030,6 +13624,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n",
+      "input" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n",
+      "name" : "FrontmatterEditor.remove both parents status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove both parents status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n",
@@ -13048,6 +13660,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n",
+      "input" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n",
+      "name" : "FrontmatterEditor.remove both parents tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove both parents tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n",
@@ -13063,6 +13693,24 @@
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\n---\r\n",
       "name" : "FrontmatterEditor.clear both parents missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n",
+      "input" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n",
+      "name" : "FrontmatterEditor.remove both parents missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\n---\r\n",
+      "name" : "FrontmatterEditor.remove both parents missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -13302,6 +13950,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "﻿---\ntype: task\n---\nBody\n",
+      "input" : "﻿---\ntype: task\nstatus: Doing\n---\nBody\n",
+      "name" : "FrontmatterEditor.remove byte-order mark status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "﻿---\r\ntype: task\r\n---\r\nBody\r\n",
+      "input" : "﻿---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody\r\n",
+      "name" : "FrontmatterEditor.remove byte-order mark status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "﻿---\ntype: task\nstatus: Doing\n---\nBody\n",
@@ -13320,6 +13986,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "﻿---\ntype: task\nstatus: Doing\n---\nBody\n",
+      "input" : "﻿---\ntype: task\nstatus: Doing\n---\nBody\n",
+      "name" : "FrontmatterEditor.remove byte-order mark tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "﻿---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody\r\n",
+      "input" : "﻿---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody\r\n",
+      "name" : "FrontmatterEditor.remove byte-order mark tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "﻿---\ntype: task\nstatus: Doing\n---\nBody\n",
@@ -13335,6 +14019,24 @@
       "input" : "﻿---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody\r\n",
       "name" : "FrontmatterEditor.clear byte-order mark missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "﻿---\ntype: task\nstatus: Doing\n---\nBody\n",
+      "input" : "﻿---\ntype: task\nstatus: Doing\n---\nBody\n",
+      "name" : "FrontmatterEditor.remove byte-order mark missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "﻿---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody\r\n",
+      "input" : "﻿---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody\r\n",
+      "name" : "FrontmatterEditor.remove byte-order mark missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -13574,6 +14276,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\ntags: [shopping]\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
+      "input" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\ntags: [shopping]\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
+      "name" : "FrontmatterEditor.remove home buy seed status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
+      "name" : "FrontmatterEditor.remove home buy seed status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\ntags:\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
@@ -13592,6 +14312,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
+      "input" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\ntags: [shopping]\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
+      "name" : "FrontmatterEditor.remove home buy seed tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
+      "name" : "FrontmatterEditor.remove home buy seed tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\ntags: [shopping]\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
@@ -13607,6 +14345,24 @@
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
       "name" : "FrontmatterEditor.clear home buy seed missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\ntags: [shopping]\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
+      "input" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\ntags: [shopping]\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
+      "name" : "FrontmatterEditor.remove home buy seed missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
+      "name" : "FrontmatterEditor.remove home buy seed missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -13846,6 +14602,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\n---\nCheck the warnings.\n",
+      "input" : "---\ntype: task\nstatus: Someday\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\n---\nCheck the warnings.\n",
+      "name" : "FrontmatterEditor.remove home odd status status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\nproject: \"[[Nowhere]]\"\r\ncreatedDate: 2026-09-29\r\ndueDate: soon\r\n---\r\nCheck the warnings.\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Someday\r\nproject: \"[[Nowhere]]\"\r\ncreatedDate: 2026-09-29\r\ndueDate: soon\r\n---\r\nCheck the warnings.\r\n",
+      "name" : "FrontmatterEditor.remove home odd status status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\nstatus: Someday\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\n---\nCheck the warnings.\n",
@@ -13864,6 +14638,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\nstatus: Someday\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\n---\nCheck the warnings.\n",
+      "input" : "---\ntype: task\nstatus: Someday\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\n---\nCheck the warnings.\n",
+      "name" : "FrontmatterEditor.remove home odd status tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Someday\r\nproject: \"[[Nowhere]]\"\r\ncreatedDate: 2026-09-29\r\ndueDate: soon\r\n---\r\nCheck the warnings.\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Someday\r\nproject: \"[[Nowhere]]\"\r\ncreatedDate: 2026-09-29\r\ndueDate: soon\r\n---\r\nCheck the warnings.\r\n",
+      "name" : "FrontmatterEditor.remove home odd status tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\nstatus: Someday\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\n---\nCheck the warnings.\n",
@@ -13879,6 +14671,24 @@
       "input" : "---\r\ntype: task\r\nstatus: Someday\r\nproject: \"[[Nowhere]]\"\r\ncreatedDate: 2026-09-29\r\ndueDate: soon\r\n---\r\nCheck the warnings.\r\n",
       "name" : "FrontmatterEditor.clear home odd status missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\nstatus: Someday\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\n---\nCheck the warnings.\n",
+      "input" : "---\ntype: task\nstatus: Someday\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\n---\nCheck the warnings.\n",
+      "name" : "FrontmatterEditor.remove home odd status missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Someday\r\nproject: \"[[Nowhere]]\"\r\ncreatedDate: 2026-09-29\r\ndueDate: soon\r\n---\r\nCheck the warnings.\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Someday\r\nproject: \"[[Nowhere]]\"\r\ncreatedDate: 2026-09-29\r\ndueDate: soon\r\n---\r\nCheck the warnings.\r\n",
+      "name" : "FrontmatterEditor.remove home odd status missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -14118,6 +14928,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ncreatedDate: 2026-09-10\ntags: [ideas, Home/Garden]\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
+      "input" : "---\ncreatedDate: 2026-09-10\ntags: [ideas, Home/Garden]\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
+      "name" : "FrontmatterEditor.remove home inbox status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ncreatedDate: 2026-09-10\r\ntags: [ideas, Home/Garden]\r\n---\r\nA note about [[Garden]] and [[Taxes]].\r\n\r\nIdea for a bench. #ideas #wood\r\n\r\n![[bench.png]]\r\n",
+      "input" : "---\r\ncreatedDate: 2026-09-10\r\ntags: [ideas, Home/Garden]\r\n---\r\nA note about [[Garden]] and [[Taxes]].\r\n\r\nIdea for a bench. #ideas #wood\r\n\r\n![[bench.png]]\r\n",
+      "name" : "FrontmatterEditor.remove home inbox status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ncreatedDate: 2026-09-10\ntags:\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
@@ -14136,6 +14964,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ncreatedDate: 2026-09-10\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
+      "input" : "---\ncreatedDate: 2026-09-10\ntags: [ideas, Home/Garden]\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
+      "name" : "FrontmatterEditor.remove home inbox tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ncreatedDate: 2026-09-10\r\n---\r\nA note about [[Garden]] and [[Taxes]].\r\n\r\nIdea for a bench. #ideas #wood\r\n\r\n![[bench.png]]\r\n",
+      "input" : "---\r\ncreatedDate: 2026-09-10\r\ntags: [ideas, Home/Garden]\r\n---\r\nA note about [[Garden]] and [[Taxes]].\r\n\r\nIdea for a bench. #ideas #wood\r\n\r\n![[bench.png]]\r\n",
+      "name" : "FrontmatterEditor.remove home inbox tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ncreatedDate: 2026-09-10\ntags: [ideas, Home/Garden]\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
@@ -14151,6 +14997,24 @@
       "input" : "---\r\ncreatedDate: 2026-09-10\r\ntags: [ideas, Home/Garden]\r\n---\r\nA note about [[Garden]] and [[Taxes]].\r\n\r\nIdea for a bench. #ideas #wood\r\n\r\n![[bench.png]]\r\n",
       "name" : "FrontmatterEditor.clear home inbox missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ncreatedDate: 2026-09-10\ntags: [ideas, Home/Garden]\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
+      "input" : "---\ncreatedDate: 2026-09-10\ntags: [ideas, Home/Garden]\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
+      "name" : "FrontmatterEditor.remove home inbox missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ncreatedDate: 2026-09-10\r\ntags: [ideas, Home/Garden]\r\n---\r\nA note about [[Garden]] and [[Taxes]].\r\n\r\nIdea for a bench. #ideas #wood\r\n\r\n![[bench.png]]\r\n",
+      "input" : "---\r\ncreatedDate: 2026-09-10\r\ntags: [ideas, Home/Garden]\r\n---\r\nA note about [[Garden]] and [[Taxes]].\r\n\r\nIdea for a bench. #ideas #wood\r\n\r\n![[bench.png]]\r\n",
+      "name" : "FrontmatterEditor.remove home inbox missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -14390,6 +15254,24 @@
     },
     {
       "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\ntype: task\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
+      "input" : "---\ntype: task\nstatus: Doing\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
+      "name" : "FrontmatterEditor.remove design resolve cabin status (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "status"
+      },
+      "expected" : "---\r\ntype: task\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
+      "name" : "FrontmatterEditor.remove design resolve cabin status (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "tags"
       },
       "expected" : "---\ntype: task\nstatus: Doing\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
@@ -14408,6 +15290,24 @@
     },
     {
       "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
+      "input" : "---\ntype: task\nstatus: Doing\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
+      "name" : "FrontmatterEditor.remove design resolve cabin tags (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "tags"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
+      "name" : "FrontmatterEditor.remove design resolve cabin tags (CRLF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
         "key" : "missing"
       },
       "expected" : "---\ntype: task\nstatus: Doing\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
@@ -14423,6 +15323,24 @@
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
       "name" : "FrontmatterEditor.clear design resolve cabin missing (CRLF)",
       "op" : "FrontmatterEditor.clear"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
+      "input" : "---\ntype: task\nstatus: Doing\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
+      "name" : "FrontmatterEditor.remove design resolve cabin missing (LF)",
+      "op" : "FrontmatterEditor.remove"
+    },
+    {
+      "args" : {
+        "key" : "missing"
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
+      "name" : "FrontmatterEditor.remove design resolve cabin missing (CRLF)",
+      "op" : "FrontmatterEditor.remove"
     },
     {
       "args" : {
@@ -23437,6 +24355,114 @@
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
       "name" : "NoteConversion.text design resolve cabin to project Done parent nil (CRLF)",
       "op" : "NoteConversion.text"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\n---\n",
+      "input" : "---\ntype: task\nstatus: Not Started\n---\n",
+      "name" : "NoteConversion.noteText task (LF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Not Started\r\n---\r\n",
+      "name" : "NoteConversion.noteText task (CRLF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\n---\nBody text.\n\n- [ ] one\n",
+      "input" : "---\ntype: task\nstatus: Doing\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\n---\nBody text.\n\n- [ ] one\n",
+      "name" : "NoteConversion.noteText task with body (LF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
+      "name" : "NoteConversion.noteText task with body (CRLF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\n# a comment\n# end\n---\nBody\n",
+      "input" : "---\n# a comment\ntype: task # trailing\nstatus: Doing   # c\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
+      "name" : "NoteConversion.noteText comments (LF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\r\n# a comment\r\n# end\r\n---\r\nBody\r\n",
+      "input" : "---\r\n# a comment\r\ntype: task # trailing\r\nstatus: Doing   # c\r\ndueDate: 2026-10-05 # d\r\n# end\r\n---\r\nBody\r\n",
+      "name" : "NoteConversion.noteText comments (CRLF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\n---\n",
+      "input" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n",
+      "name" : "NoteConversion.noteText both parents (LF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\n---\r\n",
+      "name" : "NoteConversion.noteText both parents (CRLF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\ncreatedDate: 2026-09-25\ntags: [shopping]\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
+      "input" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\ntags: [shopping]\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
+      "name" : "NoteConversion.noteText home buy seed (LF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\r\ncreatedDate: 2026-09-25\r\ntags: [shopping]\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
+      "name" : "NoteConversion.noteText home buy seed (CRLF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
+      "input" : "---\ntype: task\nstatus: Doing\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
+      "name" : "NoteConversion.noteText design resolve cabin (LF)",
+      "op" : "NoteConversion.noteText"
+    },
+    {
+      "args" : {
+
+      },
+      "expected" : "---\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
+      "name" : "NoteConversion.noteText design resolve cabin (CRLF)",
+      "op" : "NoteConversion.noteText"
     }
   ],
   "today" : "2026-10-02"

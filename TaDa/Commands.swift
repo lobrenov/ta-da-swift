@@ -1,5 +1,5 @@
 // Menu commands: ⌘N new task, or note in Notes; ⇧⌘N/⌥⌘N new project/area; File ▸ New Folder; ⌘O the quick switcher; File ▸ Open Vault and ⇧⌘O the vault menu; File ▸ Convert to for the open or
-// picked note; File ▸ Reveal in Finder for the picked or open files; ⌥⌘F search; ⌘1–4 switch domains; ⌘E Live/Source; View ▸ Theme Set and Appearance;
+// picked note; File ▸ ⇧⌘C Copy Path (from the system root) and Reveal in Finder for the picked or open files; ⌥⌘F search; ⌘1–4 switch domains; ⌘E Live/Source; View ▸ Theme Set and Appearance;
 // ⌘W closes the foreground tab (the window when it has none); ⇧⌘W closes every tab; ⌥⌘W every window; Window ▸ ⌃Tab and ⌃⇧Tab step tabs.
 // Help ▸ Ta Da Help opens the README. Task ▸ ⌘K complete or reopen the selected task, ⌘L add a subtask in the editor, or complete the one
 // the caret is on, Extract to Task for the caret's subtask, ⌘P move the selected or picked tasks to a project, ⌘S/⌘D set their due date/deadline, ⌘T opens the open file's tag menu;
@@ -64,6 +64,9 @@ struct AppCommands: Commands {
                 Button("Area") { convert(to: .area) }
             }
             .disabled(pickedNote == nil)
+            Button("Copy Path") { model.copyPaths(model.picked.sorted(), fromRoot: true) }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+                .disabled(model.picked.isEmpty)
             Button("Reveal in Finder") { model.revealInFinder(model.picked.sorted()) }
                 .disabled(model.picked.isEmpty)
         }

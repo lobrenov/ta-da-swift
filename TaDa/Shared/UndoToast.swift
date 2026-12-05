@@ -1,4 +1,5 @@
 // The toast after completing, moving or deleting: what happened and Undo, for 6 seconds or until another change.
+// After copying paths it has no Undo.
 import SwiftUI
 
 struct UndoToastView: View {
@@ -13,14 +14,16 @@ struct UndoToastView: View {
                 .foregroundStyle(theme.color(\.strong))
                 .lineLimit(1)
                 .truncationMode(.middle)
-            Button("Undo") {
-                model.undoToast = nil
-                model.undoManager?.undo()
+            if let actionName = toast.actionName {
+                Button("Undo") {
+                    model.undoToast = nil
+                    model.undoManager?.undo()
+                }
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(theme.color(\.accent))
+                .buttonStyle(.plain)
+                .disabled(model.undoManager?.undoActionName != actionName)
             }
-            .font(.system(size: 13, weight: .bold))
-            .foregroundStyle(theme.color(\.accent))
-            .buttonStyle(.plain)
-            .disabled(model.undoManager?.undoActionName != toast.actionName)
         }
         .padding(.horizontal, 14)
         .frame(height: 40)

@@ -1,4 +1,5 @@
-/// The frontmatter a note gets when it's converted to a task, project or area. The body is untouched.
+/// The frontmatter a note gets when it's converted to a task, project or area, and a task's when it's converted to a
+/// note. The body is untouched.
 public enum NoteConversion {
     /// The keys converting writes, in order: `type`, `status` (not for an area), the parent's link (a task's project or
     /// area, a project's area), and `createdDate` unless the note has one with a value.
@@ -30,5 +31,13 @@ public enum NoteConversion {
         }
         if kind != .area { result = Completion.setStatus(status, in: result, today: today) }
         return result
+    }
+
+    /// The keys converting a task to a note removes. `createdDate`, `tags` and any other key stay.
+    public static let taskKeys = ["type", "status", "project", "area", "dueDate", "deadline", "completedDate", "repeat"]
+
+    /// The task's text as a note: `taskKeys` removed, with their continuation lines.
+    public static func noteText(_ text: String) -> String {
+        taskKeys.reduce(text) { FrontmatterEditor.remove($1, in: $0) }
     }
 }
