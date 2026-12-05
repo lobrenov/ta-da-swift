@@ -29,5 +29,8 @@ struct MenuBarTests {
         let tab = String(Character(Unicode.Scalar(NSTabCharacter)!))
         #expect(items.first { $0.title == "Show Next Tab" }.map { $0.keyEquivalent == tab && $0.keyEquivalentModifierMask == .control } == true)
         #expect(items.first { $0.title == "Show Previous Tab" }.map { $0.keyEquivalentModifierMask == [.control, .shift] } == true)
+        #expect(items.first { $0.title == "Close All" }.map { $0.keyEquivalent == "w" && $0.keyEquivalentModifierMask == [.command, .option] } == true)
+        #expect(items.first { $0.title == "Back" }.map { $0.keyEquivalent == "[" && $0.keyEquivalentModifierMask == .command } == true)
+        #expect(items.first { $0.title == "Forward" }.map { $0.keyEquivalent == "]" && $0.keyEquivalentModifierMask == .command } == true)
     }
 }

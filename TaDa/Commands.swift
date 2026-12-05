@@ -70,6 +70,10 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .saveItem) {
             Button(model.tabs.count > 1 ? "Close Tab" : "Close") { closeTabOrWindow() }
                 .keyboardShortcut("w")
+            Button("Close All") {
+                for window in NSApp.windows where window.isVisible && window.styleMask.contains(.closable) { window.performClose(nil) }
+            }
+            .keyboardShortcut("w", modifiers: [.command, .option])
         }
         CommandGroup(after: .textEditing) {
             Button("Search Files") { model.searchFocusRequest += 1 }
