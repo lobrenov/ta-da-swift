@@ -197,6 +197,24 @@ struct TabClickTests {
         #expect(!model.opensInTab("projects/P.md", modifiers: []), "a plain click shows its page")
     }
 
+    @Test func thePlusOpensTheQuickSwitchersPickInANewTab() async {
+        let model = await model()
+        model.click(a, modifiers: [])
+        model.showQuickSwitcher(inNewTab: true)
+        model.openFromQuickSwitcher(b)
+        #expect(model.tabs == [a, b] && model.selection == b)
+        model.showQuickSwitcher(inNewTab: false)
+        model.openFromQuickSwitcher(c)
+        #expect(model.tabs == [a, c] && model.selection == c, "⌘O opens in the foreground tab")
+    }
+
+    @Test func aNewTaskFromThePlusOpensInANewTab() async {
+        let model = await model()
+        model.click(a, modifiers: [])
+        await model.newTask(titled: "Fresh", inNewTab: true)
+        #expect(model.tabs.count == 2 && model.tabs[0] == a && model.selection == model.tabs[1])
+    }
+
     @Test func theFileMenuOpensInANewTab() async {
         let model = await model()
         model.click(a, modifiers: [])

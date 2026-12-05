@@ -62,7 +62,7 @@ struct WorkspaceView: View {
         case .loose:
             split { TaskListView(model: model).id(AppModel.Domain.loose) }
         case .trash:
-            column { TrashView(model: model) }
+            column(band: browserBand) { TrashView(model: model) }
         case .logbook:
             split { LogbookView(model: model) }
         case .attachments:
@@ -75,7 +75,7 @@ struct WorkspaceView: View {
                     split { ProjectBrowserView(model: model, project: project) }
                 }
             } else {
-                column {
+                column(band: browserBand) {
                     EmptyState(systemImage: "questionmark.folder", title: "Project not found",
                                message: "This project’s file is no longer in the folder.")
                 }
@@ -88,7 +88,7 @@ struct WorkspaceView: View {
                     split { AreaBrowserView(model: model, area: area) }
                 }
             } else {
-                column {
+                column(band: browserBand) {
                     EmptyState(systemImage: "questionmark.folder", title: "Area not found",
                                message: "This area’s file is no longer in the folder.")
                 }
@@ -109,6 +109,11 @@ struct WorkspaceView: View {
     /// The document pane across the workspace, under the tab strip.
     private var documentColumn: some View {
         column(band: TabStrip(model: model).padding(.leading, bandInset)) { DocumentPane(model: model) }
+    }
+
+    /// The browser column's band: Back and Forward.
+    private var browserBand: some View {
+        BackForwardButtons(model: model).padding(.leading, bandInset)
     }
 
     /// A column: its band, then `content` on an inset panel.
@@ -138,7 +143,7 @@ struct WorkspaceView: View {
     private func split(@ViewBuilder browser: () -> some View, band: some View = WindowBand(),
                        @ViewBuilder detail: () -> some View) -> some View {
         SplitLayout(browserWidth: model.browserWidth.map { CGFloat($0) }) {
-            column(content: browser)
+            column(band: browserBand, content: browser)
             Color.clear
                 .contentShape(Rectangle())
                 .pointerStyle(.columnResize)
@@ -148,6 +153,35 @@ struct WorkspaceView: View {
         }
         .coordinateSpace(.named(SplitLayout.space))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { splitWidth = $0 }
+    }
+}
+
+/// Back and Forward at the band's leading edge, `muted`, or `border` when there's no page to go to.
+private struct BackForwardButtons: View {
+    let model: AppModel
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(spacing: 2) {
+            button("chevron.left", "Back", key: "⌘[", enabled: !model.backPages.isEmpty) { model.goBack() }
+            button("chevron.right", "Forward", key: "⌘]", enabled: !model.forwardPages.isEmpty) { model.goForward() }
+            WindowBand()
+        }
+        .padding(.leading, 10)
+    }
+
+    private func button(_ symbol: String, _ title: String, key: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(theme.color(enabled ? \.muted : \.border))
+                .frame(width: 28, height: 28)
+                .contentShape(.rect(cornerRadius: 7))
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(title)
+        .help("\(title) (\(key))")
     }
 }
 

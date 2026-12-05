@@ -1,11 +1,13 @@
-// The document column's band: the tabs, equal width up to 220pt, narrowing only when the strip is full. The foreground
-// tab is `bg` with a `border` ring and a close button; a background tab shows its close button under the pointer.
+// The document column's band: the tabs, equal width up to 220pt, narrowing only when the strip is full, then + (the
+// quick switcher, opening its pick in a new tab). The foreground tab is `bg` with a `border` ring and a close button;
+// a background tab shows its close button under the pointer.
 #if os(macOS)
 import SwiftUI
 import TaDaCore
 
 struct TabStrip: View {
     let model: AppModel
+    @Environment(\.theme) private var theme
 
     var body: some View {
         HStack(spacing: 4) {
@@ -13,6 +15,16 @@ struct TabStrip: View {
                 TabButton(model: model, path: path, index: index)
                     .frame(minWidth: 56, maxWidth: 220)
             }
+            Button { model.showQuickSwitcher(inNewTab: true) } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 13))
+                    .foregroundStyle(theme.color(\.muted))
+                    .frame(width: 26, height: 28)
+                    .contentShape(.rect(cornerRadius: 7))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("New Tab")
+            .help("New Tab")
             WindowBand()
                 .frame(minWidth: 0)
         }

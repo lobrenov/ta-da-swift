@@ -95,8 +95,8 @@ final class QuickSwitcher {
         menu.hide()
         guard let model else { return }
         switch choice {
-        case .file(let file): model.switchTo(file.path)
-        case .newTask(let title): Task { await model.newTask(titled: title) }
+        case .file(let file): model.openFromQuickSwitcher(file.path)
+        case .newTask(let title): Task { await model.newTask(titled: title, inNewTab: model.quickSwitcherOpensInNewTab) }
         }
     }
 

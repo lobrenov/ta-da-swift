@@ -51,6 +51,10 @@ import UIKit
             if case let .project(path) = domain, selection == path { selection = nil }
             if case let .area(path) = domain, selection == path { selection = nil }
             isSourceMode = false
+            if !isRevisiting {
+                backPages.append(oldValue)
+                forwardPages = []
+            }
             #else
             selection = nil
             #endif
@@ -104,6 +108,11 @@ import UIKit
     private(set) var frontTab: Int?
     /// The last background tab opened from the foreground tab; the next opens after it.
     @ObservationIgnored private var lastBackgroundTab: String?
+    /// The browser pages (domains) shown before this one, oldest first, for Back.
+    private(set) var backPages: [Domain] = []
+    /// The pages Back left, nearest last, for Forward.
+    private(set) var forwardPages: [Domain] = []
+    @ObservationIgnored private var isRevisiting = false
     #endif
     /// The load the last selection change started. Each cancels the one before, which then doesn't start, and
     /// waits for it, so loads never overlap.
@@ -138,6 +147,10 @@ import UIKit
     var sidebarToggleRequest = 0
     /// Bumped by the Quick Switcher command; the window shows the quick switcher.
     var quickSwitcherRequest = 0
+    #if os(macOS)
+    /// Whether the quick switcher on screen opens its pick in a new tab: the tab strip's + showed it.
+    private(set) var quickSwitcherOpensInNewTab = false
+    #endif
     /// The browser list on screen, top to bottom, for the arrow keys and selection clicks. Set by the list itself.
     struct ArrowKeyList: Equatable {
         var id: UUID
@@ -722,6 +735,8 @@ import UIKit
         state = .ready
         #if os(macOS)
         restorePlace()
+        backPages = []
+        forwardPages = []
         #endif
         // The first screen doesn't need the folders, attachments and trash, so they load after it shows. A refresh that
         // runs meanwhile has the newer lists.
@@ -1512,6 +1527,39 @@ import UIKit
     /// Points the tabs at a moved file.
     private func followTabs(_ path: String, to newPath: String) {
         if let open = tabs.firstIndex(of: path) { tabs[open] = newPath }
+    }
+
+    /// Shows the quick switcher; from the tab strip's +, its pick opens in a new tab.
+    func showQuickSwitcher(inNewTab: Bool) {
+        quickSwitcherOpensInNewTab = inNewTab
+        quickSwitcherRequest += 1
+    }
+
+    /// The quick switcher's pick: in a new foreground tab when the + showed it, else as `switchTo`.
+    func openFromQuickSwitcher(_ path: String) {
+        if quickSwitcherOpensInNewTab { openInNewTab(path, background: false) } else { switchTo(path) }
+    }
+
+    // MARK: Back and Forward
+
+    /// Back (⌘[): the browser page shown before this one, leaving this one for Forward.
+    func goBack() {
+        guard let page = backPages.popLast() else { return }
+        forwardPages.append(domain)
+        revisit(page)
+    }
+
+    /// Forward (⌘]): the page Back left.
+    func goForward() {
+        guard let page = forwardPages.popLast() else { return }
+        backPages.append(domain)
+        revisit(page)
+    }
+
+    private func revisit(_ page: Domain) {
+        isRevisiting = true
+        show(page)
+        isRevisiting = false
     }
 
     /// Closes the tabs whose file is gone. A plain open after the foreground tab closed this way takes a new tab.
@@ -2603,7 +2651,7 @@ import UIKit
     /// there; in the Agenda, Loose tasks and a tag's page it's filed with the selected task's project or area; in the
     /// Agenda it's due on the selected day, or today when a week is selected; on a tag's page it carries the tag, and on Untagged it stays there; anywhere else it opens in Loose
     /// tasks. With a `title` (the quick switcher's ⇧↵) it's called that and selected without its title ready to type.
-    func newTask(titled title: String? = nil) async {
+    func newTask(titled title: String? = nil, inNewTab: Bool = false) async {
         let parent = domainParent ?? selectedGroup
         var tags: [Tag] = []
         if case .tag(_?) = domain, let shownTag { tags = [shownTag] }
@@ -2612,6 +2660,9 @@ import UIKit
         guard let path = await create(text, in: Vault.taskFolder, title: title ?? "Untitled") else { return }
         if title == nil { titleFocus = path }
         if case .tag = domain {} else if parent == nil, domain != .agenda { domain = .loose }
+        #if os(macOS)
+        if inNewTab { return openInNewTab(path, background: false) }
+        #endif
         selection = path
     }
 
@@ -3082,6 +3133,8 @@ import UIKit
         change(&index)
         #if os(macOS)
         closeTabsOfMissingFiles()
+        backPages.removeAll { !exists($0) }
+        forwardPages.removeAll { !exists($0) }
         #endif
         updateLists()
     }

@@ -42,7 +42,7 @@ struct AppCommands: Commands {
             Button("New Folder") { Task { await model.newFolder() } }
                 .disabled(model.state != .ready)
             Divider()
-            Button("Quick Switcher…") { model.quickSwitcherRequest += 1 }
+            Button("Quick Switcher…") { model.showQuickSwitcher(inNewTab: false) }
                 .keyboardShortcut("o")
                 .disabled(model.state != .ready)
             Menu("Open Vault") {
@@ -82,6 +82,13 @@ struct AppCommands: Commands {
             show(.trash, key: "3")
             show(.logbook, key: "4")
             Button(AppModel.Domain.attachments.title) { model.show(.attachments) }
+            Divider()
+            Button("Back") { model.goBack() }
+                .keyboardShortcut("[")
+                .disabled(model.backPages.isEmpty)
+            Button("Forward") { model.goForward() }
+                .keyboardShortcut("]")
+                .disabled(model.forwardPages.isEmpty)
             Divider()
             Button(model.isSourceMode ? "Show Live Preview" : "Show Source") { model.isSourceMode.toggle() }
                 .keyboardShortcut("e")
