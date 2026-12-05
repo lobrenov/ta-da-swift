@@ -17,7 +17,7 @@ struct AgendaStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Too narrow for the title and both controls, the title gives way and the icon stays.
+            // Too narrow for the title and both controls, the title gives way and the icon stays, at the title's height.
             ViewThatFits(in: .horizontal) {
                 DomainHeader(.agenda) { controls }
                 HStack {
@@ -27,6 +27,7 @@ struct AgendaStrip: View {
                     controls
                 }
             }
+            .frame(height: 32)
             Text(AgendaPaging.titleDate(of: model.agendaSelection, monthOpen: model.agendaMonthOpen).formatted(.monthYear))
                 .font(.system(size: 13, weight: .bold)).foregroundStyle(theme.color(\.strong))
             VStack(spacing: 2) {

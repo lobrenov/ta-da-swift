@@ -14,6 +14,7 @@ struct TabStrip: View {
             ForEach(Array(model.tabs.enumerated()), id: \.element) { index, path in
                 TabButton(model: model, path: path, index: index)
                     .frame(minWidth: 56, maxWidth: 220)
+                    .layoutPriority(1)
             }
             Button { model.showQuickSwitcher(inNewTab: true) } label: {
                 Image(systemName: "plus")
