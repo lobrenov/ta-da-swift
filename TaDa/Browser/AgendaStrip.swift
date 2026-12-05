@@ -8,7 +8,8 @@ import TaDaCore
 struct AgendaStrip: View {
     let model: AppModel
     @Environment(\.theme) private var theme
-    @State private var position = ScrollPosition(idType: Int.self)
+    /// The width the scrolling pages were last built for.
+    @State private var pagesWidth: CGFloat = 0
 
     private static let weekColumn: CGFloat = 40
     private static let rowHeight: CGFloat = 38
@@ -41,20 +42,44 @@ struct AgendaStrip: View {
         DispatchQueue.main.async { withMotion(AgendaMotion.spring) { model.agendaMonthOpen = swipe == .openMonth } }
     }
 
-    /// The settled page: the selection's month key with the month open, else its week key.
-    private var pageKey: Int {
-        model.agendaMonthOpen ? AgendaPaging.monthKey(of: model.agendaSelection) : AgendaPaging.weekKey(of: model.agendaSelection)
+    /// What a ScrollView of pages is rebuilt for: its kind and its width.
+    private struct ShownPages: Hashable {
+        let open: Bool
+        let width: CGFloat
     }
 
     /// The week, or with the month open the months, as pages that scroll sideways and settle a page at a time. The strip is
-    /// as tall as the settled page's rows. A width change moves the scroll back onto the settled page, without rebuilding
-    /// the pages.
+    /// as tall as the settled page's rows. While its width changes, it shows the settled page alone, and rebuilds the
+    /// pages at the new width once the width has stayed put for 0.15 s.
     private var pages: some View {
         let open = model.agendaMonthOpen
         let rows = open ? model.agendaAnchor.isoWeeksOfMonth.count : 1
         let marks = model.agendaMarks
-        let key = pageKey
-        return GeometryReader { proxy in ScrollView(.horizontal) {
+        return GeometryReader { proxy in
+            Group {
+                if proxy.size.width == pagesWidth {
+                    scrollingPages(open: open, marks: marks, width: pagesWidth)
+                } else if open {
+                    let month = AgendaPaging.monthStart(forKey: AgendaPaging.monthKey(of: model.agendaSelection))
+                    VStack(spacing: Self.rowSpacing) {
+                        ForEach(month.isoWeeksOfMonth, id: \.self) { weekRow($0, month: month, marks: marks) }
+                    }
+                } else {
+                    weekRow(AgendaPaging.week(forKey: AgendaPaging.weekKey(of: model.agendaSelection)), month: model.agendaAnchor, marks: marks)
+                }
+            }
+            .frame(width: proxy.size.width, alignment: .leading)
+            .task(id: proxy.size.width) {
+                if pagesWidth > 0 { try? await Task.sleep(for: .milliseconds(150)) }
+                if !Task.isCancelled { pagesWidth = proxy.size.width }
+            }
+        }
+        .frame(height: CGFloat(rows) * Self.rowHeight + CGFloat(rows - 1) * Self.rowSpacing)
+        .animation(Motion.animation(AgendaMotion.spring), value: rows)
+    }
+
+    private func scrollingPages(open: Bool, marks: [LocalDate: DayMarks], width: CGFloat) -> some View {
+        ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 if open {
                     ForEach(AgendaPaging.months(today: model.today), id: \.self) { key in
@@ -62,11 +87,11 @@ struct AgendaStrip: View {
                         VStack(spacing: Self.rowSpacing) {
                             ForEach(month.isoWeeksOfMonth, id: \.self) { weekRow($0, month: month, marks: marks) }
                         }
-                        .frame(width: proxy.size.width)
+                        .frame(width: width)
                     }
                 } else {
                     ForEach(AgendaPaging.weeks(today: model.today), id: \.self) { key in
-                        weekRow(AgendaPaging.week(forKey: key), month: model.agendaAnchor, marks: marks).frame(width: proxy.size.width)
+                        weekRow(AgendaPaging.week(forKey: key), month: model.agendaAnchor, marks: marks).frame(width: width)
                     }
                 }
             }
@@ -74,22 +99,18 @@ struct AgendaStrip: View {
         }
         .scrollTargetBehavior(.paging)
         .scrollIndicators(.never)
-        .scrollPosition($position, anchor: .leading)
-        .onAppear { position.scrollTo(id: key, anchor: .leading) }
-        .onChange(of: key) { withMotion(AgendaMotion.spring) { position.scrollTo(id: key, anchor: .leading) } }
-        .onChange(of: proxy.size.width) { position.scrollTo(id: key, anchor: .leading) }
-        .onChange(of: position.viewID(type: Int.self)) { _, scrolled in
-            guard let scrolled else { return }
+        .scrollPosition(id: Binding<Int?> {
+            open ? AgendaPaging.monthKey(of: model.agendaSelection) : AgendaPaging.weekKey(of: model.agendaSelection)
+        } set: { key in
+            guard let key else { return }
             let selection = model.agendaSelection
-            if open, scrolled != AgendaPaging.monthKey(of: selection) {
-                model.agendaSelection = AgendaPaging.selection(movingToMonth: scrolled, from: selection)
-            } else if !open, scrolled != AgendaPaging.weekKey(of: selection) {
-                model.agendaSelection = AgendaPaging.selection(movingToWeek: scrolled, from: selection)
+            if open, key != AgendaPaging.monthKey(of: selection) {
+                model.agendaSelection = AgendaPaging.selection(movingToMonth: key, from: selection)
+            } else if !open, key != AgendaPaging.weekKey(of: selection) {
+                model.agendaSelection = AgendaPaging.selection(movingToWeek: key, from: selection)
             }
-        }
-        .id(open) }
-        .frame(height: CGFloat(rows) * Self.rowHeight + CGFloat(rows - 1) * Self.rowSpacing)
-        .animation(Motion.animation(AgendaMotion.spring), value: rows)
+        })
+        .id(ShownPages(open: open, width: width))
     }
 
     private func weekRow(_ week: ISOWeek, month: LocalDate, marks: [LocalDate: DayMarks]) -> some View {
