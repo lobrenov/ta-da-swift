@@ -61,10 +61,15 @@ extension AppModel {
         case .search:
             railSection = .search
             searchFocusRequest += 1
-        case .agenda: show(.agenda)
-        case .logbook: show(.logbook)
-        case .files: show(.attachments)
-        case .trash: show(.trash)
+        case .agenda, .logbook, .files, .trash:
+            let domain: Domain = switch section {
+            case .agenda: .agenda
+            case .logbook: .logbook
+            case .files: .attachments
+            default: .trash
+            }
+            show(domain)
+            if !(section == .agenda && agendaInSidePanel) { railSection = section }
         case .tasks, .tags, .notes:
             searchText = ""
             railSection = section

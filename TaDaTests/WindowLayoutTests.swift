@@ -66,6 +66,19 @@ struct WindowLayoutTests {
         #expect(model.railSection == .search && model.searchFocusRequest == requests + 1)
     }
 
+    @Test func railPicksShowTheirSectionWhenItsDomainIsAlreadyOpen() async {
+        let model = await folder.model()
+        model.layout = .comfortable
+        model.show(.agenda)
+        model.pick(.tasks)
+        model.pick(.agenda)
+        #expect(model.railSection == .agenda)
+        model.show(.trash)
+        model.pick(.notes)
+        model.pick(.trash)
+        #expect(model.railSection == .trash)
+    }
+
     @Test func theAgendaInItsPanelOpensThePanel() async {
         let model = await folder.model()
         model.layout = .comfortable

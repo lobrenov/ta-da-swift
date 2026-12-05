@@ -12,13 +12,17 @@ import TaDaCore
 struct RailSplitView: View {
     let model: AppModel
     @State private var windowButtons = WindowButtons()
+    @State private var listWidth: CGFloat = 352
+    @State private var agendaWidth: CGFloat = 320
+    @State private var dragStart: CGFloat?
+    @State private var totalWidth: CGFloat = 0
     @FocusState private var searchFocused: Bool
     @Environment(\.theme) private var theme
 
     static let comfortableRail: CGFloat = 76
     static let compactRail: CGFloat = 44
-    static let listWidth: CGFloat = 352
-    static let agendaWidth: CGFloat = 320
+    static let minList: CGFloat = 280
+    static let minAgenda: CGFloat = 280
 
     private var gutter: CGFloat { WorkspaceView.gutter }
     private var compact: Bool { model.layout == .compact }
@@ -36,8 +40,11 @@ struct RailSplitView: View {
 
     /// The window at its narrowest: the rail, the list panel, the document's 360, the Agenda's panel and the gutters.
     private var minWidth: CGFloat {
-        railWidth + Self.listWidth + gutter + 360 + gutter + (agendaPanelShown ? Self.agendaWidth + gutter : 0)
+        railWidth + listWidth + gutter + 360 + gutter + (agendaPanelShown ? agendaWidth + gutter : 0)
     }
+
+    /// The width a drag leaves for the list panel or the Agenda's panel, keeping the document's 360.
+    private var spareWidth: CGFloat { totalWidth - minWidth }
 
     var body: some View {
         Group {
@@ -51,6 +58,7 @@ struct RailSplitView: View {
             }
         }
         .frame(minWidth: minWidth)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { totalWidth = $0 }
         .background(theme.color(\.side))
         .ignoresSafeArea(.container, edges: .top)
         .background(WindowReader { windowButtons.centre(in: $0) })
@@ -75,17 +83,17 @@ struct RailSplitView: View {
                         .insetPanel()
                     }
                 }
-                .frame(width: wide ? nil : railWidth + Self.listWidth)
+                .frame(width: wide ? nil : railWidth + listWidth)
             } else {
                 railColumn
                 VStack(spacing: 0) {
                     listHeader.frame(height: WorkspaceView.bandHeight)
                     listContent.insetPanel()
                 }
-                .frame(width: wide ? nil : Self.listWidth)
+                .frame(width: wide ? nil : listWidth)
             }
             if !wide {
-                Color.clear.frame(width: gutter)
+                resizeHandle($listWidth, min: Self.minList, sign: 1)
                 VStack(spacing: 0) {
                     documentBand
                     Group {
@@ -95,12 +103,15 @@ struct RailSplitView: View {
                 }
             }
             if agendaPanelShown {
-                Color.clear.frame(width: gutter)
-                VStack(spacing: 0) {
-                    agendaBand
-                    agendaList.insetPanel()
+                HStack(spacing: 0) {
+                    resizeHandle($agendaWidth, min: Self.minAgenda, sign: -1)
+                    VStack(spacing: 0) {
+                        agendaBand
+                        agendaList.insetPanel()
+                    }
+                    .frame(width: agendaWidth)
                 }
-                .frame(width: Self.agendaWidth)
+                .transition(.move(edge: .trailing))
             }
         }
         .padding(.trailing, gutter)
@@ -108,6 +119,23 @@ struct RailSplitView: View {
         .foregroundStyle(theme.color(\.fg))
         .font(.system(size: 13))
         .taskDragContainer(model)
+    }
+
+    /// A gutter that drags to resize the panel at its leading (`sign` 1) or trailing (`sign` -1) side, from `min` to
+    /// the width that leaves the document 360.
+    private func resizeHandle(_ width: Binding<CGFloat>, min lower: CGFloat, sign: CGFloat) -> some View {
+        Color.clear
+            .frame(width: gutter)
+            .contentShape(.rect)
+            .pointerStyle(.columnResize)
+            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { drag in
+                    let start = dragStart ?? width.wrappedValue
+                    dragStart = start
+                    let upper = Swift.max(lower, width.wrappedValue + spareWidth)
+                    width.wrappedValue = Swift.min(Swift.max(round(start + sign * drag.translation.width), lower), upper)
+                }
+                .onEnded { _ in dragStart = nil })
     }
 
     /// Comfortable's rail under its own band, which holds the window's buttons.
@@ -140,7 +168,15 @@ struct RailSplitView: View {
         }
     }
 
-    /// The list's band: the section's name over a root list, ‹ the section's name over a page, else Back and Forward.
+    /// A two-pane Notes page's parent folder, when it isn't the vault's top.
+    private var parentFolder: String? {
+        guard section == .notes, !showsRoot, case let .folder(path) = model.domain else { return nil }
+        let parent = Vault.folder(of: path)
+        return parent.isEmpty ? nil : parent
+    }
+
+    /// The list's band: the section's name over a root list, ‹ the section's name (or a folder page's parent folder)
+    /// over a page, else Back and Forward.
     @ViewBuilder private var listHeader: some View {
         switch section {
         case .tasks, .tags, .notes:
@@ -151,10 +187,11 @@ struct RailSplitView: View {
                         .foregroundStyle(theme.color(\.strong))
                         .padding(.leading, 18)
                 } else {
-                    Button { model.backToRoot() } label: {
+                    let back = parentFolder.map { ($0 as NSString).lastPathComponent } ?? sectionTitle
+                    Button { if let parentFolder { model.show(.folder(parentFolder)) } else { model.backToRoot() } } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "chevron.left").font(.system(size: 12, weight: .medium))
-                            Text(sectionTitle)
+                            Text(back)
                         }
                         .font(.system(size: 13))
                         .foregroundStyle(theme.color(\.muted))
@@ -163,7 +200,7 @@ struct RailSplitView: View {
                         .contentShape(.rect(cornerRadius: 7))
                     }
                     .buttonStyle(.plain)
-                    .help("Back to \(sectionTitle)")
+                    .help("Back to \(back)")
                     .padding(.leading, 10)
                 }
                 WindowBand()
@@ -240,7 +277,7 @@ struct RailSplitView: View {
             .frame(height: 30)
             .background(theme.color(\.surface), in: .rect(cornerRadius: 7))
             .padding(.horizontal, 12)
-            .padding(.top, 4)
+            .padding(.top, 12)
             if model.isSearching {
                 SearchResultsView(model: model)
             } else {
@@ -345,7 +382,7 @@ private struct RailView: View {
 
     /// The vault switcher: the folder's cloud or folder, `done` while Ta Da watches it, opening the vault menu.
     private var vaultButton: some View {
-        button(model.folderDisplayName, help: "\(model.isWatching ? "Watching" : "Not watching") · \(model.folderDisplayName) (⇧⌘O)",
+        button("Vault", help: "\(model.isWatching ? "Watching" : "Not watching") · \(model.folderDisplayName) (⇧⌘O)",
                action: { VaultMenu.shared.toggle(model: model, anchor: vaultAnchor) }) {
             Image(systemName: model.isInICloud ? "icloud" : "folder")
                 .font(.system(size: compact ? 14 : 16))
