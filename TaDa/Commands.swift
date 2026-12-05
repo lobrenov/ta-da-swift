@@ -59,9 +59,9 @@ struct AppCommands: Commands {
             }
             Divider()
             Menu("Convert to") {
-                Button("Task…") { convert(to: .task) }
-                Button("Project…") { convert(to: .project) }
-                Button("Area…") { convert(to: .area) }
+                Button("Task") { convert(to: .task) }
+                Button("Project") { convert(to: .project) }
+                Button("Area") { convert(to: .area) }
             }
             .disabled(pickedNote == nil)
             Button("Reveal in Finder") { model.revealInFinder(model.picked.sorted()) }
@@ -139,16 +139,16 @@ struct AppCommands: Commands {
             }
             .keyboardShortcut("e", modifiers: [.command, .option])
             .disabled(editor == nil)
-            Button("Move…") { model.showMoveMenu() }
+            Button("Move") { model.showMoveMenu() }
                 .keyboardShortcut("p")
                 .disabled(model.isSourceMode || model.moveTargets().isEmpty && model.areaTargets().isEmpty)
-            Button("Schedule…") { model.showDateMenu(.due) }
+            Button("Schedule") { model.showDateMenu(.due) }
                 .keyboardShortcut("s")
                 .disabled(model.isSourceMode || model.dateTargets().isEmpty)
-            Button("Set Deadline…") { model.showDateMenu(.deadline) }
+            Button("Deadline") { model.showDateMenu(.deadline) }
                 .keyboardShortcut("d")
                 .disabled(model.isSourceMode || model.dateTargets().isEmpty)
-            Button("Tags…") { model.showTagMenu() }
+            Button("Tags") { model.showTagMenu() }
                 .keyboardShortcut("t")
                 .disabled(model.isSourceMode || model.selection.flatMap { model.index[$0] } == nil)
         }

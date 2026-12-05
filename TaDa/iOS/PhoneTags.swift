@@ -6,7 +6,7 @@ import TaDaCore
 
 struct PhoneTagsScreen: View {
     let model: AppModel
-    /// The tag a Rename… or Delete Tag… alert asks about, and the name typed in the rename alert.
+    /// The tag a Rename or Delete alert asks about, and the name typed in the rename alert.
     @State private var renaming: AppModel.TagConfirmation?
     @State private var deleting: AppModel.TagConfirmation?
     @State private var newName = ""
@@ -42,8 +42,8 @@ struct PhoneTagsScreen: View {
                             model.toggleTagFolded(path)
                         }
                         .contextMenu {
-                            Button { newName = node.tag.name; renaming = confirmation(node.tag) } label: { Label("Rename…", systemImage: "pencil") }
-                            Button(role: .destructive) { deleting = confirmation(node.tag) } label: { Label("Delete Tag…", systemImage: "trash") }
+                            Button { newName = node.tag.name; renaming = confirmation(node.tag) } label: { Label("Rename", systemImage: "pencil") }
+                            Button(role: .destructive) { deleting = confirmation(node.tag) } label: { Label("Delete", systemImage: "trash") }
                         }
                     }
                 }

@@ -103,7 +103,7 @@ struct PhoneFileScreen: View {
                 .padding(.horizontal, -16)
             TitleField(model: model, document: document, size: titleSize)
             if let item = document.item {
-                if item.properties.kind != .area {
+                if item.properties.kind == .task || item.properties.kind == .project {
                     if item.properties.kind != .note { PhoneChips(model: model, item: model.index[item.path] ?? item) }
                     PhoneTagChips(model: model, item: model.index[item.path] ?? item)
                 }
@@ -185,16 +185,18 @@ struct PhoneFileScreen: View {
                             Button(name(option)) { setStatus(option) }
                         }
                     }
-                    Button("Schedule", systemImage: "calendar") { nav.sheet = .date(.due, paths: [item.path]) }
-                    Button("Set Deadline", systemImage: "flag") { nav.sheet = .date(.deadline, paths: [item.path]) }
                 }
                 if item.properties.kind == .task {
                     Button("Move", systemImage: "folder") { nav.sheet = .move(paths: [item.path]) }
                 }
+                if item.properties.kind == .task || item.properties.kind == .project {
+                    Button("Schedule", systemImage: "calendar") { nav.sheet = .date(.due, paths: [item.path]) }
+                    Button("Deadline", systemImage: "flag") { nav.sheet = .date(.deadline, paths: [item.path]) }
+                }
                 if let url = model.vault?.url(for: item.path) {
                     ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
                 }
-                Button("Move to Trash", systemImage: "trash", role: .destructive) {
+                Button("Delete", systemImage: "trash", role: .destructive) {
                     // An area, or a file that embeds images, asks first, and its screens go once it's deleted.
                     if !model.asksBeforeTrashing([item.path]) {
                         nav.play(.trash)

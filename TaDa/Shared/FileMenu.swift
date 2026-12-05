@@ -1,8 +1,8 @@
 // The file menu: a compact themed menu of file actions in a borderless panel, opened by a right-click on an area,
 // project, task or note. Rows add it with `.fileMenu(model, path:)`. A task's or project's menu starts with its status boxes. On one
-// file's row it starts with Open in New Tab and Open in New Background Tab. A note's menu (also its page's Note ▾) has Task…,
-// Project… and Area… to convert it, Tags… and Move to Folder… (a row's), Reveal in Finder and Move to Trash. Move, Schedule, Set Deadline…, Tags… (one file),
-// Convert to Project… (one task), Reveal in Finder and Delete for tasks and projects; New Task and New Project in it, Open Area File, Tags…,
+// file's row it starts with New Tab and New Background Tab. A note's menu (also its page's Note ▾) has Task,
+// Project and Area to convert it, Tags and Move to Folder (a row's), Reveal in Finder and Delete. Move, Schedule, Deadline, Tags (one file),
+// Convert to Project (one task), Reveal in Finder and Delete for tasks and projects; New Task and New Project in it, Area File, Tags,
 // Reveal in Finder and Delete for an area; Restore, Reveal in Finder and Delete Forever in Trash.
 #if os(macOS)
 import SwiftUI
@@ -35,9 +35,9 @@ struct FileMenuAction: PopupMenuItem {
     var isEnabled = true
     let run: () -> Void
 
-    /// Move (to a project or area for tasks, to an area for projects), Schedule, Set Deadline…, Tags… (only when the
-    /// menu acts on one file), Convert to Project… (one task that isn't logged), Reveal in Finder and Delete for a file in the folder; Restore, Reveal in Finder and Delete Forever for one in `.trash/`. A
-    /// right-click on a picked file acts on every picked file. Move, Schedule, Set Deadline… and Tags… open their menu at `point` (screen coordinates) in `window`, else under
+    /// Move (to a project or area for tasks, to an area for projects), Schedule, Deadline, Tags (only when the
+    /// menu acts on one file), Convert to Project (one task that isn't logged), Reveal in Finder and Delete for a file in the folder; Restore, Reveal in Finder and Delete Forever for one in `.trash/`. A
+    /// right-click on a picked file acts on every picked file. Move, Schedule, Deadline and Tags open their menu at `point` (screen coordinates) in `window`, else under
     /// the row or the open file's chip.
     static func actions(for path: String, model: AppModel, at point: CGPoint? = nil, in window: NSWindow? = nil) -> [FileMenuAction] {
         if let area = model.index[path], area.properties.kind == .area {
@@ -50,8 +50,7 @@ struct FileMenuAction: PopupMenuItem {
             let paths = model.multiSelection.contains(path) ? model.multiSelection.sorted() : [path]
             let isProject = model.index[path]?.properties.kind == .project
             let moved = isProject ? model.areaTargets(for: path) : model.moveTargets(for: path)
-            let noun = isProject ? "Projects" : "Tasks"
-            let move = FileMenuAction(title: moved.count == 1 ? "Move" : "Move \(moved.count) \(noun)",
+            let move = FileMenuAction(title: "Move",
                                       systemImage: "folder", shortcut: "⌘P") {
                 let items = moved.compactMap { model.index[$0] }
                 if let point, let window {
@@ -79,15 +78,15 @@ struct FileMenuAction: PopupMenuItem {
                     }
                 }
             }
-            let schedule = date(.due, title: files.count == 1 ? "Schedule" : "Schedule \(files.count) Tasks", shortcut: "⌘S")
-            let deadline = date(.deadline, title: "Set Deadline…", shortcut: "⌘D")
-            let delete = FileMenuAction(title: paths.count == 1 ? "Delete" : "Delete \(paths.count) Tasks",
+            let schedule = date(.due, title: "Schedule", shortcut: "⌘S")
+            let deadline = date(.deadline, title: "Deadline", shortcut: "⌘D")
+            let delete = FileMenuAction(title: "Delete",
                                         systemImage: "trash", shortcut: "⌘⌫", isDestructive: true) {
                 Task { await model.moveToTrash(paths) }
             }
             var convert: [FileMenuAction] = []
             if paths.count == 1, let task = model.index[path], task.properties.kind == .task, !task.isLogged {
-                convert = [FileMenuAction(title: "Convert to Project…", systemImage: "checklist", shortcut: "") {
+                convert = [FileMenuAction(title: "Convert to Project", systemImage: "checklist", shortcut: "") {
                     model.convertRequest = AppModel.ConvertRequest(path: path, kind: .project)
                 }]
             }
@@ -107,13 +106,13 @@ struct FileMenuAction: PopupMenuItem {
         ]
     }
 
-    /// Task…, Project… and Area… (converting it), each with its kind's icon and the folder it goes to; on a row, Tags… and Move to Folder… (when
-    /// there's a folder to move to); then Reveal in Finder and Move to Trash. A right-click on a picked note reveals or
-    /// trashes every picked file. Without a point (VoiceOver's actions), Tags… opens the note first and Move to Folder…
+    /// Task, Project and Area (converting it), each with its kind's icon and the folder it goes to; on a row, Tags and Move to Folder (when
+    /// there's a folder to move to); then Reveal in Finder and Delete. A right-click on a picked note reveals or
+    /// trashes every picked file. Without a point (VoiceOver's actions), Tags opens the note first and Move to Folder
     /// is left out.
     static func noteActions(for path: String, model: AppModel, onRow: Bool, at point: CGPoint?, in window: NSWindow?) -> [FileMenuAction] {
         let paths = onRow && model.multiSelection.contains(path) ? model.multiSelection.sorted() : [path]
-        let trash = FileMenuAction(title: paths.count == 1 ? "Move to Trash" : "Move \(paths.count) Files to Trash",
+        let trash = FileMenuAction(title: "Delete",
                                    systemImage: "trash", shortcut: "⌘⌫", isDestructive: true, startsGroup: paths.count == 1) {
             Task { await model.moveToTrash(paths) }
         }
@@ -121,7 +120,7 @@ struct FileMenuAction: PopupMenuItem {
         let convert: [FileMenuAction] = [(Item.Kind.task, "Task", "checkmark.square", Vault.taskFolder),
                                          (.project, "Project", "checklist", Vault.projectFolder),
                                          (.area, "Area", "cube", Vault.areaFolder)].map { kind, name, icon, folder in
-            FileMenuAction(title: "\(name)…", systemImage: icon, shortcut: folder + "/") {
+            FileMenuAction(title: name, systemImage: icon, shortcut: folder + "/") {
                 model.convertRequest = AppModel.ConvertRequest(path: path, kind: kind)
             }
         }
@@ -129,7 +128,7 @@ struct FileMenuAction: PopupMenuItem {
         if onRow {
             // Without a row to open it under, the note's page opens and its Tags row takes the request.
             var tagsAction = point != nil ? tags(path, model: model, at: point, in: window)
-                : FileMenuAction(title: "Tags…", systemImage: "tag", shortcut: "⌘T") {
+                : FileMenuAction(title: "Tags", systemImage: "tag", shortcut: "⌘T") {
                     model.selection = path
                     model.propertyMenuRequest = AppModel.PropertyMenuRequest(menu: .tags, paths: [path], anchor: path, onChip: true)
                 }
@@ -137,7 +136,7 @@ struct FileMenuAction: PopupMenuItem {
             actions.append(tagsAction)
             let folders = moveTargets(for: path, model: model)
             if let point, let window, !folders.isEmpty {
-                actions.append(FileMenuAction(title: "Move to Folder…", systemImage: "folder", shortcut: "") {
+                actions.append(FileMenuAction(title: "Move to Folder", systemImage: "folder", shortcut: "") {
                     showFolders(folders, for: path, model: model, at: point, in: window)
                 })
             }
@@ -147,15 +146,15 @@ struct FileMenuAction: PopupMenuItem {
         return onRow ? withTabs(path, model: model, actions + [revealAction, trash]) : actions + [revealAction, trash]
     }
 
-    /// Open in New Tab and Open in New Background Tab, then `actions` after a divider.
+    /// New Tab and New Background Tab, then `actions` after a divider.
     private static func withTabs(_ path: String, model: AppModel, _ actions: [FileMenuAction]) -> [FileMenuAction] {
         var rest = actions
         if !rest.isEmpty { rest[0].startsGroup = true }
         return [
-            FileMenuAction(title: "Open in New Tab", systemImage: "plus.square.on.square", shortcut: "") {
+            FileMenuAction(title: "New Tab", systemImage: "plus.square.on.square", shortcut: "") {
                 model.openInNewTab(path, background: false)
             },
-            FileMenuAction(title: "Open in New Background Tab", systemImage: "square.on.square", shortcut: "") {
+            FileMenuAction(title: "New Background Tab", systemImage: "square.on.square", shortcut: "") {
                 model.openInNewTab(path, background: true)
             },
         ] + rest
@@ -193,7 +192,7 @@ struct FileMenuAction: PopupMenuItem {
                 model.show(.area(area.path))
                 Task { await model.newProject() }
             },
-            FileMenuAction(title: "Open Area File", systemImage: "doc", shortcut: "", startsGroup: true) {
+            FileMenuAction(title: "Area File", systemImage: "doc", shortcut: "", startsGroup: true) {
                 model.open(area.path)
             },
             tags(area.path, model: model, at: point, in: window),
@@ -206,7 +205,7 @@ struct FileMenuAction: PopupMenuItem {
 
     /// Opens tagMenu for the file at `path`, at `point` in `window`, else under the row or the open file's chip.
     private static func tags(_ path: String, model: AppModel, at point: CGPoint?, in window: NSWindow?) -> FileMenuAction {
-        FileMenuAction(title: "Tags…", systemImage: "tag", shortcut: "⌘T") {
+        FileMenuAction(title: "Tags", systemImage: "tag", shortcut: "⌘T") {
             guard let item = model.index[path] else { return }
             if let point, let window {
                 PropertyPicker.shared.pickTags(of: item, model: model, below: CGRect(origin: point, size: .zero), gap: 0,

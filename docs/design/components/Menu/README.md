@@ -17,7 +17,7 @@ A themed list of actions in a floating panel. Two densities share one look: the 
 ## States
 
 - `is-active` — the highlighted item: `surface` fill, `strong` label, glyph in `accent`. The arrow keys and the pointer move it.
-- `is-danger` — Delete, Move to Trash and Delete Forever: label and glyph in `deadline`; highlighted, a `deadline` tint (14% on light schemes, 22% on dark).
+- `is-danger` — Delete and Delete Forever: label and glyph in `deadline`; highlighted, a `deadline` tint (14% on light schemes, 22% on dark).
 - Disabled — a row drawn at 45% opacity, which the highlight, typed letters, hover and click skip.
 - A submenu opens on hover over its row, or → (↵) on the highlighted row, which then highlights its first row; ←, esc or moving onto another row closes it. Its row stays highlighted while it's open.
 - The slash, link, checkbox and callout menus open with an item highlighted (the first, the current marker or the current type). The file menu opens with none, as macOS context menus do.
@@ -26,9 +26,9 @@ A themed list of actions in a floating panel. Two densities share one look: the 
 
 - Opens at the pointer on a right-click or control-click; the right-clicked row gets a 2px `accent` inset ring (`td-row.is-target`, `td-nav-item.is-target`) while it's open.
 - A task's or project's menu starts with its status boxes in a row spread across its width: Not Started, Doing, Ongoing (projects only), Blocked, Done and Cancelled, each 16px in a 28px square (`radius-sm`), then a separator. The current status has an `accent` tint (14% light, 22% dark), the hovered box `surface`; each says its status in a tooltip; on a repeating task Cancelled's says "Skip this time", and Done's and Skip's where it moves ("moves to Mon 9 Nov", or "ends the repeat"). A click sets it and closes the menu. On picked rows the boxes set every picked file; Ongoing shows only when they're all projects, and the tint only when they share a status.
-- Items for a task or project: Move (⌘P; the area menu for a project), Schedule (⌘S), Set Deadline… (⌘D), Tags… (⌘T, one file only), Reveal in Finder (no shortcut) and Delete (⌘⌫). For an area: New Task in and New Project in it, Open Area File, Tags…, Reveal in Finder and Delete. For a note: Task…, Project… and Area… (converting it, the folder each goes to on the right), Tags…, Move to Folder…, Reveal in Finder and Move to Trash. In Trash: Restore (⌘⌫), Reveal in Finder and, after a separator, Delete Forever (⌥⌘⌫).
-- A right-click on a picked row acts on every picked row, and Move, Schedule and Delete name the count: "Move 3 Tasks", "Schedule 3 Tasks", "Delete 3 Tasks". Reveal in Finder selects every picked file in one Finder window. A right-click on any other row acts on that row only.
-- Move opens the project menu, Schedule and Set Deadline… the date menu, and Tags… tagMenu, at the pointer in the file menu's place; the row stays ringed until it closes. For several files the date menu fills a date only when they all share it.
+- Items for a task or project: Move (⌘P; the area menu for a project), Schedule (⌘S), Deadline (⌘D), Tags (⌘T, one file only), Reveal in Finder (no shortcut) and Delete (⌘⌫). For an area: New Task in and New Project in it, Area File, Tags, Reveal in Finder and Delete. For a note: Task, Project and Area (converting it, the folder each goes to on the right), Tags, Move to Folder, Reveal in Finder and Delete. In Trash: Restore (⌘⌫), Reveal in Finder and, after a separator, Delete Forever (⌥⌘⌫).
+- A right-click on a picked row acts on every picked row; no item names the count. Reveal in Finder selects every picked file in one Finder window. A right-click on any other row acts on that row only.
+- Move opens the project menu, Schedule and Deadline the date menu, and Tags tagMenu, at the pointer in the file menu's place; the row stays ringed until it closes. For several files the date menu fills a date only when they all share it.
 
 ## Date menu
 
@@ -47,8 +47,8 @@ A themed list of actions in a floating panel. Two densities share one look: the 
 ## Embed menu
 
 - Opens at the pointer on a right-click on a drawn image, which is selected and gets a 2px `accent` ring while the menu is open. A click selects an image the same way.
-- Items: Copy (⌘C), Cut (⌘X), then Rename…, Reveal in Finder and Delete (⌘⌫). The shortcuts work on a selected image without the menu; ⌫ removes only the `![[ ]]`.
-- On iPhone a press and hold opens Copy, Cut, Edit Markdown, Rename… and Show in Files, then Delete in `deadline`.
+- Items: Copy (⌘C), Cut (⌘X), then Rename, Reveal in Finder and Delete (⌘⌫). The shortcuts work on a selected image without the menu; ⌫ removes only the `![[ ]]`.
+- On iPhone a press and hold opens Copy, Cut, Edit Markdown, Rename and Show in Files, then Delete in `deadline`.
 
 ## Delete dialogs
 

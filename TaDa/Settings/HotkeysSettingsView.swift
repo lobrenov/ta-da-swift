@@ -37,7 +37,7 @@ struct HotkeysSettingsView: View {
                                      ("Search files", ["⌥⌘F"]), ("Agenda, Loose tasks, Trash, Logbook", ["⌘1–⌘4"]),
                                      ("Live or Source", ["⌘E"]), ("Toggle sidebar", ["⌃⌘S"]), ("Settings", ["⌘,"])]
 
-    static let taskKeys: [KeyRow] = [("Move to a project or area", ["⌘P"]), ("Schedule", ["⌘S"]), ("Set deadline", ["⌘D"]),
+    static let taskKeys: [KeyRow] = [("Move to a project or area", ["⌘P"]), ("Schedule", ["⌘S"]), ("Deadline", ["⌘D"]),
                                      ("Tags", ["⌘T"]), ("Move to the trash", ["⌫", "⌘⌫"])]
 
     static let editorKeys: [KeyRow] = [("Bold", ["⌘B"]), ("Italic", ["⌘I"]), ("Highlight", ["⇧⌘H"]), ("Strikethrough", ["⇧⌘S"]),

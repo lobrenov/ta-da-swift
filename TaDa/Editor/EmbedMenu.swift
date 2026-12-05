@@ -1,5 +1,5 @@
-// The embed menu, for an image or file an `![[ ]]` draws: Copy, Cut, Rename…, Reveal in Finder and Delete on the Mac (a
-// right-click, in the file menu's panel); Copy, Cut, Edit Markdown, Rename…, Show in Files and Delete on iPhone (press
+// The embed menu, for an image or file an `![[ ]]` draws: Copy, Cut, Rename, Reveal in Finder and Delete on the Mac (a
+// right-click, in the file menu's panel); Copy, Cut, Edit Markdown, Rename, Show in Files and Delete on iPhone (press
 // and hold). Rename and Delete open the image dialogs (`ImageDialogs.swift`). LiveEditor opens it.
 import SwiftUI
 import UniformTypeIdentifiers
@@ -46,7 +46,7 @@ extension FileMenuAction {
         [
             FileMenuAction(title: "Copy", systemImage: "doc.on.doc", shortcut: "⌘C") { model.copyImage(path) },
             FileMenuAction(title: "Cut", systemImage: "scissors", shortcut: "⌘X") { model.copyImage(path, then: cut) },
-            FileMenuAction(title: "Rename…", systemImage: "pencil", shortcut: "", startsGroup: true) {
+            FileMenuAction(title: "Rename", systemImage: "pencil", shortcut: "", startsGroup: true) {
                 model.imageDialog = .rename(path)
             },
             FileMenuAction(title: "Reveal in Finder", systemImage: "arrow.up.forward.square", shortcut: "") {
@@ -67,7 +67,7 @@ enum EmbedMenu {
             UIAction(title: "Edit Markdown", image: UIImage(systemName: "chevron.left.forwardslash.chevron.right")) { _ in
                 editMarkdown()
             },
-            UIAction(title: "Rename…", image: UIImage(systemName: "pencil")) { _ in model.imageDialog = .rename(path) },
+            UIAction(title: "Rename", image: UIImage(systemName: "pencil")) { _ in model.imageDialog = .rename(path) },
             UIAction(title: "Show in Files", image: UIImage(systemName: "folder")) { _ in model.showInFiles(path) },
         ])
         let delete = UIAction(title: "Delete", image: UIImage(systemName: "trash"), attributes: .destructive) { _ in

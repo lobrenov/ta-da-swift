@@ -37,7 +37,7 @@ final class PropertyPicker {
     @ObservationIgnored private var projectMenuContext: ProjectMenuContext?
     /// What tagMenu needs to refresh as its search changes and after each pick.
     @ObservationIgnored private var tagMenuContext: (path: String, model: AppModel, anchor: CGRect, window: NSWindow, gap: CGFloat)?
-    /// The row the file menu's Move, Schedule or Set Deadline… came from, ringed while the picker is open.
+    /// The row the file menu's Move, Schedule or Deadline came from, ringed while the picker is open.
     @ObservationIgnored private var ringed: (model: AppModel, path: String)?
 
     private struct ProjectMenuContext {

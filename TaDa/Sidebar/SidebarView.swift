@@ -307,7 +307,7 @@ struct SidebarView: View {
         .padding(.leading, CGFloat(depth) * 16)
     }
 
-    /// The folder menu: New Note, New Folder, Rename, Reveal in Finder, Move to Trash. New files go in the folder, whose
+    /// The folder menu: New Note, New Folder, Rename, Reveal in Finder, Delete. New files go in the folder, whose
     /// page opens first.
     private func folderActions(_ path: String) -> [FileMenuAction] {
         [
@@ -322,7 +322,7 @@ struct SidebarView: View {
             FileMenuAction(title: "Reveal in Finder", systemImage: "arrow.up.forward.square", shortcut: "") {
                 model.revealInFinder([path])
             },
-            FileMenuAction(title: "Move to Trash", systemImage: "trash", shortcut: "", startsGroup: true) {
+            FileMenuAction(title: "Delete", systemImage: "trash", shortcut: "", isDestructive: true, startsGroup: true) {
                 model.trashFolder(path)
             },
         ]
@@ -394,11 +394,11 @@ struct SidebarView: View {
         .padding(.leading, CGFloat(depth) * 16)
     }
 
-    /// The tag menu: Rename, Delete Tag…
+    /// The tag menu: Rename, Delete
     private func tagActions(_ tag: Tag) -> [FileMenuAction] {
         [
             FileMenuAction(title: "Rename", systemImage: "pencil", shortcut: "") { namingTag = tag.path },
-            FileMenuAction(title: "Delete Tag…", systemImage: "trash", shortcut: "", isDestructive: true, startsGroup: true) {
+            FileMenuAction(title: "Delete", systemImage: "trash", shortcut: "", isDestructive: true, startsGroup: true) {
                 model.askDeleteTag(tag)
             },
         ]

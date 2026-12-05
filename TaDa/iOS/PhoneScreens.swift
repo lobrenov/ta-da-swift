@@ -372,7 +372,7 @@ struct PhoneAreaScreen: View {
                     isRenaming = true
                 }
                 if let url = model.vault?.url(for: path) {
-                    ShareLink(item: url) { Label("Share…", systemImage: "square.and.arrow.up") }
+                    ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
                 }
             } content: {
                 PhoneTagFilterBar(model: model, domain: .area(path), items: allProjects + allFiled,

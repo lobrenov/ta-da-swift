@@ -211,9 +211,9 @@ struct TabClickTests {
         let model = await model()
         model.click(a, modifiers: [])
         let actions = FileMenuAction.actions(for: b, model: model)
-        actions.first { $0.title == "Open in New Background Tab" }?.run()
+        actions.first { $0.title == "New Background Tab" }?.run()
         #expect(model.tabs == [a, b] && model.selection == a)
-        FileMenuAction.actions(for: c, model: model).first { $0.title == "Open in New Tab" }?.run()
+        FileMenuAction.actions(for: c, model: model).first { $0.title == "New Tab" }?.run()
         #expect(model.tabs == [a, c, b] && model.selection == c)
     }
 }

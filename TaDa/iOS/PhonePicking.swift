@@ -208,9 +208,9 @@ private struct PickingBars: ViewModifier {
                 nav.endPicking()
                 Task { for path in open { await model.setStatus(.done, in: path) } }
             }
-            action("Schedule", "calendar") { nav.sheet = .date(.due, paths: paths) }
             action("Move", "folder") { nav.sheet = .move(paths: tasks) }
                 .disabled(tasks.isEmpty)
+            action("Schedule", "calendar") { nav.sheet = .date(.due, paths: paths) }
             Menu {
                 Picker(selection: Binding<Status?> { nil } set: { status in
                     guard let status else { return }
@@ -226,11 +226,11 @@ private struct PickingBars: ViewModifier {
                     Label("Status", systemImage: "circle.dashed")
                 }
                 .pickerStyle(.menu)
-                Button("Set Deadline…", systemImage: "flag") { nav.sheet = .date(.deadline, paths: paths) }
+                Button("Deadline", systemImage: "flag") { nav.sheet = .date(.deadline, paths: paths) }
                 Divider()
                 if let vault = model.vault {
                     ShareLink(items: paths.map { vault.url(for: $0) }) {
-                        Label("Share \(paths.count) File\(paths.count == 1 ? "" : "s")…", systemImage: "square.and.arrow.up")
+                        Label("Share", systemImage: "square.and.arrow.up")
                     }
                 }
             } label: {

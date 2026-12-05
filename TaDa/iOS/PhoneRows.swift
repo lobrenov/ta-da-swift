@@ -408,10 +408,10 @@ struct PhoneFileMenu: View {
     @ViewBuilder private var areaItems: some View {
         Button("Area File", systemImage: "doc.text") { nav.push(.file(item.path)) }
         if let url = model.vault?.url(for: item.path) {
-            ShareLink(item: url) { Label("Share…", systemImage: "square.and.arrow.up") }
+            ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
         }
         Divider()
-        Button("Move to Trash", systemImage: "trash", role: .destructive) {
+        Button("Delete", systemImage: "trash", role: .destructive) {
             Task { await model.moveToTrash([item.path]) }
         }
     }
@@ -452,20 +452,20 @@ struct PhoneFileMenu: View {
             Label("Status", systemImage: "circle.dashed")
         }
         .pickerStyle(.menu)
-        Button("Schedule…", systemImage: "calendar") { nav.sheet = .date(.due, paths: [path]) }
-        Button("Set Deadline…", systemImage: "flag") { nav.sheet = .date(.deadline, paths: [path]) }
-        Button("Move…", systemImage: "folder") {
+        Button("Move", systemImage: "folder") {
             nav.sheet = item.properties.kind == .task ? .move(paths: [path]) : .area(paths: [path])
         }
+        Button("Schedule", systemImage: "calendar") { nav.sheet = .date(.due, paths: [path]) }
+        Button("Deadline", systemImage: "flag") { nav.sheet = .date(.deadline, paths: [path]) }
         Divider()
         if let url = model.vault?.url(for: path) {
-            ShareLink(item: url) { Label("Share…", systemImage: "square.and.arrow.up") }
+            ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
         }
         if canSelect, nav.pickable.contains(path) {
             Button("Select", systemImage: "checkmark.circle") { nav.startPicking(path) }
         }
         Divider()
-        Button("Move to Trash", systemImage: "trash", role: .destructive) {
+        Button("Delete", systemImage: "trash", role: .destructive) {
             if !model.asksBeforeTrashing([path]) { nav.play(.trash) }
             Task { await model.moveToTrash([path]) }
         }
