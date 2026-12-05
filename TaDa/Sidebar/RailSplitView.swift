@@ -73,15 +73,15 @@ struct RailSplitView: View {
         HStack(alignment: .top, spacing: 0) {
             if compact {
                 VStack(spacing: 0) {
-                    WindowBand()
+                    HStack(spacing: 0) {
+                        WindowBand().frame(width: railWidth)
+                        listHeader.padding(.leading, max(0, SidebarSplitView.windowButtonsWidth - railWidth))
+                    }
+                    .frame(height: WorkspaceView.bandHeight)
                     HStack(alignment: .top, spacing: 0) {
                         RailView(model: model, compact: true, section: section)
                             .frame(width: railWidth)
-                        VStack(spacing: 0) {
-                            listHeader.frame(height: WorkspaceView.bandHeight)
-                            listContent
-                        }
-                        .insetPanel()
+                        listContent.insetPanel()
                     }
                 }
                 .frame(width: wide ? nil : railWidth + listWidth)
@@ -163,7 +163,6 @@ struct RailSplitView: View {
         case .tasks: "Tasks"
         case .tags: "Tags"
         case .notes: "Notes"
-        case .search: "Search"
         default: ""
         }
     }
@@ -175,18 +174,13 @@ struct RailSplitView: View {
         return parent.isEmpty ? nil : parent
     }
 
-    /// The list's band: the section's name over a root list, ‹ the section's name (or a folder page's parent folder)
-    /// over a page, else Back and Forward.
+    /// The list's band: ‹ the section's name (or a folder page's parent folder) over a page, empty over a root list or
+    /// Search, else Back and Forward.
     @ViewBuilder private var listHeader: some View {
         switch section {
         case .tasks, .tags, .notes:
             HStack(spacing: 0) {
-                if showsRoot {
-                    Text(sectionTitle)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(theme.color(\.strong))
-                        .padding(.leading, 18)
-                } else {
+                if !showsRoot {
                     let back = parentFolder.map { ($0 as NSString).lastPathComponent } ?? sectionTitle
                     Button { if let parentFolder { model.show(.folder(parentFolder)) } else { model.backToRoot() } } label: {
                         HStack(spacing: 4) {
@@ -206,13 +200,7 @@ struct RailSplitView: View {
                 WindowBand()
             }
         case .search:
-            HStack(spacing: 0) {
-                Text("Search")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(theme.color(\.strong))
-                    .padding(.leading, 18)
-                WindowBand()
-            }
+            WindowBand()
         default:
             BackForwardButtons(model: model)
         }
