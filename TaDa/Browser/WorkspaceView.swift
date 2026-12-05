@@ -106,15 +106,19 @@ struct WorkspaceView: View {
     /// The browser column, the gutters and the document column at their narrowest.
     nonisolated static let minWidth: CGFloat = 320 + gutter + 360 + gutter
 
-    /// The document pane in its column.
+    /// The document pane across the workspace, under the tab strip.
     private var documentColumn: some View {
-        column { DocumentPane(model: model) }
+        column(band: TabStrip(model: model).padding(.leading, bandInset)) { DocumentPane(model: model) }
     }
 
     /// A column: its band, then `content` on an inset panel.
     private func column(@ViewBuilder content: () -> some View) -> some View {
+        column(band: WindowBand(), content: content)
+    }
+
+    private func column(band: some View, @ViewBuilder content: () -> some View) -> some View {
         VStack(spacing: 0) {
-            WindowBand()
+            band
             content()
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background(theme.color(\.bg))
@@ -125,12 +129,14 @@ struct WorkspaceView: View {
 
     nonisolated static let panelRadius: CGFloat = 10
 
-    /// A browser column and the document column, with a gutter between them that drags to resize the browser.
+    /// A browser column and the document column under the tab strip, with a gutter between them that drags to resize
+    /// the browser.
     private func split(@ViewBuilder browser: () -> some View) -> some View {
-        split(browser: browser) { DocumentPane(model: model) }
+        split(browser: browser, band: TabStrip(model: model)) { DocumentPane(model: model) }
     }
 
-    private func split(@ViewBuilder browser: () -> some View, @ViewBuilder detail: () -> some View) -> some View {
+    private func split(@ViewBuilder browser: () -> some View, band: some View = WindowBand(),
+                       @ViewBuilder detail: () -> some View) -> some View {
         SplitLayout(browserWidth: model.browserWidth.map { CGFloat($0) }) {
             column(content: browser)
             Color.clear
@@ -138,7 +144,7 @@ struct WorkspaceView: View {
                 .pointerStyle(.columnResize)
                 .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .named(SplitLayout.space))
                     .onChanged { model.browserWidth = Double(SplitLayout.clamp(round($0.location.x), in: splitWidth)) })
-            column(content: detail)
+            column(band: band, content: detail)
         }
         .coordinateSpace(.named(SplitLayout.space))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { splitWidth = $0 }

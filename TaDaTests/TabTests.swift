@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import TaDa
 
-@MainActor
+@MainActor @Suite(.serialized)
 struct TabTests {
     let folder: TestFolder
     static let task = "---\ntype: task\n---\n"
@@ -122,7 +122,7 @@ struct TabTests {
 }
 
 /// What each click opens.
-@MainActor
+@MainActor @Suite(.serialized)
 struct TabClickTests {
     let folder: TestFolder
     let a = "tasks/A.md", b = "tasks/B.md", c = "tasks/C.md"

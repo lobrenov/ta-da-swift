@@ -16,4 +16,18 @@ struct MenuBarTests {
         }
         #expect(titles == ["Agenda ⌘1", "Loose Tasks ⌘2", "Trash ⌘3", "Logbook ⌘4"])
     }
+
+    @Test func commandWClosesATabAndControlTabStepsThem() async throws {
+        var items: [NSMenuItem] = []
+        for _ in 0..<100 {
+            items = (NSApp.mainMenu?.items ?? []).flatMap { $0.submenu?.items ?? [] }
+            if items.contains(where: { $0.title == "Show Next Tab" }) { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        let closing = items.filter { $0.keyEquivalent == "w" && $0.keyEquivalentModifierMask == .command }
+        #expect(closing.count == 1 && ["Close", "Close Tab"].contains(closing.first?.title ?? ""), "one ⌘W, for the tab or the window")
+        let tab = String(Character(Unicode.Scalar(NSTabCharacter)!))
+        #expect(items.first { $0.title == "Show Next Tab" }.map { $0.keyEquivalent == tab && $0.keyEquivalentModifierMask == .control } == true)
+        #expect(items.first { $0.title == "Show Previous Tab" }.map { $0.keyEquivalentModifierMask == [.control, .shift] } == true)
+    }
 }

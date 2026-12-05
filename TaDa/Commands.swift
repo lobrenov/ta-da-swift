@@ -1,5 +1,6 @@
 // Menu commands: ⌘N new task, or note in Notes; ⇧⌘N/⌥⌘N new project/area; File ▸ New Folder; ⌘O the quick switcher; File ▸ Open Vault and ⇧⌘O the vault menu; File ▸ Convert to for the open or
 // picked note; File ▸ Reveal in Finder for the picked or open files; ⌥⌘F search; ⌘1–4 switch domains; ⌘E Live/Source; View ▸ Theme Set and Appearance;
+// ⌘W closes the foreground tab (the window with the last tab); Window ▸ ⌃Tab and ⌃⇧Tab step tabs.
 // Help ▸ Ta Da Help opens the README. Task ▸ ⌘K complete or reopen the selected task, ⌘L add a subtask in the editor, or complete the one
 // the caret is on, Extract to Task for the caret's subtask, ⌘P move the selected or picked tasks to a project, ⌘S/⌘D set their due date/deadline, ⌘T opens the open file's tag menu;
 // Format ▸ ⌘B/⌘I/⇧⌘H/⇧⌘S bold, italic, highlight, strikethrough in the Live editor.
@@ -66,6 +67,10 @@ struct AppCommands: Commands {
             Button("Reveal in Finder") { model.revealInFinder(model.picked.sorted()) }
                 .disabled(model.picked.isEmpty)
         }
+        CommandGroup(replacing: .saveItem) {
+            Button(model.tabs.count > 1 ? "Close Tab" : "Close") { closeTabOrWindow() }
+                .keyboardShortcut("w")
+        }
         CommandGroup(after: .textEditing) {
             Button("Search Files") { model.searchFocusRequest += 1 }
                 .keyboardShortcut("f", modifiers: [.command, .option])
@@ -88,6 +93,15 @@ struct AppCommands: Commands {
             Picker("Appearance", selection: $model.appearance) {
                 ForEach(Appearance.allCases) { Text($0.rawValue).tag($0) }
             }
+        }
+        CommandGroup(before: .windowArrangement) {
+            Button("Show Previous Tab") { model.stepTab(by: -1) }
+                .keyboardShortcut(.tab, modifiers: [.control, .shift])
+                .disabled(model.tabs.count < 2)
+            Button("Show Next Tab") { model.stepTab(by: 1) }
+                .keyboardShortcut(.tab, modifiers: .control)
+                .disabled(model.tabs.count < 2)
+            Divider()
         }
         CommandGroup(replacing: .sidebar) {
             Button("Toggle Sidebar") { model.sidebarToggleRequest += 1 }
@@ -150,6 +164,13 @@ struct AppCommands: Commands {
         return Button(title) { formatting?.apply(format) }
             .keyboardShortcut(key, modifiers: modifiers)
             .disabled(formatting == nil)
+    }
+
+    /// ⌘W: in the main window the foreground tab closes, or the window with the last tab; any other window closes.
+    private func closeTabOrWindow() {
+        let window = NSApp.keyWindow
+        if window?.identifier?.rawValue == "main", model.closeForegroundTab() { return }
+        window?.performClose(nil)
     }
 
     /// Shows a domain, under its name in title case as macOS menu commands are.
