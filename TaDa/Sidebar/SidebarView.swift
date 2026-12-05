@@ -1,8 +1,8 @@
-// Sidebar: search, Agenda, Logbook, Attachments with its size, Trash with its count, then the Tasks | Tags | Notes switch. Tasks lists
-// Loose tasks, active projects without an area, then each area with its active projects under it; Tags lists Untagged
-// and the tag tree; Notes lists Loose (the top level) and the folder tree. Then the folder line, Settings and the New
-// buttons. Task rows drop onto Today, Loose tasks, the
-// projects and the areas; project rows drop onto the areas; note rows drop onto Loose and the notes folders.
+// Sidebar: search, Agenda, the Tasks | Tags | Notes switch and its list, then at the foot Logbook, Attachments with its
+// size, Trash with its count, the folder line, Settings and the New buttons. Tasks lists Loose tasks, active projects
+// without an area, then each area with its active projects under it; Tags lists Untagged and the tag tree; Notes lists
+// Loose (the top level) and the folder tree. Task rows drop onto Today, Loose tasks, the projects and the areas;
+// project rows drop onto the areas; note rows drop onto Loose and the notes folders.
 import SwiftUI
 import TaDaCore
 
@@ -46,18 +46,16 @@ struct SidebarView: View {
                 .padding(.horizontal, 10)
                 .padding(.top, 8)
                 .padding(.bottom, 4)
+            VStack(alignment: .leading, spacing: 0) {
+                row(.agenda, count: model.todayCount)
+                    .taskDrop(model, onto: .agenda)
+                SidebarModeSwitch(mode: $model.sidebarMode)
+                    .padding(.top, 12)
+            }
+            .padding(.horizontal, 10)
+            .padding(.top, 8)
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
-                    row(.agenda, count: model.todayCount)
-                        .taskDrop(model, onto: .agenda)
-                    row(.logbook, count: nil)
-                        .padding(.top, 8)
-                    row(.attachments, count: nil, text: ByteCountFormatter.string(fromByteCount: model.attachmentGroups.totalSize, countStyle: .file))
-                    row(.trash, count: model.trashCount)
-
-                    SidebarModeSwitch(mode: $model.sidebarMode)
-                        .padding(.top, 12)
-                        .padding(.bottom, 6)
                     VStack(alignment: .leading, spacing: 2) {
                         switch listed {
                         case .projects: hierarchy
@@ -72,6 +70,13 @@ struct SidebarView: View {
                 .padding(.vertical, 8)
                 .taskDragContainer(model)
             }
+            VStack(alignment: .leading, spacing: 2) {
+                row(.logbook, count: nil)
+                row(.attachments, count: nil, text: ByteCountFormatter.string(fromByteCount: model.attachmentGroups.totalSize, countStyle: .file))
+                row(.trash, count: model.trashCount)
+            }
+            .padding(.horizontal, 10)
+            .padding(.top, 4)
             folderLine
             settingsRow
             newButtons
@@ -96,7 +101,6 @@ struct SidebarView: View {
             name(path)
         }
         .onAppear { if focusesSearch { searchFocused = true } }
-        .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 340)
     }
 
     private var listTransition: AnyTransition {
