@@ -33,8 +33,3 @@ func withMotion<Result>(_ animation: Animation = .default, _ body: () throws -> 
     try withAnimation(Motion.animation(animation), body)
 }
 
-/// `withAnimation` with a completion, without the animation when Reduce Motion is on.
-func withMotion<Result>(_ animation: Animation = .default, _ body: () throws -> Result,
-                        completion: @escaping @MainActor @Sendable () -> Void) rethrows -> Result {
-    try withAnimation(Motion.animation(animation), body, completion: completion)
-}

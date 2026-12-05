@@ -1,11 +1,10 @@
 // Whether the window's sidebar is docked, hidden or floating over the workspace, as the window narrows and widens and
-// as the sidebar is toggled, swiped and picked from. Changes to the split view's columns come back for the view to
-// slide to.
+// as the sidebar is toggled, swiped and picked from. Changes to its columns come back for the view to slide to.
 #if os(macOS)
 import SwiftUI
 
 struct SidebarState {
-    /// The split view's columns.
+    /// The columns: `.detailOnly` while the sidebar is hidden.
     var columns = NavigationSplitViewVisibility.all
     /// The window is too narrow for the sidebar beside the workspace.
     private(set) var isNarrow = false
@@ -18,8 +17,6 @@ struct SidebarState {
     private(set) var floatsForSearch = false
     /// The sidebar floats for the vault menu, which opens over its folder line.
     private(set) var floatsForVaultMenu = false
-    /// Our sidebar button in place of the split view's, once the sidebar has slid away in a narrow window.
-    private(set) var usesOwnToggle = false
 
     /// The window became `narrow` or not: the sidebar hides when it's narrow, and comes back when there's room if it
     /// hid for that. Gives the columns to slide to.
@@ -27,23 +24,14 @@ struct SidebarState {
         guard narrow != isNarrow else { return nil }
         isNarrow = narrow
         if narrow {
-            guard columns != .detailOnly else {
-                usesOwnToggle = true
-                return nil
-            }
+            guard columns != .detailOnly else { return nil }
             autoHidden = true
             return .detailOnly
         }
         floats = false
-        usesOwnToggle = false
         guard autoHidden else { return nil }
         autoHidden = false
         return .all
-    }
-
-    /// The sidebar has slid to its columns.
-    mutating func slid() {
-        if isNarrow { usesOwnToggle = true }
     }
 
     /// The sidebar button or Toggle Sidebar: floats or hides the sidebar in a narrow window or while it floats,

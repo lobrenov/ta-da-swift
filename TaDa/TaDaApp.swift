@@ -17,6 +17,7 @@ struct TaDaApp: App {
             ContentView(model: appDelegate.model)
         }
         .defaultSize(width: 1280, height: 800)
+        .windowStyle(.hiddenTitleBar)
         .commands { AppCommands(model: appDelegate.model, updater: appDelegate.updater) }
 
         Settings {

@@ -1,5 +1,7 @@
-// The window's sidebar beside the workspace. When the window is too narrow for both, the sidebar hides, and the
-// sidebar button (or View ▸ Toggle Sidebar) floats it over the workspace until a click elsewhere or a pick in it.
+// The window's sidebar column beside the workspace, under the window's hidden title bar: each column's top is a band
+// in the title bar's row, the sidebar's holding the window's buttons and the sidebar button. When the window is too
+// narrow for both, the sidebar hides, and the sidebar button (or View ▸ Toggle Sidebar) floats it over the workspace
+// until a click elsewhere or a pick in it.
 // While the sidebar is hidden, a two-finger swipe to the right floats it too; a swipe to the left hides a floating
 // sidebar. Over the docked sidebar a swipe switches Projects (right) and Tags (left), as the mouse's back and forward
 // buttons do over the docked or floating sidebar.
@@ -15,20 +17,32 @@ struct SidebarSplitView: View {
     @State private var swipeMonitor: Any?
     @State private var mouseButtonMonitor: Any?
 
+    /// The window's buttons, at the band's leading edge.
+    static let windowButtonsWidth: CGFloat = 76
+
+    private var docked: Bool { state.columns != .detailOnly }
+
     var body: some View {
-        NavigationSplitView(columnVisibility: $state.columns) {
-            SidebarView(model: model, takesSearchFocus: state.columns != .detailOnly)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
-                    if state.columns == .all { sidebarWidth = min(max($0, 200), 340) }
+        HStack(spacing: 0) {
+            if docked {
+                VStack(spacing: 0) {
+                    WindowBand()
+                    SidebarView(model: model)
                 }
-                .toolbar(removing: state.usesOwnToggle ? .sidebarToggle : nil)
-        } detail: {
-            WorkspaceView(model: model)
-                .toolbar {
-                    if state.usesOwnToggle { ToolbarItem(placement: .navigation) { toggleButton } }
-                }
+                .frame(width: sidebarWidth)
+                .background(model.theme.color(\.side))
+                .overlay(alignment: .trailing) { resizeHandle }
+                .transition(Motion.transition(.move(edge: .leading)))
+            }
+            WorkspaceView(model: model, bandInset: docked ? 0 : Self.windowButtonsWidth + 36)
+        }
+        .overlay(alignment: .topLeading) {
+            toggleButton
+                .frame(height: WorkspaceView.bandHeight)
+                .padding(.leading, docked ? sidebarWidth - 38 : Self.windowButtonsWidth)
         }
         .overlay(alignment: .leading) { floatingSidebar }
+        .ignoresSafeArea(.container, edges: .top)
         .background(ScreenAnchorReader(anchor: anchor))
         .background(WindowReader { fit(width: $0.frame.width) })
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResizeNotification)) { note in
@@ -43,11 +57,28 @@ struct SidebarSplitView: View {
         .onChange(of: model.domain) { state.floats = false }
     }
 
-    /// The sidebar button in a narrow window, where the split view's own would show the sidebar beside the workspace.
-    /// It takes the split view's place beside the window's buttons.
+    /// The sidebar button: in the sidebar's band, or after the window's buttons while the sidebar is hidden.
     private var toggleButton: some View {
-        Button { slide(to: state.toggle()) } label: { Label("Toggle Sidebar", systemImage: "sidebar.left") }
-            .help(state.floats ? "Hide Sidebar" : "Show Sidebar")
+        Button { slide(to: state.toggle()) } label: {
+            Image(systemName: "sidebar.left")
+                .font(.system(size: 14))
+                .foregroundStyle(model.theme.color(\.muted))
+                .frame(width: 28, height: 28)
+                .contentShape(.rect(cornerRadius: 7))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Toggle Sidebar")
+        .help(docked ? "Hide Sidebar" : state.floats ? "Hide Sidebar" : "Show Sidebar")
+    }
+
+    /// Drags the sidebar's trailing edge, from 200 to 340 wide.
+    private var resizeHandle: some View {
+        Color.clear
+            .frame(width: 6)
+            .contentShape(Rectangle())
+            .pointerStyle(.columnResize)
+            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { sidebarWidth = min(max(round($0.location.x), 200), 340) })
     }
 
     /// The sidebar over the workspace, sliding in from the left, with a click anywhere else hiding it.
@@ -58,12 +89,15 @@ struct SidebarSplitView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { state.floats = false }
                     .accessibilityHidden(true)
-                SidebarView(model: model, focusesSearch: state.floatsForSearch, opensVaultMenu: state.floatsForVaultMenu) { state.floats = false }
-                    .frame(width: sidebarWidth)
-                    .background { model.theme.color(\.side).ignoresSafeArea() }
-                    .overlay(alignment: .trailing) { Hairline(axis: .vertical).ignoresSafeArea() }
-                    .shadow(color: .black.opacity(0.18), radius: 16)
-                    .transition(Motion.transition(.move(edge: .leading)))
+                VStack(spacing: 0) {
+                    WindowBand()
+                    SidebarView(model: model, focusesSearch: state.floatsForSearch, opensVaultMenu: state.floatsForVaultMenu) { state.floats = false }
+                }
+                .frame(width: sidebarWidth)
+                .background { model.theme.color(\.side).ignoresSafeArea() }
+                .overlay(alignment: .trailing) { Hairline(axis: .vertical).ignoresSafeArea() }
+                .shadow(color: .black.opacity(0.18), radius: 16)
+                .transition(Motion.transition(.move(edge: .leading)))
             }
         }
         .animation(Motion.animation(.sidebarSlide), value: state.floats)
@@ -75,10 +109,10 @@ struct SidebarSplitView: View {
         slide(to: state.fit(narrow: width < sidebarWidth + WorkspaceView.minWidth))
     }
 
-    /// Slides the split view's sidebar in or out to `columns`, if there are any.
+    /// Slides the docked sidebar in or out to `columns`, if there are any.
     private func slide(to columns: NavigationSplitViewVisibility?) {
         guard let columns else { return }
-        withMotion(.sidebarSlide) { state.columns = columns } completion: { state.slid() }
+        withMotion(.sidebarSlide) { state.columns = columns }
     }
 
     /// Two-finger swipes, for `SidebarState.swiped` or the sidebar's view, and the mouse's back (button 3) and forward
@@ -114,6 +148,18 @@ struct SidebarSplitView: View {
         for monitor in [swipeMonitor, mouseButtonMonitor].compactMap({ $0 }) { NSEvent.removeMonitor(monitor) }
         swipeMonitor = nil
         mouseButtonMonitor = nil
+    }
+}
+
+/// A column's band in the title bar's row, empty: it drags the window.
+struct WindowBand: View {
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: WorkspaceView.bandHeight)
+            .contentShape(Rectangle())
+            .gesture(WindowDragGesture())
+            .allowsWindowActivationEvents(true)
     }
 }
 

@@ -232,6 +232,9 @@ struct DesignRenderTests {
     private func render(_ view: some View, width: CGFloat, to url: URL) async throws {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: 800),
                               styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+        // The main window's hidden title bar.
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
         window.contentView = NSHostingView(rootView: view)
         window.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: .milliseconds(600))

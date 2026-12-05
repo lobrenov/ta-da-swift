@@ -96,7 +96,7 @@ private struct DocumentBar: View {
         .foregroundStyle(theme.color(\.muted))
         .lineLimit(1)
         .padding(.horizontal, 20)
-        .frame(height: 46)
+        .frame(height: 40)
     }
 }
 #endif

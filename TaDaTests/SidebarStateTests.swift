@@ -4,11 +4,10 @@ import Testing
 
 @MainActor
 struct SidebarStateTests {
-    /// Applies the columns `SidebarState` gives, as the view does once it has slid.
+    /// Applies the columns `SidebarState` gives, as the view does.
     private func slide(_ state: inout SidebarState, to columns: NavigationSplitViewVisibility?) {
         guard let columns else { return }
         state.columns = columns
-        state.slid()
     }
 
     @Test func swipesStepThroughToDoTagsAndNotesAndStopAtTheEnds() {
@@ -22,9 +21,7 @@ struct SidebarStateTests {
         var state = SidebarState()
         #expect(state.fit(narrow: true) == .detailOnly)
         slide(&state, to: .detailOnly)
-        #expect(state.usesOwnToggle)
         #expect(state.fit(narrow: false) == .all)
-        #expect(!state.usesOwnToggle)
     }
 
     @Test func aSidebarHiddenByHandStaysHiddenWhenTheWindowWidens() {
@@ -32,7 +29,6 @@ struct SidebarStateTests {
         slide(&state, to: state.toggle())
         #expect(state.columns == .detailOnly)
         #expect(state.fit(narrow: true) == nil)
-        #expect(state.usesOwnToggle)
         #expect(state.fit(narrow: false) == nil)
         #expect(state.columns == .detailOnly)
     }
