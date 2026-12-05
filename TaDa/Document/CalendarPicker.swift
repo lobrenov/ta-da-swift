@@ -27,7 +27,7 @@ final class CalendarPicker {
         panel = PopupPanel(becomesKey: true) { CalendarPickerView(model: model) }
         panel.onKey = { [weak self] event in self?.handleKey(event) ?? false }
         panel.onEscape = { [weak self] in
-            guard let self else { return false }
+            guard self != nil else { return false }
             if !model.phrase.isEmpty {
                 model.phrase = ""
             } else if model.isEnds {

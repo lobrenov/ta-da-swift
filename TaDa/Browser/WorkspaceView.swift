@@ -156,7 +156,8 @@ struct WorkspaceView: View {
 }
 
 extension View {
-    /// On an inset panel: `bg`, clipped to radius 10, with a `border` ring.
+    /// On an inset panel: `bg`, clipped to radius 10, with a `border` ring. The panel takes the width and height it's
+    /// offered, clipping content that needs more.
     func insetPanel() -> some View {
         modifier(InsetPanel())
     }
@@ -167,7 +168,7 @@ private struct InsetPanel: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
             .background(theme.color(\.bg))
             .clipShape(.rect(cornerRadius: WorkspaceView.panelRadius))
             .overlay { RoundedRectangle(cornerRadius: WorkspaceView.panelRadius).strokeBorder(theme.color(\.border), lineWidth: 1) }
