@@ -67,7 +67,7 @@ struct FormattingKeyboard: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: holds) { _, _ in haptics }
     }
 
-    private static let space = "formattingKeyboard"
+    nonisolated private static let space = "formattingKeyboard"
 
     // MARK: Keys
 

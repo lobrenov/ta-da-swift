@@ -145,7 +145,7 @@ private struct TocPanelModifier: ViewModifier {
     @State private var onRail = false
     @State private var onPanel = false
 
-    private static let space = "tocPanel"
+    nonisolated private static let space = "tocPanel"
     private static let openDelay = Duration.milliseconds(50)
     private static let closeDelay = Duration.milliseconds(200)
     private static let slideIn = Animation.smooth(duration: 0.22)
