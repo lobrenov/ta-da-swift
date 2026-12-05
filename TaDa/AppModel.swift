@@ -46,7 +46,14 @@ import UIKit
     var domain = Domain.agenda {
         didSet {
             guard domain != oldValue else { return }
+            #if os(macOS)
+            // The foreground tab stays, except a project's or area's own file, whose browser shows.
+            if case let .project(path) = domain, selection == path { selection = nil }
+            if case let .area(path) = domain, selection == path { selection = nil }
+            isSourceMode = false
+            #else
             selection = nil
+            #endif
             multiSelection = []
             trashSelection = []
             trashNote = nil
@@ -64,13 +71,17 @@ import UIKit
             #endif
         }
     }
-    /// The file shown in the document pane, by vault-relative path. Picking another domain clears it.
+    /// The file shown in the document pane, by vault-relative path: on the Mac the foreground tab's file. On iPhone
+    /// picking another domain clears it.
     var selection: String? {
         didSet {
             guard selection != oldValue else { return }
             if let selection {
                 multiSelection = []
                 selectionAnchor = selection
+                #if os(macOS)
+                fillFrontTab(with: selection)
+                #endif
             } else {
                 isSourceMode = false
             }
@@ -86,6 +97,12 @@ import UIKit
             }
         }
     }
+    #if os(macOS)
+    /// The document tabs, by vault-relative path, in strip order. A file has one tab at most.
+    private(set) var tabs: [String] = []
+    /// The tab a plain open fills: the foreground tab while its file is the selection.
+    private(set) var frontTab: Int?
+    #endif
     /// The load the last selection change started. Each cancels the one before, which then doesn't start, and
     /// waits for it, so loads never overlap.
     @ObservationIgnored private(set) var loading: Task<Void, Never>?
@@ -681,6 +698,10 @@ import UIKit
         recentFiles = lists.map { $0[folder.resolvingSymlinksInPath().path] as? [String] ?? [] }
             ?? defaults.stringArray(forKey: Keys.recentFiles) ?? []
         selection = nil
+        #if os(macOS)
+        tabs = []
+        frontTab = nil
+        #endif
         multiSelection = []
         trashSelection = []
         attachmentSelection = []
@@ -978,6 +999,7 @@ import UIKit
                 }
             }
             if saved != path {
+                followTabs(path, to: saved)
                 updateIndex { index in
                     if let returned { index.update(returned) } else { index.remove(path) }
                 }
@@ -1207,7 +1229,7 @@ import UIKit
         case .area: show(.area(path))
         case .task, .note: return openLink(to: path)
         }
-        selection = nil
+        if selection == path { selection = nil }
     }
 
     /// The path of the project or area whose page is showing.
@@ -1404,19 +1426,93 @@ import UIKit
     private struct Place: Codable {
         var domain: Domain
         var selection: String?
+        var tabs: [String]?
+        /// The tab a plain open fills.
+        var front: String?
     }
 
     private func savePlace() {
         guard state == .ready else { return }
-        savedPlace = try? JSONEncoder().encode(Place(domain: domain, selection: selection))
+        savedPlace = try? JSONEncoder().encode(Place(domain: domain, selection: selection, tabs: tabs, front: frontTab.map { tabs[$0] }))
     }
 
-    /// Shows the domain and file the folder was last left on, where they're still there.
+    /// Shows the domain, tabs and file the folder was last left on, where they're still there.
     private func restorePlace() {
         guard let data = savedPlace, let place = try? JSONDecoder().decode(Place.self, from: data) else { return }
         if exists(place.domain) { domain = place.domain }
+        tabs = (place.tabs ?? []).filter { index[$0] != nil }
+        frontTab = place.front.flatMap { tabs.firstIndex(of: $0) }
         if let path = place.selection, index[path] != nil { selection = path }
     }
+
+    // MARK: Tabs
+
+    /// Opens `path` in a new tab after the foreground one, or brings its tab forward; a background tab leaves the
+    /// foreground tab in front.
+    func openInNewTab(_ path: String, background: Bool) {
+        guard index[path] != nil else { return }
+        if !tabs.contains(path) {
+            let at = frontTab.map { $0 + 1 } ?? tabs.count
+            tabs.insert(path, at: at)
+            if let front = frontTab, front >= at { frontTab = front + 1 }
+        }
+        if !background { selection = path }
+        savePlace()
+    }
+
+    /// Closes the tab at `index`; closing the foreground tab shows its neighbour, the next one or else the one before.
+    func closeTab(at index: Int) {
+        guard tabs.indices.contains(index) else { return }
+        let shown = selection == tabs[index]
+        tabs.remove(at: index)
+        if let front = frontTab {
+            if front > index { frontTab = front - 1 } else if front == index { frontTab = tabs.isEmpty ? nil : min(index, tabs.count - 1) }
+        }
+        if shown { selection = frontTab.map { tabs[$0] } }
+        savePlace()
+    }
+
+    /// ⌘W: closes the foreground tab and gives true, or false when it's the last tab or there's none, for the window
+    /// to close.
+    func closeForegroundTab() -> Bool {
+        guard tabs.count > 1, let front = frontTab else { return false }
+        closeTab(at: front)
+        return true
+    }
+
+    /// ⌃Tab and ⌃⇧Tab: brings the tab `offset` places along forward, wrapping at the ends.
+    func stepTab(by offset: Int) {
+        guard !tabs.isEmpty else { return }
+        let from = frontTab ?? 0
+        selection = tabs[((from + offset) % tabs.count + tabs.count) % tabs.count]
+    }
+
+    /// The file just shown takes its own tab forward, or the place of the foreground tab's file, or a new tab.
+    private func fillFrontTab(with path: String) {
+        if let open = tabs.firstIndex(of: path) {
+            frontTab = open
+        } else if let front = frontTab {
+            tabs[front] = path
+        } else {
+            tabs.append(path)
+            frontTab = tabs.count - 1
+        }
+    }
+
+    /// Points the tabs at a moved file.
+    private func followTabs(_ path: String, to newPath: String) {
+        if let open = tabs.firstIndex(of: path) { tabs[open] = newPath }
+    }
+
+    /// Closes the tabs whose file is gone. A plain open after the foreground tab closed this way takes a new tab.
+    private func closeTabsOfMissingFiles() {
+        guard tabs.contains(where: { index[$0] == nil }) else { return }
+        let front = frontTab.map { tabs[$0] }
+        tabs = tabs.filter { index[$0] != nil }
+        frontTab = front.flatMap { tabs.firstIndex(of: $0) }
+    }
+    #else
+    private func followTabs(_ path: String, to newPath: String) {}
     #endif
 
     // MARK: Undo
@@ -1668,6 +1764,7 @@ import UIKit
 
     /// Points the index, the open document and the selection at a renamed file. `items` are the files as they now are.
     private func follow(_ path: String, to newPath: String, items: [Item]) {
+        followTabs(path, to: newPath)
         updateIndex { index in
             index.remove(path)
             for item in items { index.update(item) }
@@ -2877,6 +2974,9 @@ import UIKit
             followed.path = moved(followed.path)
             followed.isRemovedOnDisk = false
         }
+        #if os(macOS)
+        tabs = tabs.map(moved)
+        #endif
         if let selected, isInside(selected) { selection = moved(selected) }
         if recentFiles.contains(where: isInside) { recentFiles = recentFiles.map(moved) }
         await refresh()
@@ -2970,6 +3070,9 @@ import UIKit
     /// Changes the index, then the lists. Several changes in one call update the lists once.
     private func updateIndex(_ change: (inout VaultIndex) -> Void) {
         change(&index)
+        #if os(macOS)
+        closeTabsOfMissingFiles()
+        #endif
         updateLists()
     }
 

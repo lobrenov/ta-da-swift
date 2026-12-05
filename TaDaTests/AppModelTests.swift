@@ -134,13 +134,13 @@ struct AppModelTests {
         #expect(model.errorMessage?.contains("Loose") == true)
     }
 
-    @Test func pickingADomainClearsTheSelectionAndProjectsOpenAsPages() async {
+    @Test func pickingADomainKeepsTheForegroundTabAndProjectsOpenAsPages() async {
         let model = await folder.model()
         model.selection = "Ta Da/tasks/Loose.md"
         model.domain = .agenda
         #expect(model.selection == "Ta Da/tasks/Loose.md", "same domain keeps the selection")
         model.domain = .loose
-        #expect(model.selection == nil)
+        #expect(model.selection == "Ta Da/tasks/Loose.md")
 
         model.open("Ta Da/projects/Ta Da MVP.md")
         #expect(model.domain == .project("Ta Da/projects/Ta Da MVP.md"))
@@ -406,7 +406,9 @@ struct AppModelTests {
         #expect(model.selection == nil)
         model.pickProjectOrArea(.project(path))
         model.pickProjectOrArea(.project("Ta Da/projects/Shipped.md"))
-        #expect(model.domain == .project("Ta Da/projects/Shipped.md") && model.selection == nil)
+        #expect(model.domain == .project("Ta Da/projects/Shipped.md") && model.selection == path, "the foreground tab stays")
+        model.pickProjectOrArea(.project(path))
+        #expect(model.domain == .project(path) && model.selection == nil, "its own file gives way to its browser")
     }
 
     @Test func aDeletedProjectTakesItsTasksAndTheyBringItBack() async {

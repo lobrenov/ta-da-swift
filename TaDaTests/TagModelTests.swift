@@ -77,10 +77,10 @@ struct TagModelTests {
         #expect(relaunched.sidebarMode == .tags && !relaunched.isTagFolded("home") && relaunched.isTagFolded("people"))
     }
 
-    @Test func pickingATagClearsTheSelection() async {
+    @Test func pickingATagKeepsTheForegroundTab() async {
         let model = await folder.model(selecting: "tasks/Weed.md")
         model.show(.tag("errands"))
-        #expect(model.selection == nil && model.domain.title == "errands")
+        #expect(model.selection == "tasks/Weed.md" && model.domain.title == "errands")
         #expect(AppModel.Domain.tag(nil).title == "Untagged")
     }
 

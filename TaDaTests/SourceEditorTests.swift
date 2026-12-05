@@ -14,12 +14,15 @@ struct SourceModeTests {
         folder = try TestFolder(["tasks/Task.md": Self.task])
     }
 
-    @Test func sourceModeEndsWhenNothingIsSelected() async {
+    @Test func sourceModeEndsWhenNothingIsSelectedOrTheDomainChanges() async {
         let model = await folder.model()
         model.selection = "tasks/Task.md"
         model.isSourceMode = true
         model.domain = .loose
-        #expect(model.selection == nil)
+        #expect(model.selection == "tasks/Task.md")
+        #expect(!model.isSourceMode)
+        model.isSourceMode = true
+        model.selection = nil
         #expect(!model.isSourceMode)
     }
 

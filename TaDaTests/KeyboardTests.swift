@@ -110,6 +110,7 @@ struct KeyboardTests {
         #expect(model.selection == "Meetings/Budget.md")
 
         model.show(.tag("work"))
+        try await settle()
         try await listHasKeyboard(in: window)
         try await down(window)
         try await down(window)
