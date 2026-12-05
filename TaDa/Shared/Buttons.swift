@@ -9,12 +9,10 @@ struct ActionButtonStyle: ButtonStyle {
     enum Kind { case outlined, outlinedStrong, primary, danger }
 
     var kind = Kind.outlined
-    /// 30pt, or 28 in panels and confirmations and 32 in the sidebar.
+    /// 30pt, or 28 in panels and confirmations.
     var height: CGFloat = 30
     /// Behind an outlined button's label, as on a panel.
     var fill: KeyPath<Theme, PlatformColor>? = nil
-    /// Stretches the button across its container instead of padding the label.
-    var fullWidth = false
 
     func makeBody(configuration: Configuration) -> some View {
         ActionButtonBody(label: configuration.label, style: self)
@@ -38,8 +36,7 @@ private struct ActionButtonBody<Label: View>: View {
         label
             .font(.system(size: size, weight: weight))
             .foregroundStyle(theme.color(isEnabled ? text : \.muted))
-            .padding(.horizontal, style.fullWidth ? 0 : padding)
-            .frame(maxWidth: style.fullWidth ? .infinity : nil)
+            .padding(.horizontal, padding)
             .frame(height: style.height)
             .background(fill(isOutlined: isOutlined), in: .rect(cornerRadius: 7))
             .overlay {

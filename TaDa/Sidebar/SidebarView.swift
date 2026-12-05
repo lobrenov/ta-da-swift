@@ -1,5 +1,5 @@
 // Sidebar: search, Agenda, the Tasks | Tags | Notes switch and its list, then at the foot Logbook, Attachments with its
-// size, Trash with its count, the folder line, Settings and the New buttons. Tasks lists Loose tasks, active projects
+// size, Trash with its count, the folder line and Settings. Tasks lists Loose tasks, active projects
 // without an area, then each area with its active projects under it; Tags lists Untagged and the tag tree; Notes lists
 // Loose (the top level) and the folder tree. Task rows drop onto Today, Loose tasks, the projects and the areas;
 // project rows drop onto the areas; note rows drop onto Loose and the notes folders.
@@ -79,7 +79,6 @@ struct SidebarView: View {
             .padding(.top, 4)
             folderLine
             settingsRow
-            newButtons
         }
         .background(theme.color(\.side))
         .onChange(of: model.sidebarMode) { old, new in
@@ -462,30 +461,7 @@ struct SidebarView: View {
             }
         }
         .padding(.horizontal, 10)
-        .padding(.bottom, 6)
-    }
-
-    private var newButtons: some View {
-        HStack(spacing: 6) {
-            if model.sidebarMode == .notes {
-                newButton("Note", label: "New note") { await model.newNote() }
-                newButton("Folder", label: "New folder") { await model.newFolder() }
-            } else {
-                newButton("Task", label: "New task") { await model.newTask() }
-                newButton("Project", label: "New project") { await model.newProject() }
-                newButton("Area", label: "New area") { await model.newArea() }
-            }
-        }
-        .padding(.horizontal, 10)
         .padding(.bottom, 12)
-    }
-
-    private func newButton(_ title: String, label: String, action: @escaping () async -> Void) -> some View {
-        Button { Task { await action() } } label: {
-            Label(title, systemImage: "plus")
-        }
-        .buttonStyle(ActionButtonStyle(height: 32, fullWidth: true))
-        .accessibilityLabel(label)
     }
 }
 
