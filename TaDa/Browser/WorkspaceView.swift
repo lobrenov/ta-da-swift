@@ -9,6 +9,8 @@ struct WorkspaceView: View {
     let model: AppModel
     /// Room at the first band's leading edge for the window's buttons and the sidebar button, while the sidebar is hidden.
     var bandInset: CGFloat = 0
+    /// A gutter at the leading edge too, while the sidebar is hidden.
+    var leadingGutter = false
     @Environment(\.theme) private var theme
     @State private var splitWidth: CGFloat = 0
 
@@ -33,6 +35,7 @@ struct WorkspaceView: View {
         }
         .foregroundStyle(theme.color(\.fg))
         .font(.system(size: 13))
+        .padding(.leading, leadingGutter ? Self.gutter : 0)
         .padding(.trailing, Self.gutter)
         .padding(.bottom, Self.gutter)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

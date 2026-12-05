@@ -35,7 +35,8 @@ struct SidebarSplitView: View {
                 .overlay(alignment: .trailing) { resizeHandle }
                 .transition(Motion.transition(.move(edge: .leading)))
             }
-            WorkspaceView(model: model, bandInset: docked ? 0 : Self.windowButtonsWidth + 36)
+            WorkspaceView(model: model, bandInset: docked ? 0 : Self.windowButtonsWidth + 36 - WorkspaceView.gutter,
+                          leadingGutter: !docked)
         }
         .overlay(alignment: .topLeading) {
             toggleButton

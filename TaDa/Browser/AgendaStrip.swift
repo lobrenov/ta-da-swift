@@ -8,6 +8,7 @@ import TaDaCore
 struct AgendaStrip: View {
     let model: AppModel
     @Environment(\.theme) private var theme
+    @State private var position = ScrollPosition(idType: Int.self)
 
     private static let weekColumn: CGFloat = 40
     private static let rowHeight: CGFloat = 38
@@ -40,18 +41,19 @@ struct AgendaStrip: View {
         DispatchQueue.main.async { withMotion(AgendaMotion.spring) { model.agendaMonthOpen = swipe == .openMonth } }
     }
 
-    /// What a ScrollView of pages is rebuilt for: its kind and its width.
-    private struct ShownPages: Hashable {
-        let open: Bool
-        let width: CGFloat
+    /// The settled page: the selection's month key with the month open, else its week key.
+    private var pageKey: Int {
+        model.agendaMonthOpen ? AgendaPaging.monthKey(of: model.agendaSelection) : AgendaPaging.weekKey(of: model.agendaSelection)
     }
 
     /// The week, or with the month open the months, as pages that scroll sideways and settle a page at a time. The strip is
-    /// as tall as the settled page's rows.
+    /// as tall as the settled page's rows. A width change moves the scroll back onto the settled page, without rebuilding
+    /// the pages.
     private var pages: some View {
         let open = model.agendaMonthOpen
         let rows = open ? model.agendaAnchor.isoWeeksOfMonth.count : 1
         let marks = model.agendaMarks
+        let key = pageKey
         return GeometryReader { proxy in ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 if open {
@@ -72,18 +74,20 @@ struct AgendaStrip: View {
         }
         .scrollTargetBehavior(.paging)
         .scrollIndicators(.never)
-        .scrollPosition(id: Binding<Int?> {
-            open ? AgendaPaging.monthKey(of: model.agendaSelection) : AgendaPaging.weekKey(of: model.agendaSelection)
-        } set: { key in
-            guard let key else { return }
+        .scrollPosition($position, anchor: .leading)
+        .onAppear { position.scrollTo(id: key, anchor: .leading) }
+        .onChange(of: key) { withMotion(AgendaMotion.spring) { position.scrollTo(id: key, anchor: .leading) } }
+        .onChange(of: proxy.size.width) { position.scrollTo(id: key, anchor: .leading) }
+        .onChange(of: position.viewID(type: Int.self)) { _, scrolled in
+            guard let scrolled else { return }
             let selection = model.agendaSelection
-            if open, key != AgendaPaging.monthKey(of: selection) {
-                model.agendaSelection = AgendaPaging.selection(movingToMonth: key, from: selection)
-            } else if !open, key != AgendaPaging.weekKey(of: selection) {
-                model.agendaSelection = AgendaPaging.selection(movingToWeek: key, from: selection)
+            if open, scrolled != AgendaPaging.monthKey(of: selection) {
+                model.agendaSelection = AgendaPaging.selection(movingToMonth: scrolled, from: selection)
+            } else if !open, scrolled != AgendaPaging.weekKey(of: selection) {
+                model.agendaSelection = AgendaPaging.selection(movingToWeek: scrolled, from: selection)
             }
-        })
-        .id(ShownPages(open: open, width: proxy.size.width)) }
+        }
+        .id(open) }
         .frame(height: CGFloat(rows) * Self.rowHeight + CGFloat(rows - 1) * Self.rowSpacing)
         .animation(Motion.animation(AgendaMotion.spring), value: rows)
     }
