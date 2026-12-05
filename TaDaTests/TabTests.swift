@@ -81,14 +81,6 @@ struct TabTests {
         #expect(model.tabs == [b, c] && model.selection == c && model.frontTab == 1)
     }
 
-    @Test func commandWClosesTheForegroundTabUntilTheLastOne() async {
-        let model = await model(tabs: [a, b], front: 1)
-        #expect(model.closeForegroundTab())
-        #expect(model.tabs == [a] && model.selection == a)
-        #expect(!model.closeForegroundTab(), "the last tab leaves it to the window")
-        #expect(model.tabs == [a])
-    }
-
     @Test func steppingTabsWrapsAtTheEnds() async {
         let model = await model(tabs: [a, b, c], front: 0)
         model.stepTab(by: -1)

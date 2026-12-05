@@ -59,7 +59,7 @@ private struct TabButton: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close Tab")
-                .help("Close Tab (⌘W)")
+                .help("Close Tab")
             }
         }
         .font(.system(size: 12.5, weight: isFront ? .semibold : .medium))
