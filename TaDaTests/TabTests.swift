@@ -10,7 +10,8 @@ struct TabTests {
     let a = "tasks/A.md", b = "tasks/B.md", c = "tasks/C.md"
 
     init() throws {
-        folder = try TestFolder(["tasks/A.md": Self.task, "tasks/B.md": Self.task, "tasks/C.md": Self.task])
+        folder = try TestFolder(["tasks/A.md": Self.task, "tasks/B.md": Self.task, "tasks/C.md": Self.task,
+                                 "tasks/D.md": Self.task, "tasks/E.md": Self.task])
     }
 
     /// A model with tabs on `paths`, the one at `front` in front.
@@ -46,6 +47,16 @@ struct TabTests {
         #expect(model.tabs == [a, c, b] && model.selection == b, "a file has one tab")
         model.openInNewTab(a, background: true)
         #expect(model.selection == b, "a background open leaves the foreground tab")
+    }
+
+    @Test func backgroundTabsOpenInTheOrderTheyWereOpened() async {
+        let model = await model(tabs: [a, b], front: 0)
+        model.openInNewTab(c, background: true)
+        model.openInNewTab("tasks/D.md", background: true)
+        #expect(model.tabs == [a, c, "tasks/D.md", b] && model.selection == a)
+        model.selection = b
+        model.openInNewTab("tasks/E.md", background: true)
+        #expect(model.tabs == [a, c, "tasks/D.md", b, "tasks/E.md"], "a new foreground tab starts again after itself")
     }
 
     @Test func aBackgroundTabWithNothingOpenStaysBehind() async {

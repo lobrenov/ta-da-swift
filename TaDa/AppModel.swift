@@ -102,6 +102,8 @@ import UIKit
     private(set) var tabs: [String] = []
     /// The tab a plain open fills: the foreground tab while its file is the selection.
     private(set) var frontTab: Int?
+    /// The last background tab opened from the foreground tab; the next opens after it.
+    @ObservationIgnored private var lastBackgroundTab: String?
     #endif
     /// The load the last selection change started. Each cancels the one before, which then doesn't start, and
     /// waits for it, so loads never overlap.
@@ -1452,14 +1454,16 @@ import UIKit
 
     // MARK: Tabs
 
-    /// Opens `path` in a new tab after the foreground one, or brings its tab forward; a background tab leaves the
-    /// foreground tab in front.
+    /// Opens `path` in a new tab after the foreground one, or brings its tab forward. A background tab leaves the
+    /// foreground tab in front and opens after the background tabs opened from it, in the order they were opened.
     func openInNewTab(_ path: String, background: Bool) {
         guard index[path] != nil else { return }
         if !tabs.contains(path) {
-            let at = frontTab.map { $0 + 1 } ?? tabs.count
+            let after = background ? lastBackgroundTab.flatMap { tabs.firstIndex(of: $0) } ?? frontTab : frontTab
+            let at = after.map { $0 + 1 } ?? tabs.count
             tabs.insert(path, at: at)
             if let front = frontTab, front >= at { frontTab = front + 1 }
+            if background { lastBackgroundTab = path }
         }
         if !background { selection = path }
         savePlace()
@@ -1494,6 +1498,7 @@ import UIKit
 
     /// The file just shown takes its own tab forward, or the place of the foreground tab's file, or a new tab.
     private func fillFrontTab(with path: String) {
+        lastBackgroundTab = nil
         if let open = tabs.firstIndex(of: path) {
             frontTab = open
         } else if let front = frontTab {
