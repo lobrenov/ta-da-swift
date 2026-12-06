@@ -274,4 +274,4 @@ Starting point, as checked on 2026-12-06:
    - From the DMG's app, `tada vault` reads a folder outside the app's container.
    - A Sparkle update from the previous build to this one keeps the links, and `tada --version` shows the new build.
 
-   Recorded: the check and the docs are in. `make-release.sh --dry-run`, the DMG check and the Sparkle update aren't run yet: they notarise with Apple and need a release.
+   Recorded: 0.51.0 (76): `make-release.sh --dry-run` notarised the app and the check passed; the DMG's app is accepted as Notarized Developer ID, has the skill, and its `tada` prints `0.51.0 (76)` and reads SampleVault. The Sparkle update is checked from the installed 0.50.0 (75).
