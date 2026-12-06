@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import tada
+@testable import TaDaCLI
 import TaDaCore
 
 /// The design's data, frozen, in TaDaCore's fixtures.

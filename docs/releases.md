@@ -43,3 +43,5 @@ Requires macOS 26 or later.
 2. Open Ta Da and choose the tasks folder.
 
 Later builds arrive through Ta Da's update window, on open or with Ta Da ▸ Check for Updates…. The folder is remembered.
+
+The app carries `tada` (`Contents/Helpers/tada`) and the ta-da skill; Settings ▸ Integrations ▸ Command line gives the command that links them, and the links follow each update. `make-release.sh` stops unless the exported app's `tada --version` prints the release's version and build.

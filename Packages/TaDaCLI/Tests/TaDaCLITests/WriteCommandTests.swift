@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import tada
+@testable import TaDaCLI
 import TaDaCore
 
 private let fixtures = URL(filePath: #filePath).deletingLastPathComponent()

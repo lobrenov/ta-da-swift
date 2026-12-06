@@ -10,7 +10,7 @@ The Ta Da app (Mac and iPhone) is versioned `x.y.z (n)`. The Obsidian plugin is 
 ## Build n (app only)
 - Goes up by one when a build from a changed codebase goes out (a release or an install on a device). Building the same code again, on any Mac, keeps its number. Runs from Xcode during development don't count.
 - Never resets, independent of the version. A new version always goes out with a new build.
-- The Mac and iPhone apps share the version and build (one target), and its extensions take the app's.
+- The Mac and iPhone apps share the version and build (one target), and its extensions take the app's, as do `tada` and the ta-da skill inside the Mac app (`tada --version`).
 
 ## Where they're set
 - App: the TaDa project's build settings (project › TaDa › Build Settings), `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`; the app and its extensions inherit them. The test targets stay at 1.0 (1).

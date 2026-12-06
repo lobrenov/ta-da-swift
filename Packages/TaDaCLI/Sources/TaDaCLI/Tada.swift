@@ -3,9 +3,8 @@ import Foundation
 import TaDaCore
 
 /// `tada`: Ta Da's tasks, projects and areas from the command line.
-@main
-struct Tada: AsyncParsableCommand {
-    static let configuration = CommandConfiguration(
+public struct Tada: AsyncParsableCommand {
+    public static let configuration = CommandConfiguration(
         commandName: "tada",
         abstract: "Read and change a Ta Da folder's tasks, projects and areas.",
         discussion: """
@@ -14,6 +13,7 @@ struct Tada: AsyncParsableCommand {
             Output is text in a terminal and JSON when piped. Exit codes: 1 runtime, 2 invalid argument or ambiguous, \
             3 not found, 4 conflict or needs an answer, 5 no vault.
             """,
+        version: version,
         subcommands: [VaultCommand.self, VaultsCommand.self, TodayCommand.self, AgendaCommand.self, UpcomingCommand.self,
                       TasksCommand.self, ProjectsCommand.self, AreasCommand.self, TagsCommand.self, ShowCommand.self,
                       SubtaskCommand.self, DoctorCommand.self, AddCommand.self, StatusCommand.self, CompleteCommand.self,
@@ -21,7 +21,18 @@ struct Tada: AsyncParsableCommand {
                       AgendaOffCommand.self, MoveCommand.self, TagCommand.self]
     )
 
-    static func main() async {
+    /// The app's version and build, from the Info.plist section an Xcode build embeds; `dev` from SwiftPM.
+    static var version: String {
+        let info = Bundle.main.infoDictionary
+        guard let version = info?["CFBundleShortVersionString"] as? String, let build = info?["CFBundleVersion"] as? String
+        else { return "dev" }
+        return "\(version) (\(build))"
+    }
+
+    public init() {}
+
+    /// Runs tada with the process's arguments, prints its output and exits with its code.
+    public static func execute() async {
         let result = await run(Array(CommandLine.arguments.dropFirst()), in: .current)
         FileHandle.standardOutput.write(Data(result.stdout.utf8))
         FileHandle.standardError.write(Data(result.stderr.utf8))

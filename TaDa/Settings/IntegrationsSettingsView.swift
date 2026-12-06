@@ -1,5 +1,6 @@
 // Settings ▸ Integrations: the Show events and Show reminders switches, then the calendars and the Reminders lists side by
-// side, ticked per account, or what to do when access is denied.
+// side, ticked per account, or what to do when access is denied; then Command line, the command that links tada and the
+// ta-da Claude skill from this app.
 #if os(macOS)
 import AppKit
 import SwiftUI
@@ -24,7 +25,45 @@ struct IntegrationsSettingsView: View {
                     panel(kind)
                 }
             }
+            commandLine
         }
+    }
+
+    /// The command that links the app's `tada` as `~/.local/bin/tada`, and its skill as `~/.claude/skills/ta-da` when
+    /// `~/.claude` exists.
+    static func linkCommand(appPath: String) -> String {
+        func quoted(_ path: String) -> String { "'" + path.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+        let tool = quoted(appPath + "/Contents/Helpers/tada")
+        let skill = quoted(appPath + "/Contents/Resources/skills/ta-da")
+        return "mkdir -p ~/.local/bin && ln -sfn \(tool) ~/.local/bin/tada && if [ -d ~/.claude ]; then "
+            + "mkdir -p ~/.claude/skills && ln -sfn \(skill) ~/.claude/skills/ta-da; fi"
+    }
+
+    private var commandLine: some View {
+        let command = Self.linkCommand(appPath: Bundle.main.bundlePath)
+        return VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Command line")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(theme.color(\.strong))
+                Text("Run this in Terminal to use tada and the ta-da skill in Claude Code.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(theme.color(\.muted))
+            }
+            Text(command)
+                .font(.system(size: 11).monospaced())
+                .foregroundStyle(theme.color(\.fg))
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+            SettingsButton("Copy") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(command, forType: .string)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(theme.color(\.border)))
     }
 
     private func switchRow(_ kind: IntegrationsStore.Kind) -> some View {

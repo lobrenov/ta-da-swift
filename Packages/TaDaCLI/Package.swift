@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v26)],
     products: [
         .executable(name: "tada", targets: ["tada"]),
+        .library(name: "TaDaCLI", targets: ["TaDaCLI"]),
     ],
     dependencies: [
         .package(path: "../TaDaCore"),
@@ -13,16 +14,17 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser.git", exact: "1.8.2"),
     ],
     targets: [
-        .executableTarget(
-            name: "tada",
+        .target(
+            name: "TaDaCLI",
             dependencies: [
                 .product(name: "TaDaCore", package: "TaDaCore"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ]
         ),
+        .executableTarget(name: "tada", dependencies: ["TaDaCLI"]),
         .testTarget(
             name: "TaDaCLITests",
-            dependencies: ["tada", .product(name: "TaDaCore", package: "TaDaCore")],
+            dependencies: ["TaDaCLI", .product(name: "TaDaCore", package: "TaDaCore")],
             exclude: ["Golden"]
         ),
     ]

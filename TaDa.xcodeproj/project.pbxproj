@@ -16,6 +16,11 @@
 		2B59360B306FCF3A00D4BBDB /* MarkdownEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 2B59360A306FCF3A00D4BBDB /* MarkdownEngine */; };
 		2B59360D306FD00100D4BBDB /* Packages/TaDaCore/Sources/TaDaCoreTesting/GeneratedVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B59360C306FD00100D4BBDB /* Packages/TaDaCore/Sources/TaDaCoreTesting/GeneratedVault.swift */; };
 		2B59F00C306FCF3A00D4BBDB /* Sparkle in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = 2B59F00B306FCF3A00D4BBDB /* Sparkle */; };
+		7ADA00000000000000000001 /* Packages/TaDaCLI/Sources/tada/main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ADA00000000000000000002 /* Packages/TaDaCLI/Sources/tada/main.swift */; };
+		7ADA00000000000000000003 /* TaDaCLI in Frameworks */ = {isa = PBXBuildFile; productRef = 7ADA00000000000000000004 /* TaDaCLI */; };
+		7ADA00000000000000000005 /* tada in Embed Command Line Tool */ = {isa = PBXBuildFile; fileRef = 7ADA00000000000000000006 /* tada */; platformFilters = (macos, ); settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		7ADA00000000000000000007 /* skills/ta-da/SKILL.md in Copy ta-da skill */ = {isa = PBXBuildFile; fileRef = 7ADA00000000000000000008 /* skills/ta-da/SKILL.md */; platformFilters = (macos, ); };
+		7ADA00000000000000000009 /* docs/file-format.md in Copy ta-da skill reference */ = {isa = PBXBuildFile; fileRef = 7ADA0000000000000000000A /* docs/file-format.md */; platformFilters = (macos, ); };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,6 +52,13 @@
 			remoteGlobalIDString = 2B5935D1306FCAE300D4BBDB;
 			remoteInfo = TaDa;
 		};
+		7ADA0000000000000000000B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2B5935CA306FCAE300D4BBDB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7ADA0000000000000000000C;
+			remoteInfo = "tada-cli";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -60,6 +72,39 @@
 			);
 			name = "Embed Foundation Extensions";
 		};
+		7ADA0000000000000000000D /* Embed Command Line Tool */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				7ADA00000000000000000005 /* tada in Embed Command Line Tool */,
+			);
+			name = "Embed Command Line Tool";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7ADA0000000000000000000E /* Copy ta-da skill */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = skills/ta-da;
+			dstSubfolderSpec = 7;
+			files = (
+				7ADA00000000000000000007 /* skills/ta-da/SKILL.md in Copy ta-da skill */,
+			);
+			name = "Copy ta-da skill";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7ADA0000000000000000000F /* Copy ta-da skill reference */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = skills/ta-da/reference;
+			dstSubfolderSpec = 7;
+			files = (
+				7ADA00000000000000000009 /* docs/file-format.md in Copy ta-da skill reference */,
+			);
+			name = "Copy ta-da skill reference";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -71,6 +116,10 @@
 		2B5935DF306FCAE500D4BBDB /* TaDaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaDaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2B5935E9306FCAE500D4BBDB /* TaDaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaDaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2B59360C306FD00100D4BBDB /* Packages/TaDaCore/Sources/TaDaCoreTesting/GeneratedVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Packages/TaDaCore/Sources/TaDaCoreTesting/GeneratedVault.swift; sourceTree = "<group>"; };
+		7ADA00000000000000000002 /* Packages/TaDaCLI/Sources/tada/main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Packages/TaDaCLI/Sources/tada/main.swift; sourceTree = "<group>"; };
+		7ADA00000000000000000006 /* tada */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = tada; sourceTree = BUILT_PRODUCTS_DIR; };
+		7ADA00000000000000000008 /* skills/ta-da/SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = skills/ta-da/SKILL.md; sourceTree = "<group>"; };
+		7ADA0000000000000000000A /* docs/file-format.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = docs/file-format.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -190,6 +239,12 @@
 			files = (
 			);
 		};
+		7ADA00000000000000000010 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				7ADA00000000000000000003 /* TaDaCLI in Frameworks */,
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -209,6 +264,9 @@
 				2B5935E2306FCAE500D4BBDB /* TaDaTests */,
 				2B5935EC306FCAE500D4BBDB /* TaDaUITests */,
 				2B59360C306FD00100D4BBDB /* Packages/TaDaCore/Sources/TaDaCoreTesting/GeneratedVault.swift */,
+				7ADA00000000000000000002 /* Packages/TaDaCLI/Sources/tada/main.swift */,
+				7ADA00000000000000000008 /* skills/ta-da/SKILL.md */,
+				7ADA0000000000000000000A /* docs/file-format.md */,
 				07791A6730BD10C600D09CD3 /* TaDaWidgets */,
 				0779A00130BD200000D09CD3 /* WidgetShared */,
 				07FC391F30BD4253006AC73B /* TaDaShare */,
@@ -226,6 +284,7 @@
 				2B5935E9306FCAE500D4BBDB /* TaDaUITests.xctest */,
 				07791A6130BD10C600D09CD3 /* TaDaWidgets.appex */,
 				07FC391E30BD4253006AC73B /* TaDaShare.appex */,
+				7ADA00000000000000000006 /* tada */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -283,12 +342,16 @@
 				2B5935CF306FCAE300D4BBDB /* Frameworks */,
 				2B5935D0306FCAE300D4BBDB /* Resources */,
 				07791A7230BD10C800D09CD3 /* Embed Foundation Extensions */,
+				7ADA0000000000000000000D /* Embed Command Line Tool */,
+				7ADA0000000000000000000E /* Copy ta-da skill */,
+				7ADA0000000000000000000F /* Copy ta-da skill reference */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				07791A7030BD10C800D09CD3 /* PBXTargetDependency */,
 				07FC392730BD4253006AC73B /* PBXTargetDependency */,
+				7ADA00000000000000000013 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				0779A00130BD200000D09CD3 /* WidgetShared */,
@@ -347,6 +410,23 @@
 			productReference = 2B5935E9306FCAE500D4BBDB /* TaDaUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		7ADA0000000000000000000C /* tada-cli */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7ADA00000000000000000011 /* Build configuration list for PBXNativeTarget "tada-cli" */;
+			buildPhases = (
+				7ADA00000000000000000012 /* Sources */,
+				7ADA00000000000000000010 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			name = "tada-cli";
+			packageProductDependencies = (
+				7ADA00000000000000000004 /* TaDaCLI */,
+			);
+			productName = "tada-cli";
+			productReference = 7ADA00000000000000000006 /* tada */;
+			productType = "com.apple.product-type.tool";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -361,6 +441,9 @@
 						CreatedOnToolsVersion = 27.2;
 					};
 					07FC391D30BD4253006AC73B = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					7ADA0000000000000000000C = {
 						CreatedOnToolsVersion = 27.2;
 					};
 					2B5935D1306FCAE300D4BBDB = {
@@ -387,6 +470,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				2B593606306FCE4600D4BBDB /* XCLocalSwiftPackageReference "Packages/TaDaCore" */,
+				7ADA00000000000000000014 /* XCLocalSwiftPackageReference "Packages/TaDaCLI" */,
 				2B593609306FCF3A00D4BBDB /* XCRemoteSwiftPackageReference "swift-markdown-engine-extended" */,
 				2B59F00A306FCF3A00D4BBDB /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
@@ -400,6 +484,7 @@
 				2B5935E8306FCAE500D4BBDB /* TaDaUITests */,
 				07791A6030BD10C600D09CD3 /* TaDaWidgets */,
 				07FC391D30BD4253006AC73B /* TaDaShare */,
+				7ADA0000000000000000000C /* tada-cli */,
 			);
 		};
 /* End PBXProject section */
@@ -459,6 +544,12 @@
 			files = (
 			);
 		};
+		7ADA00000000000000000012 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				7ADA00000000000000000001 /* Packages/TaDaCLI/Sources/tada/main.swift in Sources */,
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -481,6 +572,12 @@
 			isa = PBXTargetDependency;
 			target = 2B5935D1306FCAE300D4BBDB /* TaDa */;
 			targetProxy = 2B5935EA306FCAE500D4BBDB /* PBXContainerItemProxy */;
+		};
+		7ADA00000000000000000013 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilters = (macos, );
+			target = 7ADA0000000000000000000C /* tada-cli */;
+			targetProxy = 7ADA0000000000000000000B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1013,6 +1110,46 @@
 			};
 			name = Release;
 		};
+		7ADA00000000000000000015 /* Debug configuration for PBXNativeTarget "tada-cli" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = U398Z5XX5X;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lobrenov.TaDa.tada;
+				PRODUCT_MODULE_NAME = tada_cli;
+				PRODUCT_NAME = tada;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		7ADA00000000000000000016 /* Release configuration for PBXNativeTarget "tada-cli" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = U398Z5XX5X;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lobrenov.TaDa.tada;
+				PRODUCT_MODULE_NAME = tada_cli;
+				PRODUCT_NAME = tada;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1064,12 +1201,24 @@
 			);
 			defaultConfigurationName = Release;
 		};
+		7ADA00000000000000000011 /* Build configuration list for PBXNativeTarget "tada-cli" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7ADA00000000000000000015 /* Debug configuration for PBXNativeTarget "tada-cli" */,
+				7ADA00000000000000000016 /* Release configuration for PBXNativeTarget "tada-cli" */,
+			);
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
 		2B593606306FCE4600D4BBDB /* XCLocalSwiftPackageReference "Packages/TaDaCore" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/TaDaCore;
+		};
+		7ADA00000000000000000014 /* XCLocalSwiftPackageReference "Packages/TaDaCLI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/TaDaCLI;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -1110,6 +1259,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 2B59F00A306FCF3A00D4BBDB /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		7ADA00000000000000000004 /* TaDaCLI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7ADA00000000000000000014 /* XCLocalSwiftPackageReference "Packages/TaDaCLI" */;
+			productName = TaDaCLI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

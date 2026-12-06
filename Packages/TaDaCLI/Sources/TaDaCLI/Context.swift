@@ -94,11 +94,11 @@ struct Loaded {
     /// The file's text and its revision: `sha256:` and the hex digest of the text's UTF-8, as tada reads and writes it.
     func read(_ item: Item) throws -> (text: String, revision: String) {
         let text = try vault.read(item.path)
-        return (text, tada.revision(of: text))
+        return (text, TaDaCLI.revision(of: text))
     }
 
     func revision(ofPath path: String) throws -> String {
-        tada.revision(of: try vault.read(path))
+        TaDaCLI.revision(of: try vault.read(path))
     }
 }
 

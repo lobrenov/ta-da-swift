@@ -53,7 +53,7 @@ struct Edits {
         if let file = texts.first(where: { $0.path == path }) { return file.after }
         let text = try loaded.vault.read(path)
         if path == revisionPath, let revision = options.revision {
-            let current = tada.revision(of: text)
+            let current = TaDaCLI.revision(of: text)
             guard current == revision else {
                 throw CLIError(.conflict, "“\(Item.title(ofPath: path))” has changed since revision \(revision)",
                                hint: "Read it again with tada show.", currentRevision: current)

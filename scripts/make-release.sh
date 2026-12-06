@@ -73,6 +73,8 @@ BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.
 MINIMUM=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")
 [ "$("$SPARKLE_BIN/generate_keys" -p)" = "$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "$APP/Contents/Info.plist")" ] \
   || { echo "The Keychain's Sparkle key doesn't match the archived app's SUPublicEDKey." >&2; exit 1; }
+[ "$("$APP/Contents/Helpers/tada" --version)" = "$VERSION ($BUILD)" ] \
+  || { echo "The archived app's Contents/Helpers/tada doesn't print $VERSION ($BUILD)." >&2; exit 1; }
 TAG="v$VERSION-$BUILD"
 check_unreleased
 NAME="TaDa-$VERSION-$BUILD"

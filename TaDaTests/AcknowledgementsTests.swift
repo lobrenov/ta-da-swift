@@ -9,7 +9,7 @@ struct AcknowledgementsTests {
             "swift-markdown-engine-extended (the Live editor)", "Yams", "libyaml (inside Yams)",
             "Ayu (the Ayu Light and Ayu Mirage themes)",
             "Catppuccin (the Catppuccin Latte and Catppuccin Mocha themes)",
-            "Sparkle (software updates)",
+            "Sparkle (software updates)", "swift-argument-parser (the tada command)",
         ])
         #expect(all.map(\.url) == [
             "https://github.com/lobrenov/swift-markdown-engine-extended",
@@ -18,8 +18,9 @@ struct AcknowledgementsTests {
             "https://github.com/ayu-theme/ayu-colors",
             "https://github.com/catppuccin/palette",
             "https://github.com/sparkle-project/Sparkle",
+            "https://github.com/apple/swift-argument-parser",
         ])
-        #expect(all.map(\.licence) == ["Apache License 2.0", "MIT", "MIT", "MIT", "MIT", "MIT"])
+        #expect(all.map(\.licence) == ["Apache License 2.0", "MIT", "MIT", "MIT", "MIT", "MIT", "Apache License 2.0"])
     }
 
     @Test func parsesSectionsAndTakesTheFirstLicenceHeading() {

@@ -5,7 +5,7 @@ description: Read, review and change a Ta Da folder (markdown tasks, projects an
 
 # Ta Da
 
-A Ta Da folder is a folder of markdown files, one per task, project, area or note, with a `Ta Da/` folder at its top level. `tada` reads it and changes it with the app's rules. When `tada` isn't found, tell the user to run `scripts/install-cli.sh` from their clone of the Ta Da repo.
+A Ta Da folder is a folder of markdown files, one per task, project, area or note, with a `Ta Da/` folder at its top level. `tada` reads it and changes it with the app's rules. When `tada` isn't found, tell the user to run the command in Ta Da's Settings ▸ Integrations ▸ Command line, or `scripts/install-cli.sh` from a clone of the Ta Da repo.
 
 ## Folders
 
