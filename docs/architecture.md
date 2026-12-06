@@ -271,7 +271,7 @@ On iOS the live editor (`LiveEditor`) uses 17 pt text; press and hold on a check
 
 | Keys | Action |
 | --- | --- |
-| ⌘N / ⇧⌘N / ⌥⌘N | New task (filed under the project or area on screen, or in the Agenda, Loose tasks and a tag's page under the selected task's; in the Agenda it is due on the selected day), or a new note in the notes folder on screen / New project (under the area on screen) / New area |
+| ⌘N / ⇧⌘N / ⌥⌘N | New task (filed under the project or area on screen, or in the Agenda, Loose tasks and a tag's page under the selected task's; in the Agenda it is due on the selected day), or a new note in the notes folder on screen / New project (under the area on screen) / New area. While the Agenda panel's list has the keyboard, ⌘N and ⇧⌘N act as in the Agenda (`AppModel.newFileDomain`) |
 | File ▸ New Folder, File ▸ Convert to (no keys) | A folder in the notes folder on screen; convert the open or picked note |
 | ⇧⌘C | File ▸ Copy Path: copy the picked or open files' paths from the system root (`AppModel.picked`); the file menu's Copy Path ▸ from system root |
 | File ▸ Reveal in Finder (no keys) | Select the picked or open files in Finder (`AppModel.picked`); the file menu has it too |

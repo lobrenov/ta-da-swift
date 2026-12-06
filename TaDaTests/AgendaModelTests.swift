@@ -186,6 +186,45 @@ struct AgendaModelTests {
         #expect(model.index[first.path]?.properties.dueDate == LocalDate("2026-10-12"))
     }
 
+    @Test func newFilesFollowTheAgendaPanelWhenItsListHasTheKeyboard() async throws {
+        let panel = try TestFolder([
+            "Ta Da/areas/Home.md": "---\ntype: area\n---\n",
+            "Ta Da/projects/P.md": "---\ntype: project\nstatus: Doing\narea: \"[[Home]]\"\n---\n",
+            "Ta Da/projects/Q.md": "---\ntype: project\nstatus: Doing\n---\n",
+            "Ta Da/tasks/Q1.md": "---\ntype: task\nstatus: Not Started\nproject: \"[[Q]]\"\ndueDate: 2026-10-02\n---\n",
+        ])
+        let model = await panel.model(today: LocalDate("2026-10-02")!)
+        model.layout = .comfortable
+        model.agendaPlacement = .right
+        model.agendaPanelOpen = true
+        model.show(.project("Ta Da/projects/P.md"))
+        model.selection = "Ta Da/tasks/Q1.md"
+        model.arrowKeyList = AppModel.ArrowKeyList(id: UUID(), paths: ["Ta Da/tasks/Q1.md"], isAgendaPanel: true)
+
+        await model.newTaskOrNote()
+        let fromPanel = try #require(model.selection.flatMap { model.index[$0] })
+        #expect(fromPanel.properties.dueDate == LocalDate("2026-10-02") && fromPanel.properties.project?.title == "Q")
+        #expect(model.domain == .project("Ta Da/projects/P.md"), "the list panel stays")
+
+        model.show(.area("Ta Da/areas/Home.md"))
+        model.arrowKeyList = AppModel.ArrowKeyList(id: UUID(), paths: [], isAgendaPanel: true)
+        await model.newProject()
+        let project = try #require(model.selection.flatMap { model.index[$0] })
+        #expect(project.properties.kind == .project && project.properties.area == nil)
+
+        model.show(.project("Ta Da/projects/P.md"))
+        model.arrowKeyList = AppModel.ArrowKeyList(id: UUID(), paths: [])
+        await model.newTaskOrNote()
+        let fromList = try #require(model.selection.flatMap { model.index[$0] })
+        #expect(fromList.properties.project?.title == "P" && fromList.properties.dueDate == nil)
+
+        model.agendaPanelOpen = false
+        model.arrowKeyList = AppModel.ArrowKeyList(id: UUID(), paths: [], isAgendaPanel: true)
+        await model.newTaskOrNote()
+        let panelClosed = try #require(model.selection.flatMap { model.index[$0] })
+        #expect(panelClosed.properties.project?.title == "P", "a closed panel has no keyboard")
+    }
+
     @Test func settingsStartAtTheirDefaultsAndAreKeptInTheFolder() async {
         let model = await folder.model()
         #expect(model.dailyNoteNames == DailyNoteNames(dailyFolder: "Periodic Notes/Daily Notes", weekFolder: "Periodic Notes/Weekly Notes"))

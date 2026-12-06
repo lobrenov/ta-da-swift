@@ -56,13 +56,15 @@ private struct ArrowKeyList: ViewModifier {
     /// Lists replace each other (Upcoming changes layout); only the one that set the order clears it.
     @State private var id = UUID()
     @State private var keys = KeyList()
+    @Environment(\.inAgendaPanel) private var inAgendaPanel
 
     func body(content: Content) -> some View {
         content
             .background(ListKeys(model: model, keys: keys).accessibilityHidden(true))
             // With two lists on screen (the Agenda panel beside a list), the one with the keyboard sets the order.
             .onChange(of: paths, initial: true) {
-                let list = AppModel.ArrowKeyList(id: id, paths: paths, allowsMultipleSelection: allowsMultipleSelection)
+                let list = AppModel.ArrowKeyList(id: id, paths: paths, allowsMultipleSelection: allowsMultipleSelection,
+                                                 isAgendaPanel: inAgendaPanel)
                 keys.list = list
                 if keys.view?.hasKeyboard != false || !(keys.view?.window?.firstResponder is ListKeyView) { model.arrowKeyList = list }
                 model.keepPicked(in: paths)
@@ -77,6 +79,11 @@ private struct ArrowKeyList: ViewModifier {
             }
             .onDisappear { if model.arrowKeyList?.id == id { model.arrowKeyList = nil } }
     }
+}
+
+extension EnvironmentValues {
+    /// The lists in the Agenda panel.
+    @Entry var inAgendaPanel = false
 }
 
 /// A list's key view and its order.

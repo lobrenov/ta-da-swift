@@ -161,6 +161,8 @@ import UIKit
         var paths: [String]
         /// Shift- and ⌘-click pick several tasks.
         var allowsMultipleSelection = false
+        /// The Agenda panel's list.
+        var isAgendaPanel = false
     }
     @ObservationIgnored var arrowKeyList: ArrowKeyList?
     /// The folder's images, most recently changed first: what `![[` lists and embeds draw from.
@@ -2702,24 +2704,31 @@ import UIKit
 
     // MARK: New files
 
+    /// The page new files follow: the Agenda while the Agenda panel's list has the keyboard, else `domain`.
+    var newFileDomain: Domain {
+        agendaInSidePanel && agendaPanelOpen && arrowKeyList?.isAgendaPanel == true ? .agenda : domain
+    }
+
     /// ⌘N: a new note on a notes folder's page, else a new task.
     func newTaskOrNote() async {
-        if case .folder = domain { await newNote() } else { await newTask() }
+        if case .folder = newFileDomain { await newNote() } else { await newTask() }
     }
 
     /// Creates an untitled task and selects it with its title ready to type. On a project's or area's page it's filed
     /// there; in the Agenda, Loose tasks and a tag's page it's filed with the selected task's project or area; in the
     /// Agenda it's due on the selected day, or today when a week is selected; on a tag's page it carries the tag, and on Untagged it stays there; anywhere else it opens in Loose
     /// tasks. With a `title` (the quick switcher's ⇧↵) it's called that and selected without its title ready to type.
+    /// The page is `newFileDomain`.
     func newTask(titled title: String? = nil, inNewTab: Bool = false) async {
-        let parent = domainParent ?? selectedGroup
+        let page = newFileDomain
+        let parent = (page == .agenda ? nil : domainParent) ?? selectedGroup
         var tags: [Tag] = []
-        if case .tag(_?) = domain, let shownTag { tags = [shownTag] }
+        if case .tag(_?) = page, let shownTag { tags = [shownTag] }
         var text = Self.newTask(in: parent, tags: tags, today: today)
-        if domain == .agenda { text = FrontmatterEditor.set("dueDate", to: .date(agendaDueDay), in: text) }
+        if page == .agenda { text = FrontmatterEditor.set("dueDate", to: .date(agendaDueDay), in: text) }
         guard let path = await create(text, in: Vault.taskFolder, title: title ?? "Untitled") else { return }
         if title == nil { titleFocus = path }
-        if case .tag = domain {} else if parent == nil, domain != .agenda { domain = .loose }
+        if case .tag = page {} else if parent == nil, page != .agenda { domain = .loose }
         #if os(macOS)
         if inNewTab { return openInNewTab(path, background: false) }
         #endif
@@ -2728,7 +2737,7 @@ import UIKit
 
     /// In the Agenda, Loose tasks and a tag's page, the project or area of the selected task, whose group it shows in.
     private var selectedGroup: Item? {
-        switch domain {
+        switch newFileDomain {
         case .agenda, .loose, .tag: break
         default: return nil
         }
@@ -2776,9 +2785,10 @@ import UIKit
         return Extracted(path: new, parent: parent?.title)
     }
 
-    /// Creates an untitled project, in the area whose page is showing, and opens its page with its title ready to type.
+    /// Creates an untitled project, in the area whose page is showing (not while the Agenda panel's list has the keyboard),
+    /// and opens its page with its title ready to type.
     func newProject() async {
-        let area = domainParent.flatMap { $0.properties.kind == .area ? $0 : nil }
+        let area = newFileDomain == .agenda ? nil : domainParent.flatMap { $0.properties.kind == .area ? $0 : nil }
         guard let path = await create(NewFile.project(area: area?.title, today: today), in: Vault.projectFolder,
                                       taken: index.projectFilenames()) else { return }
         titleFocus = path

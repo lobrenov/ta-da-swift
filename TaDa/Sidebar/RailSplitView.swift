@@ -108,7 +108,7 @@ struct RailSplitView: View {
                     resizeHandle($agendaWidth, min: Self.minPanel, sign: -1)
                     VStack(spacing: 0) {
                         agendaBand
-                        agendaList.insetPanel()
+                        agendaList.insetPanel().environment(\.inAgendaPanel, true)
                     }
                     .frame(width: agendaWidth)
                 }

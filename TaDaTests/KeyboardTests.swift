@@ -164,6 +164,37 @@ struct KeyboardTests {
         #expect(model.selection.map { ["Ta Da/tasks/Later.md", "Ta Da/tasks/Today.md"].contains($0) } == true)
     }
 
+    @Test func newTaskFollowsTheListLastClickedBesideTheAgendaPanel() async throws {
+        let today = LocalDate("2026-10-03")!
+        let panel = try TestFolder([
+            "Ta Da/projects/P.md": "---\ntype: project\nstatus: Doing\n---\n",
+            "Ta Da/tasks/P1.md": "---\ntype: task\nstatus: Not Started\nproject: \"[[P]]\"\n---\n",
+            "Ta Da/tasks/Today.md": "---\ntype: task\nstatus: Not Started\ndueDate: \(today)\n---\n",
+        ])
+        let model = await panel.model(today: today)
+        model.layout = .comfortable
+        model.agendaPlacement = .right
+        model.agendaPanelOpen = true
+        model.show(.project("Ta Da/projects/P.md"))
+        let window = try await window(for: model)
+        defer { window.orderOut(nil) }
+        try await listHasKeyboard(in: window)
+
+        model.click("Ta Da/tasks/Today.md", modifiers: [])
+        try await settle()
+        await model.newTaskOrNote()
+        let fromPanel = try #require(model.selection.flatMap { model.index[$0] })
+        #expect(fromPanel.properties.dueDate == today && fromPanel.properties.project == nil)
+        #expect(model.domain == .project("Ta Da/projects/P.md"))
+
+        model.titleFocus = nil
+        model.click("Ta Da/tasks/P1.md", modifiers: [])
+        try await settle()
+        await model.newTaskOrNote()
+        let fromList = try #require(model.selection.flatMap { model.index[$0] })
+        #expect(fromList.properties.project?.title == "P" && fromList.properties.dueDate == nil)
+    }
+
     @Test func commandDeleteTrashesTheTaskAndRestoresItInTrash() async throws {
         let model = await folder.model()
         let window = try await window(for: model)
