@@ -52,6 +52,7 @@ private func error(_ result: RunResult) throws -> String? {
         try FileManager.default.createSymbolicLink(atPath: link, withDestinationPath: folder.appending(path: "Other/Ta Da.app/Contents/Resources/skills/ta-da").path)
         #expect(try data(await install(folder))["changed"] as? Bool == true)
         #expect(try FileManager.default.destinationOfSymbolicLink(atPath: link) == folder.appending(path: "Ta Da.app/Contents/Resources/skills/ta-da").path)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.appending(path: "home/.claude/skills").path) == ["ta-da"])
     }
 
     @Test func dryRunWritesNothing() async throws {
@@ -59,6 +60,7 @@ private func error(_ result: RunResult) throws -> String? {
         defer { try? FileManager.default.removeItem(at: folder) }
         let result = await install(folder, ["--dry-run"])
         #expect(try data(result)["changed"] as? Bool == true)
+        #expect(try data(result)["dryRun"] as? Bool == true)
         #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "home/.claude/skills").path))
     }
 

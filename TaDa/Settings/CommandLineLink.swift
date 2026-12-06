@@ -10,14 +10,14 @@ enum CommandLineLink: Equatable {
     /// A link to another place, a broken link, or a file or folder.
     case elsewhere
 
-    /// The state of the link at `path`, which this copy of the app links to `expected`.
+    /// The state of the link at `path`, which this copy of the app links to `expected`. Paths compare with symlinks resolved.
     static func state(at path: String, expected: String) -> CommandLineLink {
         let manager = FileManager.default
         guard let destination = try? manager.destinationOfSymbolicLink(atPath: path) else {
             return (try? manager.attributesOfItem(atPath: path)) == nil ? .missing : .elsewhere
         }
         let directory = URL(filePath: path).deletingLastPathComponent()
-        return standardised(URL(filePath: destination, relativeTo: directory)) == standardised(URL(filePath: expected))
+        return resolved(URL(filePath: destination, relativeTo: directory)) == resolved(URL(filePath: expected))
             ? .linked : .elsewhere
     }
 
@@ -27,8 +27,8 @@ enum CommandLineLink: Equatable {
         return String(cString: directory)
     }
 
-    private static func standardised(_ url: URL) -> String {
-        let path = url.standardizedFileURL.path
+    private static func resolved(_ url: URL) -> String {
+        let path = url.absoluteURL.resolvingSymlinksInPath().path
         return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
     }
 }

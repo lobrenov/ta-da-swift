@@ -35,11 +35,16 @@ struct ClaudeSkillInstallCommand: TadaCommand {
         let changed = current.map { Self.resolved($0, from: link) } != target
         if changed && !dryRun {
             try manager.createDirectory(atPath: claude + "/skills", withIntermediateDirectories: true)
-            if current != nil { try manager.removeItem(atPath: link) }
-            try manager.createSymbolicLink(atPath: link, withDestinationPath: target)
+            let new = link + ".\(UUID().uuidString)"
+            try manager.createSymbolicLink(atPath: new, withDestinationPath: target)
+            guard rename(new, link) == 0 else {
+                let message = String(cString: strerror(errno))
+                try? manager.removeItem(atPath: new)
+                throw CLIError(.runtime, "Couldn't link \(link): \(message)")
+            }
         }
         let text = !changed ? "already linked: \(link) → \(target)" : "\(dryRun ? "would link" : "linked") \(link) → \(target)"
-        return Output(data: ["link": link, "target": target, "changed": changed], text: text)
+        return Output(data: ["link": link, "target": target, "changed": changed, "dryRun": dryRun], text: text)
     }
 
     /// The skill in the app whose `Contents/Helpers` holds `executable`.

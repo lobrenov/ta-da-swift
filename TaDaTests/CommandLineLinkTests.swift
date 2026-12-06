@@ -36,38 +36,36 @@ struct CommandLineLinkTests {
         return folder
     }
 
-    private func link(_ path: URL, to destination: String) throws {
-        try FileManager.default.createSymbolicLink(atPath: path.path, withDestinationPath: destination)
-    }
-
     @Test(arguments: ["Contents/Helpers/tada", "Contents/Resources/skills/ta-da"])
     func readsEachState(item: String) throws {
         let folder = try makeFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
-        do {
-            let expected = folder.appending(path: "Ta Da.app/\(item)").path
-            let path = folder.appending(path: "home/link")
-            func state() -> CommandLineLink { CommandLineLink.state(at: path.path, expected: expected) }
-            func relink(_ destination: String) throws {
-                try? FileManager.default.removeItem(at: path)
-                try link(path, to: destination)
-            }
-            #expect(state() == .missing)
-            for destination in [expected, expected + "/", folder.path + "/Other/../Ta Da.app/\(item)", "../Ta Da.app/\(item)"] {
-                try relink(destination)
-                #expect(state() == .linked, "\(destination)")
-            }
-            for destination in [folder.path + "/Other/Ta Da.app/\(item)", folder.path + "/repo/skills/ta-da", folder.path + "/Gone.app/\(item)"] {
-                try relink(destination)
-                #expect(state() == .elsewhere, "\(destination)")
-            }
-            try FileManager.default.removeItem(at: path)
-            try Data().write(to: path)
-            #expect(state() == .elsewhere)
-            try FileManager.default.removeItem(at: path)
-            try FileManager.default.createDirectory(at: path, withIntermediateDirectories: false)
-            #expect(state() == .elsewhere)
+        let expected = folder.appending(path: "Ta Da.app/\(item)").path
+        let path = folder.appending(path: "home/link")
+        func state(expected: String = expected) -> CommandLineLink { CommandLineLink.state(at: path.path, expected: expected) }
+        func relink(_ destination: String) throws {
+            try? FileManager.default.removeItem(at: path)
+            try FileManager.default.createSymbolicLink(atPath: path.path, withDestinationPath: destination)
         }
+        #expect(state() == .missing)
+        for destination in [expected, expected + "/", folder.path + "/Other/../Ta Da.app/\(item)", "../Ta Da.app/\(item)"] {
+            try relink(destination)
+            #expect(state() == .linked, "\(destination)")
+        }
+        try FileManager.default.createSymbolicLink(atPath: folder.path + "/alias", withDestinationPath: folder.path)
+        #expect(state(expected: folder.path + "/alias/Ta Da.app/\(item)") == .linked)
+        try relink(folder.path + "/alias/Ta Da.app/\(item)")
+        #expect(state() == .linked)
+        for destination in [folder.path + "/Other/Ta Da.app/\(item)", folder.path + "/repo/skills/ta-da", folder.path + "/Gone.app/\(item)"] {
+            try relink(destination)
+            #expect(state() == .elsewhere, "\(destination)")
+        }
+        try FileManager.default.removeItem(at: path)
+        try Data().write(to: path)
+        #expect(state() == .elsewhere)
+        try FileManager.default.removeItem(at: path)
+        try FileManager.default.createDirectory(at: path, withIntermediateDirectories: false)
+        #expect(state() == .elsewhere)
     }
 }
 #endif
