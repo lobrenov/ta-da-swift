@@ -1,6 +1,6 @@
 // Settings ▸ Integrations: the Show events and Show reminders switches, then the calendars and the Reminders lists side by
 // side, ticked per account, or what to do when access is denied; then the commands that link this app's tada (Command
-// line tool) and its ta-da skill (Claude Code skill).
+// line tool) and its ta-da skill (Claude Code skill), or that each is detected when its link points to this copy of the app.
 #if os(macOS)
 import AppKit
 import SwiftUI
@@ -8,6 +8,8 @@ import SwiftUI
 struct IntegrationsSettingsView: View {
     @Bindable var model: AppModel
     @Environment(\.theme) private var theme
+    @State private var toolLink = CommandLineLink.missing
+    @State private var skillLink = CommandLineLink.missing
 
     private var store: IntegrationsStore { model.integrations }
 
@@ -43,16 +45,27 @@ struct IntegrationsSettingsView: View {
 
     private var commandLine: some View {
         VStack(spacing: 0) {
-            commandRow("Command line tool", "Run in Terminal to use tada.",
-                       Self.toolCommand(appPath: Bundle.main.bundlePath))
+            commandRow("Command line tool", toolLink == .linked ? "Ta Da CLI detected!" : "Run in Terminal to use tada.",
+                       toolLink == .linked ? nil : Self.toolCommand(appPath: Bundle.main.bundlePath))
             Hairline()
-            commandRow("Claude Code skill", "Run in Terminal to use the ta-da skill in Claude Code, with the command line tool.",
-                       Self.skillCommand(appPath: Bundle.main.bundlePath))
+            commandRow("Claude Code skill",
+                       skillLink == .linked ? "Ta Da Claude Code skill detected!"
+                           : "Run in Terminal to use the ta-da skill in Claude Code, with the command line tool.",
+                       skillLink == .linked ? nil : Self.skillCommand(appPath: Bundle.main.bundlePath))
         }
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(theme.color(\.border)))
+        .onAppear(perform: readLinks)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in readLinks() }
     }
 
-    private func commandRow(_ title: String, _ hint: String, _ command: String) -> some View {
+    /// Reads `~/.local/bin/tada` and `~/.claude/skills/ta-da`.
+    private func readLinks() {
+        let app = Bundle.main.bundlePath, home = CommandLineLink.home
+        toolLink = CommandLineLink.state(at: home + "/.local/bin/tada", expected: app + "/Contents/Helpers/tada")
+        skillLink = CommandLineLink.state(at: home + "/.claude/skills/ta-da", expected: app + "/Contents/Resources/skills/ta-da")
+    }
+
+    private func commandRow(_ title: String, _ hint: String, _ command: String?) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
@@ -62,14 +75,16 @@ struct IntegrationsSettingsView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(theme.color(\.muted))
             }
-            Text(command)
-                .font(.system(size: 11).monospaced())
-                .foregroundStyle(theme.color(\.fg))
-                .textSelection(.enabled)
-                .fixedSize(horizontal: false, vertical: true)
-            SettingsButton("Copy") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(command, forType: .string)
+            if let command {
+                Text(command)
+                    .font(.system(size: 11).monospaced())
+                    .foregroundStyle(theme.color(\.fg))
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+                SettingsButton("Copy") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(command, forType: .string)
+                }
             }
         }
         .padding(.horizontal, 16)

@@ -7,11 +7,11 @@ v2 has Settings say when each is already linked to this copy of the app, and ins
 
 ## Decisions
 - **Links, not copies:** the skill stays as files in the app, and `tada claude-skill install` links to them. Updates keep following the app, so there's no version to compare: linked to this copy of the app is current.
-- **Reading the links:** the app is sandboxed. `TaDa/TaDa.entitlements` gets `com.apple.security.temporary-exception.files.home-relative-path.read-only` for `/.local/bin/tada` and `/.claude/skills/ta-da`. Developer ID accepts it; the App Store build won't have the rows (tip jar v1).
-- **Row state:** `CommandLineLink.state(destination:expected:)` in `TaDa/Settings/`, pure, compares standardised paths:
+- **Reading the links:** the sandbox lets the app read a link and a file's attributes anywhere, so it needs no entitlement. It finds the user's home folder with `getpwuid`, since the sandbox's home is its container.
+- **Row state:** `CommandLineLink.state(at:expected:)` in `TaDa/Settings/` reads the path and compares standardised paths:
   - `.linked`: the link resolves to `expected`. The row says "Ta Da CLI detected!" or "Ta Da Claude Code skill detected!", with no command.
   - `.missing`: nothing at the link's path. The row shows the command.
-  - `.elsewhere`: a link to another place (another copy of the app, the repo's build, a broken link) or a file. The row shows the command.
+  - `.elsewhere`: a link to another place (another copy of the app, the repo's build, a broken link), or a file or folder. The row shows the command.
 - **When:** the rows read the links on appear and when the app becomes active, so a command run in Terminal shows on returning to Settings.
 - **`tada claude-skill install`:**
   - Finds the app from tada's own path, symlinks resolved (it runs as `~/.local/bin/tada`): `<app>/Contents/Helpers/tada` → `<app>/Contents/Resources/skills/ta-da`.
@@ -27,16 +27,21 @@ v2 has Settings say when each is already linked to this copy of the app, and ins
 
 ## Part 1 — Detection in Settings
 1. Run the app and core tests. Check: they pass. Record the counts.
+
+   Recorded: 542 and 640 tests, with UI tests skipped.
 2. Add `CommandLineLink` with `CommandLineLinkTests` cases. Check, for the tool and the skill paths:
    - no file is `.missing`;
    - a link to this app's path, written with or without a trailing `/` or through `..`, is `.linked`;
    - a link to another app, to the repo, and a broken link are `.elsewhere`;
    - a file or folder at the path is `.elsewhere`.
-3. Add the two read-only exceptions to `TaDa/TaDa.entitlements`, and the states to both rows of `IntegrationsSettingsView`, read on appear and on `NSApplication.didBecomeActiveNotification`. Check, in the running app:
+
+   Recorded: `CommandLineLinkStateTests`, for both paths.
+3. Add the states to both rows of `IntegrationsSettingsView`, read on appear and on `NSApplication.didBecomeActiveNotification`. Check, in the running app:
    - with both links to this app, both rows say detected;
    - with `~/.local/bin/tada` removed, the tool row shows its command, and after running it and returning to Settings, says detected;
-   - with `~/.claude/skills/ta-da` linked to the repo (`install-cli.sh`), the skill row shows its command;
-   - `codesign -d --entitlements -` on the app lists the two exceptions.
+   - with `~/.claude/skills/ta-da` linked to the repo (`install-cli.sh`), the skill row shows its command.
+
+   Recorded: an ad-hoc signed sandboxed binary reads both links and their attributes with no entitlement, and can't read `~/.zshrc`. Debug and test-host builds carry a read-only exception for `/`, so they can't show this. App and core tests: 543 and 640.
 
 ## Part 2 — `tada claude-skill install`
 1. Add `ClaudeSkillCommand` (`claude-skill`) with `ClaudeSkillInstallCommand` (`install`) to `Packages/TaDaCLI/Sources/TaDaCLI/`, taking the app path from `Environment` (tada's resolved executable path in `Environment.current`). Check, in `SkillInstallTests` with a temporary home and app:
@@ -49,5 +54,5 @@ v2 has Settings say when each is already linked to this copy of the app, and ins
 2. Make `skillCommand` return the full-path `tada claude-skill install`, and update `CommandLineLinkTests`. Check, in the running app:
    - the skill row's command, run in Terminal, links the skill, and the row says detected on returning;
    - from the Debug app, with `~/.claude` absent (`HOME` set to an empty folder), it exits 3 and makes nothing.
-3. Update `SKILL.md` (when `tada` isn't found), `docs/architecture.md` (the tada section: the commands, `CommandLineLink`, the exceptions), `docs/releases.md` (First install), CLAUDE.md's install line, and tip jar v1 (the App Store entitlements have no home-relative exceptions; the rows and `CommandLineLink` move behind `#if GITHUB_BUILD`). Check: the docs name `tada claude-skill install`, `CommandLineLink` and the exceptions as built.
+3. Update `SKILL.md` (when `tada` isn't found), `docs/architecture.md` (the tada section: the commands, `CommandLineLink`), `docs/releases.md` (First install), CLAUDE.md's install line, and tip jar v1 (`CommandLineLink` moves behind `#if GITHUB_BUILD` with the rows). Check: the docs name `tada claude-skill install` and `CommandLineLink` as built.
 4. Run the app, core and TaDaCLI tests. Check: they pass, with UI tests skipped.
