@@ -8,6 +8,8 @@ public enum PropertyValue: Equatable, Sendable {
     case link(title: String)
     /// Block style with quoted items; `[]` when empty.
     case list([String])
+    /// `true` or `false`.
+    case bool(Bool)
 }
 
 /// Edits one frontmatter key by splicing only its line(s). Everything else stays byte for byte.
@@ -115,6 +117,7 @@ public enum FrontmatterEditor {
         case let .link(title): ["\(key): \(quoted("[[\(title)]]"))"]
         case let .list(items) where items.isEmpty: ["\(key): []"]
         case let .list(items): ["\(key):"] + items.map { "  - \(quoted($0))" }
+        case let .bool(value): ["\(key): \(value)"]
         }
     }
 

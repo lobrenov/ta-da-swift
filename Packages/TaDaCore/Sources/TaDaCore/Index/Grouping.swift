@@ -26,7 +26,7 @@ public struct ListSection: Hashable, Sendable, Identifiable {
 
     /// Open tasks by their nearer date.
     public enum DateGroup: String, CaseIterable, Sendable {
-        /// Due or at its deadline today or earlier.
+        /// On the Agenda, or due or at its deadline today or earlier.
         case today = "Today"
         /// A due date or deadline after today, and none by today.
         case upcoming = "Upcoming"
@@ -86,7 +86,7 @@ public struct ListSection: Hashable, Sendable, Identifiable {
     /// Where an open item goes when grouped by date.
     public static func dateGroup(of item: Item, today: LocalDate) -> DateGroup {
         let dates = [item.properties.dueDate, item.properties.deadline].compactMap { $0 }
-        if dates.contains(where: { $0 <= today }) { return .today }
+        if item.properties.onAgenda || dates.contains(where: { $0 <= today }) { return .today }
         return dates.isEmpty ? .someday : .upcoming
     }
 }

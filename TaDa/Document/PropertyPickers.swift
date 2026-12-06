@@ -169,8 +169,13 @@ final class PropertyPicker {
                 self?.repeatWrite = write
             }
         }
+        // A task's due date menu has the Agenda? toggle, on when every file is on the Agenda.
+        let agenda = repeating == nil ? nil : CalendarPickerModel.Agenda(isOn: items.allSatisfy(\.properties.onAgenda)) { [weak self] isOn, closing in
+            if closing { self?.close() }
+            Task { await model.setAgenda(isOn, of: paths) }
+        }
         calendar.show(kind, selected: current, other: agreed(kind == .due ? \.deadline : \.dueDate), today: model.today,
-                      theme: model.theme, repeating: repeating, below: rect, gap: gap, in: window) { [weak self] date in
+                      theme: model.theme, agenda: agenda, repeating: repeating, below: rect, gap: gap, in: window) { [weak self] date in
             self?.close()
             if date != current { Task { await model.setDate(kind, to: date, of: paths) } }
         }

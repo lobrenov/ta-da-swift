@@ -2649,6 +2649,18 @@ import UIKit
         }
     }
 
+    /// Puts the tasks at `paths` on the Agenda (`agenda: true`), or takes them off (removes the key). Files already so
+    /// aren't written.
+    func setAgenda(_ on: Bool, of paths: [String]) async {
+        await undoable("Set Agenda") {
+            if editDraft(paths.first, { $0.onAgenda = on }) { return }
+            for path in paths {
+                guard let item = index[path], item.properties.kind == .task, item.properties.onAgenda != on else { continue }
+                await edit(path) { on ? FrontmatterEditor.set("agenda", to: .bool(true), in: $0) : FrontmatterEditor.remove("agenda", in: $0) }
+            }
+        }
+    }
+
     /// Sets the `repeat` rule of the tasks at `paths`, or empties it when `rule` is nil. A month or year rule is written
     /// with its day from the task's due date, else its deadline, else the rule's first date. A task with neither date that
     /// isn't repeating yet is made due on that first date. Tasks already repeating by the written rule aren't written.

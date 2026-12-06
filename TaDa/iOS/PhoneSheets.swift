@@ -1,6 +1,6 @@
 // The sheets that set a property on one or more files: a due date or deadline from a month calendar, or a project or
 // area. Each sets nothing until ✓; swiping the date sheet down sets its dates too. A task's due date sheet also holds its
-// repeat rule, on a Repeat page.
+// Agenda? toggle, and its repeat rule on a Repeat page.
 #if os(iOS)
 import SwiftUI
 import TaDaCore
@@ -14,6 +14,9 @@ struct PhoneDateSheet: View {
     /// The kinds the user set or cleared here; only these are written.
     @State private var changed: Set<AgendaEntry.Kind> = []
     @State private var month: LocalDate
+    /// Whether the files will be on the Agenda: starts on when they all are. Written only once toggled here.
+    @State private var agenda: Bool
+    @State private var agendaChanged = false
     /// The Repeat page's model, and the rule the files share (nil when they have none or differ).
     @State private var picker = CalendarPickerModel()
     private let sharedRule: RepeatRule?
@@ -38,6 +41,7 @@ struct PhoneDateSheet: View {
         sharedRule = CalendarPickerModel.Repeating.sharedRule(of: items)
         _kind = State(initialValue: kind)
         _days = State(initialValue: [.due: due, .deadline: deadline])
+        _agenda = State(initialValue: !items.isEmpty && items.allSatisfy(\.properties.onAgenda))
         _month = State(initialValue: ((kind == .due ? due : deadline) ?? model.today).startOfMonth)
     }
 
@@ -64,7 +68,7 @@ struct PhoneDateSheet: View {
                         Label(AgendaEntry.Kind.deadline.name, systemImage: AgendaEntry.Kind.deadline.systemImage).tag(AgendaEntry.Kind.deadline)
                     }
                     .pickerStyle(.segmented)
-                    quickDays
+                    if isRepeatable { agendaRow }
                     calendar
                     if isRepeatable { repeatRow }
                     if day != nil {
@@ -131,32 +135,20 @@ struct PhoneDateSheet: View {
         .accessibilityValue(shownRule?.frequencyLabel ?? "Never")
     }
 
-    private var quickDays: some View {
-        let today = model.today
-        let choices: [(String, String, LocalDate)] = [
-            ("Today", "star.fill", today),
-            ("Tomorrow", "sun.max", today.adding(days: 1)),
-            ("This Weekend", "sofa", today.thisWeekend),
-            ("Next Week", "arrow.right.circle", today.nextWeek(firstWeekday: Calendar.current.firstWeekday)),
-        ]
-        return ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(choices, id: \.0) { title, symbol, date in
-                    Button { set(date) } label: {
-                        Label(title, systemImage: symbol)
-                            .scaledFont(size: 15, weight: .semibold)
-                            .foregroundStyle(theme.color(day == date ? \.strong : \.fg))
-                            .padding(.horizontal, 12)
-                            .scaledMinHeight(34)
-                            .background(theme.color(day == date ? \.surface : \.code), in: .capsule)
-                            .contentShape(.capsule)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityValue(date.formatted(.weekdayDayMonth))
-                }
-            }
+    private var agendaRow: some View {
+        Toggle(isOn: Binding { agenda } set: {
+            agenda = $0
+            agendaChanged = true
+            nav.play(.pick)
+        }) {
+            Text("Agenda?").foregroundStyle(theme.color(\.fg))
         }
-        .scrollIndicators(.never)
+        .tint(theme.color(\.accent))
+        .scaledFont(size: 17)
+        .padding(.horizontal, 14)
+        .scaledMinHeight(48)
+        .background(theme.color(\.code), in: .rect(cornerRadius: 12))
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(theme.color(\.border)) }
     }
 
     private var calendar: some View {
@@ -200,14 +192,15 @@ struct PhoneDateSheet: View {
         write()
     }
 
-    /// Writes the staged dates and rule, a rule still typed on the Repeat page included. False when nothing is staged.
+    /// Writes the staged dates, Agenda and rule, a rule still typed on the Repeat page included. False when nothing is staged.
     @discardableResult private func write() -> Bool {
         let typed = picker.isEnds ? nil : picker.typedRule
         let changes = AgendaEntry.Kind.changes(changed, in: days)
         let change = CalendarPickerModel.Repeating.held(typed.map { .some($0) } ?? repeatChange, staged: stagedItems)
-        guard !changes.isEmpty || change != nil else { return false }
-        let paths = paths
+        guard !changes.isEmpty || change != nil || agendaChanged else { return false }
+        let paths = paths, agenda = agendaChanged ? agenda : nil
         Task {
+            if let agenda { await model.setAgenda(agenda, of: paths) }
             for (kind, date) in changes {
                 await model.setDate(kind, to: date, of: paths)
             }

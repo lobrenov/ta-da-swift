@@ -1,7 +1,7 @@
-// The calendar under a dueDate or deadline chip: its month in a popup panel, with
-// Today, Tomorrow, Next week and Clear. A date typed in its field ("fri", "3d", "25/12") moves a cursor to it,
-// and ↵ sets it. A task's due date menu also takes a repeat rule ("every mon") and has a Repeat section under the
-// month, whose Ends row swaps the menu to the date the repeat ends. The iPhone date sheet shares the model.
+// The calendar under a dueDate or deadline chip: its month in a popup panel, with Clear. A date typed in its field
+// ("fri", "3d", "25/12") moves a cursor to it, and ↵ sets it. A task's due date menu also has an Agenda? toggle
+// ("agenda" typed and ↵ turns it on), takes a repeat rule ("every mon") and has a Repeat section under the month,
+// whose Ends row swaps the menu to the date the repeat ends. The iPhone date sheet shares the model.
 import SwiftUI
 import TaDaCore
 #if os(macOS)
@@ -44,9 +44,10 @@ final class CalendarPicker {
     /// Shows `kind`'s calendar under `anchor` (screen coordinates) on the month of `selected`, or of today, with
     /// the cursor on that day and `other` (the file's other date) as a dot. `set` gets the date picked, or nil
     /// from Clear.
-    /// `repeating` gives a task's menu its Repeat section.
+    /// `agenda` gives a task's menu its Agenda? toggle, and `repeating` its Repeat section.
     func show(_ kind: AgendaEntry.Kind, selected: LocalDate?, other: LocalDate?, today: LocalDate, theme: Theme,
-              repeating: CalendarPickerModel.Repeating? = nil, below anchor: CGRect, gap: CGFloat = 6, in parent: NSWindow,
+              agenda: CalendarPickerModel.Agenda? = nil, repeating: CalendarPickerModel.Repeating? = nil, below anchor: CGRect,
+              gap: CGFloat = 6, in parent: NSWindow,
               set: @escaping (LocalDate?) -> Void) {
         self.anchor = anchor
         self.gap = gap
@@ -61,6 +62,7 @@ final class CalendarPicker {
         model.cursor = selected ?? today
         model.theme = theme.contrasted(Theme.systemIncreasesContrast)
         model.configure(repeating)
+        model.configureAgenda(agenda)
         model.set = set
         model.revision += 1
         layout()
@@ -72,7 +74,8 @@ final class CalendarPicker {
     private func layout() {
         guard let parent else { return }
         panel.show(size: CGSize(width: CalendarMetrics.width,
-                                height: CalendarMetrics.height(weeks: MonthGrid(model.cursor).weeks, section: CalendarMetrics.section(model))),
+                                height: CalendarMetrics.height(weeks: MonthGrid(model.cursor).weeks, section: CalendarMetrics.section(model),
+                                                               hasQuickRow: model.isEnds || model.agenda != nil)),
                    below: anchor, inset: 0, gap: gap, in: parent)
     }
 
@@ -103,6 +106,33 @@ final class CalendarPickerModel {
     var order = DayOrder.dayMonth
     /// The locale's first weekday (1 = Sunday), for Next week.
     var firstWeekday = 2
+
+    /// The Agenda? toggle's state, whether the files are all on the Agenda, and what puts them on or takes them off.
+    /// `closing` is whether the menu closes after the write.
+    struct Agenda {
+        let isOn: Bool
+        let set: (_ isOn: Bool, _ closing: Bool) -> Void
+    }
+
+    /// Whether the files are all on the Agenda; nil when the menu has no Agenda? toggle.
+    private(set) var agenda: Bool?
+    /// Whether the field's phrase is "agenda", which ↵ turns on.
+    private(set) var isAgendaTyped = false
+    @ObservationIgnored private var setAgenda: (Bool, Bool) -> Void = { _, _ in }
+
+    /// Starts the menu with `agenda`'s toggle, or none.
+    func configureAgenda(_ agenda: Agenda?) {
+        self.agenda = agenda?.isOn
+        isAgendaTyped = false
+        setAgenda = agenda?.set ?? { _, _ in }
+    }
+
+    /// Puts the files on the Agenda or takes them off. The menu stays open.
+    func toggleAgenda(_ isOn: Bool) {
+        guard agenda != nil else { return }
+        agenda = isOn
+        setAgenda(isOn, false)
+    }
 
     /// What the Repeat section works on: the files, the index their occurrences come from, the rule they all share (nil
     /// when they have none or differ) and what writes a rule, or empties it when nil. `closing` is whether the menu
@@ -204,7 +234,8 @@ final class CalendarPickerModel {
                 moveCursor(to: shownDate ?? today)
             } else {
                 typedRule = nil
-                match = phrase.isEmpty ? nil : DatePhrase.parse(phrase, today: today, order: order, firstWeekday: firstWeekday)
+                isAgendaTyped = agenda != nil && !isEnds && DatePhrase.isAgenda(phrase)
+                match = phrase.isEmpty || isAgendaTyped ? nil : DatePhrase.parse(phrase, today: today, order: order, firstWeekday: firstWeekday)
                 if let match {
                     moveCursor(to: match)
                 } else if phrase.isEmpty {
@@ -239,15 +270,18 @@ final class CalendarPickerModel {
         if isRule {
             return typedRule.flatMap { start(of: $0) }.map { "From \($0.formatted(.weekdayDayMonth))" } ?? "No match"
         }
+        if isAgendaTyped { return "Agenda" }
         return match?.formatted(.weekdayDayMonth) ?? "No match · \(cursor.formatted(.weekdayDayMonth))"
     }
 
-    /// ↵: sets the typed rule, the end date or the cursor's day.
+    /// ↵: sets the typed rule, the end date, the Agenda or the cursor's day.
     func confirm() {
         if isEnds {
             setEnd(cursor)
         } else if isRule {
             if let typedRule { setRepeat(typedRule, true) }
+        } else if isAgendaTyped {
+            setAgenda(true, true)
         } else {
             set(cursor)
         }
@@ -406,10 +440,11 @@ private enum CalendarMetrics {
         return sectionTop + rows.reduce(0, +) + sectionSpacing * CGFloat(rows.count - 1)
     }
 
-    static func height(weeks: Int, section: CGFloat) -> CGFloat {
+    /// `hasQuickRow`: the Agenda? toggle, or the Ends view's quick days.
+    static func height(weeks: Int, section: CGFloat, hasQuickRow: Bool) -> CGFloat {
         let grid = CGFloat(weeks) * week + CGFloat(weeks - 1) * weekSpacing
-        return padding * 2 + PopupMenuStyle.searchHeight + inset.top + inset.bottom + header + quickDay + monthRow + weekdays
-            + spacing * 4 + grid + (section > 0 ? spacing + section : 0)
+        return padding * 2 + PopupMenuStyle.searchHeight + inset.top + inset.bottom + header + monthRow + weekdays
+            + spacing * 3 + (hasQuickRow ? quickDay + spacing : 0) + grid + (section > 0 ? spacing + section : 0)
     }
 }
 
@@ -429,14 +464,24 @@ private struct CalendarPickerView: View {
             }, note: model.note, theme: theme, revision: model.revision)
             VStack(alignment: .leading, spacing: CalendarMetrics.spacing) {
                 header
-                HStack(spacing: 6) {
-                    if model.isEnds {
+                if model.isEnds {
+                    HStack(spacing: 6) {
                         ForEach(model.endChoices, id: \.title) { QuickDayButton(title: $0.title, day: $0.day, model: model) }
-                    } else {
-                        QuickDayButton(title: "Today", day: model.today, model: model)
-                        QuickDayButton(title: "Tomorrow", day: model.today.adding(days: 1), model: model)
-                        QuickDayButton(title: "Next week", day: model.today.nextWeek(firstWeekday: model.firstWeekday), model: model)
                     }
+                } else if let agenda = model.agenda {
+                    HStack {
+                        Text("Agenda?").foregroundStyle(theme.color(\.fg))
+                        Spacer()
+                        Toggle("Agenda?", isOn: Binding { agenda } set: { model.toggleAgenda($0) })
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                            .tint(theme.color(\.accent))
+                    }
+                    .font(.system(size: 13))
+                    .padding(.horizontal, 4)
+                    .frame(height: CalendarMetrics.quickDay)
+                    .accessibilityElement(children: .combine)
                 }
                 HStack(spacing: 2) {
                     Text(model.month.formatted(.monthYear))

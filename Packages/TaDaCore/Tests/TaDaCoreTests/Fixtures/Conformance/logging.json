@@ -19,6 +19,7 @@
               "Ta Da/tasks/Renew passport.md",
               "Ta Da/tasks/Short series.md",
               "Ta Da/tasks/Skip bins.md",
+              "Ta Da/tasks/Water ferns.md",
               "Ta Da/tasks/Water plants.md"
             ],
             "step" : "log",
@@ -113,6 +114,7 @@
           "Ta Da/tasks/Renew passport.md",
           "Ta Da/tasks/Short series.md",
           "Ta Da/tasks/Skip bins.md",
+          "Ta Da/tasks/Water ferns.md",
           "Ta Da/tasks/Water plants.md"
         ],
         "step" : "log",
@@ -157,6 +159,7 @@
       "Ta Da/tasks/Old errand 2.md" : "---\ntype: task\nstatus: Doing\ncreatedDate: 2026-06-01\ncompletedDate: 2026-09-02\n---\n",
       "Ta Da/tasks/Old plan step.md" : "---\ntype: task\nstatus: Doing\nproject: \"[[Old idea]]\"\ncreatedDate: 2026-06-01\ncompletedDate: 2026-09-02\n---\n",
       "Ta Da/tasks/Skip bins.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-10-28\nrepeat: every week on Wed\n---\n",
+      "Ta Da/tasks/Water ferns.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-11-03\nrepeat: every week on Tue\n---\n",
       "Ta Da/tasks/Water plants.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-11-03\ndeadline: 2026-11-05\nrepeat: every week\n---\n\n- [ ] Front room\n- [ ] Balcony\n- [ ] Office\n- [ ] Hall\n"
     }
   },
@@ -174,6 +177,7 @@
         "Ta Da/tasks/Renew passport.md",
         "Ta Da/tasks/Short series.md",
         "Ta Da/tasks/Skip bins.md",
+        "Ta Da/tasks/Water ferns.md",
         "Ta Da/tasks/Water plants.md"
       ]
     },
@@ -192,6 +196,7 @@
         "Ta Da/tasks/Short series.md",
         "Ta Da/tasks/Skip bins.md",
         "Ta Da/tasks/Stand-up today.md",
+        "Ta Da/tasks/Water ferns.md",
         "Ta Da/tasks/Water plants.md"
       ]
     }
@@ -220,6 +225,7 @@
         "Ta Da/tasks/Renew passport.md",
         "Ta Da/tasks/Short series.md",
         "Ta Da/tasks/Skip bins.md",
+        "Ta Da/tasks/Water ferns.md",
         "Ta Da/tasks/Water plants.md"
       ],
       "written" : {
@@ -233,6 +239,7 @@
         "Ta Da/logbook/2026-10/Short series.md" : "---\ntype: task\nstatus: Done\ncreatedDate: 2026-09-01\ncompletedDate: 2026-10-20\ndueDate: 2026-10-20\nrepeat: every week until 2026-10-25\n---\n",
         "Ta Da/tasks/Fortnightly.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-11-05\nrepeat: every 2 weeks when done\n---\n",
         "Ta Da/tasks/Skip bins.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-10-28\nrepeat: every week on Wed\n---\n",
+        "Ta Da/tasks/Water ferns.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-11-03\nrepeat: every week on Tue\n---\n",
         "Ta Da/tasks/Water plants.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-11-03\ndeadline: 2026-11-05\nrepeat: every week\n---\n\n- [ ] Front room\n- [ ] Balcony\n- [ ] Office\n- [ ] Hall\n"
       }
     },
@@ -262,6 +269,7 @@
         "Ta Da/tasks/Short series.md",
         "Ta Da/tasks/Skip bins.md",
         "Ta Da/tasks/Stand-up today.md",
+        "Ta Da/tasks/Water ferns.md",
         "Ta Da/tasks/Water plants.md"
       ],
       "written" : {
@@ -277,6 +285,7 @@
         "Ta Da/tasks/Fortnightly.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-11-05\nrepeat: every 2 weeks when done\n---\n",
         "Ta Da/tasks/Skip bins.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-10-28\nrepeat: every week on Wed\n---\n",
         "Ta Da/tasks/Stand-up today.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-10-29\nrepeat: every day\n---\n",
+        "Ta Da/tasks/Water ferns.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-11-03\nrepeat: every week on Tue\n---\n",
         "Ta Da/tasks/Water plants.md" : "---\ntype: task\nstatus: Not Started\ncreatedDate: 2026-09-01\ncompletedDate:\ndueDate: 2026-11-03\ndeadline: 2026-11-05\nrepeat: every week\n---\n\n- [ ] Front room\n- [ ] Balcony\n- [ ] Office\n- [ ] Hall\n"
       }
     }

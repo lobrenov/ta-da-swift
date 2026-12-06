@@ -65,7 +65,7 @@ public struct AreaProjects: Hashable, Sendable, Identifiable {
 
 /// What a date shows in the Agenda's strip, month and week rows.
 public struct DayMarks: Hashable, Sendable {
-    /// An open task is due or at its deadline that day.
+    /// An open task is due or at its deadline that day, or on the Agenda when it's today.
     public var hasOpenTasks: Bool
     /// That day's daily note has unchecked boxes.
     public var hasOpenBoxes: Bool
@@ -97,19 +97,20 @@ public struct BadgePlan: Hashable, Sendable {
 /// Loose list tasks; projects show their dates on their own page. Each list applies a per-item test to
 /// every task, and the tests answer for one file too.
 extension VaultIndex {
-    /// Open tasks due or at their deadline today or earlier, plus tasks completed (Done or Cancelled) today.
-    /// Sorted by their earliest date, then title.
+    /// Open tasks on the Agenda or due or at their deadline today or earlier, plus tasks completed (Done or Cancelled)
+    /// today. Sorted by their earliest date (today for a task on the Agenda), then title.
     public func today(_ today: LocalDate) -> [Item] {
-        tasks.filter { isInToday($0, today: today) }.sorted { Self.byDate($0, $1) }
+        tasks.filter { isInToday($0, today: today) }.sorted { Self.byDate($0, $1, today: today) }
     }
 
-    /// The badge for `today` and the days after it, while no file changes: an open task counts from its earlier date.
-    /// Holds the first `limit` changes.
+    /// The badge for `today` and the days after it, while no file changes: an open task counts from its earlier date, or
+    /// from today when it's on the Agenda. Holds the first `limit` changes.
     public func badgePlan(today: LocalDate, limit: Int = 60) -> BadgePlan {
         var count = 0
         var later: [LocalDate: Int] = [:]
         for task in tasks where !task.properties.status.isClosed {
-            guard let date = [task.properties.dueDate, task.properties.deadline].compactMap({ $0 }).min() else { continue }
+            guard let date = task.properties.onAgenda ? today
+                    : [task.properties.dueDate, task.properties.deadline].compactMap({ $0 }).min() else { continue }
             if date <= today { count += 1 } else { later[date, default: 0] += 1 }
         }
         var running = count
@@ -132,7 +133,7 @@ extension VaultIndex {
         tasks.flatMap { agendaEntries(of: $0, on: Set(week.days)) }.sorted(by: Self.byAgendaOrder)
     }
 
-    /// For each date from `from` through `through` that has either mark. An occurrence marks its day like an open task,
+    /// For each date from `from` through `through` that has either mark. An open task on the Agenda marks today. An occurrence marks its day like an open task,
     /// except those of `every day` and `every weekday` rules. A listed subtask line with a due date marks its day as an open
     /// task does, unless `includingSubtasks` is false. The daily note is looked up by `names`.
     public func dayMarks(from: LocalDate, through: LocalDate, today: LocalDate, includingSubtasks: Bool = true,
@@ -140,7 +141,8 @@ extension VaultIndex {
         guard from <= through else { return [:] }
         var marks: [LocalDate: DayMarks] = [:]
         for task in tasks where !task.properties.status.isClosed {
-            for date in [task.properties.dueDate, task.properties.deadline].compactMap({ $0 }) where (from...through).contains(date) {
+            let dates = [task.properties.dueDate, task.properties.deadline, task.properties.onAgenda ? today : nil]
+            for date in dates.compactMap({ $0 }) where (from...through).contains(date) {
                 marks[date, default: DayMarks(hasOpenTasks: false, hasOpenBoxes: false)].hasOpenTasks = true
             }
         }
@@ -167,12 +169,13 @@ extension VaultIndex {
         return marks
     }
 
-    /// Whether a task is in Today: open and due or at its deadline today or earlier, or completed (Done or Cancelled) today.
+    /// Whether a task is in Today: open and on the Agenda or due or at its deadline today or earlier, or completed (Done or
+    /// Cancelled) today.
     public func isInToday(_ item: Item, today: LocalDate) -> Bool {
         let p = item.properties
         guard p.kind == .task else { return false }
         if p.status.isClosed { return p.completedDate == today }
-        return [p.dueDate, p.deadline].contains { $0.map { $0 <= today } ?? false }
+        return p.onAgenda || [p.dueDate, p.deadline].contains { $0.map { $0 <= today } ?? false }
     }
 
     /// An open item whose due date or deadline has passed.
@@ -359,8 +362,14 @@ extension VaultIndex {
     }
 
     /// By the earlier of `dueDate` and `deadline`, undated last, then by title.
-    public static func byDate(_ a: Item, _ b: Item) -> Bool {
-        func earliest(_ item: Item) -> LocalDate? { [item.properties.dueDate, item.properties.deadline].compactMap { $0 }.min() }
+    public static func byDate(_ a: Item, _ b: Item) -> Bool { byDate(a, b, today: nil) }
+
+    /// As `byDate`, with a task on the Agenda dated `today` at the latest.
+    public static func byDate(_ a: Item, _ b: Item, today: LocalDate?) -> Bool {
+        func earliest(_ item: Item) -> LocalDate? {
+            let p = item.properties
+            return [p.dueDate, p.deadline, p.onAgenda ? today : nil].compactMap { $0 }.min()
+        }
         switch (earliest(a), earliest(b)) {
         case let (x?, y?) where x != y: return x < y
         case (nil, _?): return false

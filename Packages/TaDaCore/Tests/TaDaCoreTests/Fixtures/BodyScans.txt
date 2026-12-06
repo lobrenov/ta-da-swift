@@ -158,6 +158,9 @@ summary: upper
 ## Conformance/HomeVault/Ta Da/tasks/Unexpected.md
 summary: Lists and mappings.
 
+## Conformance/HomeVault/Ta Da/tasks/Water garden.md
+summary: Keep the garden going.
+
 ## Conformance/HomeVault/Ta Da/tasks/Water plants.md
 checkboxes: [x]8:3 [x]9:3
 
@@ -223,6 +226,8 @@ summary: Paid by transfer.
 ## Conformance/LoggingVault/Ta Da/tasks/Skip bins.md
 
 ## Conformance/LoggingVault/Ta Da/tasks/Stand-up today.md
+
+## Conformance/LoggingVault/Ta Da/tasks/Water ferns.md
 
 ## Conformance/LoggingVault/Ta Da/tasks/Water plants.md
 checkboxes: [x]10:3 [/]11:3 [-]12:3 [ ]13:3

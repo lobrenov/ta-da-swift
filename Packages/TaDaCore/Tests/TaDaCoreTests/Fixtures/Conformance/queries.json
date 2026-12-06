@@ -1153,6 +1153,11 @@
           "hasOpenTasks" : true
         },
         {
+          "date" : "2026-10-08",
+          "hasOpenBoxes" : false,
+          "hasOpenTasks" : true
+        },
+        {
           "date" : "2026-10-09",
           "hasOpenBoxes" : false,
           "hasOpenTasks" : true
@@ -1164,6 +1169,7 @@
         "2026-10-04",
         "2026-10-05",
         "2026-10-06",
+        "2026-10-08",
         "2026-10-09"
       ],
       "folderTree" : [
@@ -1221,6 +1227,7 @@
         "Ta Da/tasks/Prep resume.md",
         "Ta Da/tasks/Sub/A.md",
         "Ta Da/tasks/Unexpected.md",
+        "Ta Da/tasks/Water garden.md",
         "Ta Da/tasks/Water plants.md",
         "Ta Da/tasks/Windows task.md",
         "Ta Da/tasks/a.md",
@@ -1239,6 +1246,7 @@
         "Ta Da/tasks/Ünïcode 日本.md",
         "Ta Da/tasks/Windows task.md",
         "Ta Da/tasks/Dup.md",
+        "Ta Da/tasks/Water garden.md",
         "Ta Da/tasks/Bad project.md",
         "Ta Da/tasks/Broken yaml.md",
         "Ta Da/tasks/No status.md",
@@ -1317,6 +1325,7 @@
         "Ta Da/tasks/Sub/A.md" : null,
         "Ta Da/tasks/Unexpected.md" : null,
         "Ta Da/tasks/Ünïcode 日本.md" : null,
+        "Ta Da/tasks/Water garden.md" : null,
         "Ta Da/tasks/Water plants.md" : "Ta Da/projects/Garden.md",
         "Ta Da/tasks/Windows task.md" : null
       },
@@ -1337,7 +1346,8 @@
               "tasks" : [
                 "Ta Da/tasks/Call plumber.md",
                 "Ta Da/tasks/a.md",
-                "Ta Da/tasks/Sub/A.md"
+                "Ta Da/tasks/Sub/A.md",
+                "Ta Da/tasks/Water garden.md"
               ],
               "title" : "Today"
             },
@@ -1385,6 +1395,7 @@
                 "Ta Da/tasks/Ünïcode 日本.md",
                 "Ta Da/tasks/Windows task.md",
                 "Ta Da/tasks/Dup.md",
+                "Ta Da/tasks/Water garden.md",
                 "Ta Da/tasks/Bad project.md",
                 "Ta Da/tasks/Broken yaml.md",
                 "Ta Da/tasks/No status.md",
@@ -1409,6 +1420,7 @@
                 "Ta Da/tasks/Ünïcode 日本.md",
                 "Ta Da/tasks/Windows task.md",
                 "Ta Da/tasks/Dup.md",
+                "Ta Da/tasks/Water garden.md",
                 "Ta Da/tasks/Bad project.md",
                 "Ta Da/tasks/Broken yaml.md",
                 "Ta Da/tasks/No status.md",
@@ -1426,6 +1438,7 @@
               },
               "tasks" : [
                 "Ta Da/tasks/Windows task.md",
+                "Ta Da/tasks/Water garden.md",
                 "Ta Da/tasks/Bad project.md",
                 "Ta Da/tasks/Unexpected.md"
               ],
@@ -1504,6 +1517,7 @@
                 "Ta Da/tasks/Ünïcode 日本.md",
                 "Ta Da/tasks/Windows task.md",
                 "Ta Da/tasks/Dup.md",
+                "Ta Da/tasks/Water garden.md",
                 "Ta Da/tasks/Bad project.md",
                 "Ta Da/tasks/No status.md",
                 "Ta Da/tasks/Odd status.md",
@@ -1524,7 +1538,8 @@
                 "Ta Da/tasks/Call plumber.md",
                 "Ta Da/tasks/a.md",
                 "Ta Da/tasks/Sub/A.md",
-                "Ta Da/tasks/Buy seed.md"
+                "Ta Da/tasks/Buy seed.md",
+                "Ta Da/tasks/Water garden.md"
               ],
               "title" : "Today"
             },
@@ -1549,7 +1564,8 @@
                 "Ta Da/tasks/Call plumber.md",
                 "Ta Da/tasks/a.md",
                 "Ta Da/tasks/Sub/A.md",
-                "Ta Da/tasks/Buy seed.md"
+                "Ta Da/tasks/Buy seed.md",
+                "Ta Da/tasks/Water garden.md"
               ],
               "title" : "Open"
             },
@@ -1574,7 +1590,8 @@
                 "Ta Da/tasks/Call plumber.md",
                 "Ta Da/tasks/a.md",
                 "Ta Da/tasks/Sub/A.md",
-                "Ta Da/tasks/Buy seed.md"
+                "Ta Da/tasks/Buy seed.md",
+                "Ta Da/tasks/Water garden.md"
               ],
               "title" : "Open"
             },
@@ -1596,7 +1613,8 @@
                 "value" : "Doing"
               },
               "tasks" : [
-                "Ta Da/tasks/Buy seed.md"
+                "Ta Da/tasks/Buy seed.md",
+                "Ta Da/tasks/Water garden.md"
               ],
               "title" : "Doing"
             },
@@ -1680,7 +1698,8 @@
               },
               "tasks" : [
                 "Ta Da/tasks/a.md",
-                "Ta Da/tasks/Sub/A.md"
+                "Ta Da/tasks/Sub/A.md",
+                "Ta Da/tasks/Water garden.md"
               ],
               "title" : "No tag"
             },
@@ -1820,6 +1839,7 @@
                 "Ta Da/tasks/Odd status.md",
                 "Ta Da/tasks/Unexpected.md",
                 "Ta Da/tasks/Ünïcode 日本.md",
+                "Ta Da/tasks/Water garden.md",
                 "Ta Da/tasks/Windows task.md"
               ]
             }
@@ -2759,11 +2779,13 @@
         "Ta Da/tasks/a.md",
         "Ta Da/tasks/Sub/A.md",
         "Ta Da/tasks/Buy seed.md",
+        "Ta Da/tasks/Water garden.md",
         "Ta Da/tasks/Water plants.md"
       ],
       "trash" : [
         {
           "item" : {
+            "agenda" : false,
             "area" : {
               "alias" : null,
               "heading" : null,
@@ -2810,6 +2832,7 @@
         },
         {
           "item" : {
+            "agenda" : false,
             "area" : null,
             "checkboxes" : [
 
@@ -2852,6 +2875,7 @@
         },
         {
           "item" : {
+            "agenda" : false,
             "area" : null,
             "checkboxes" : [
 
@@ -2898,6 +2922,7 @@
         },
         {
           "item" : {
+            "agenda" : false,
             "area" : {
               "alias" : null,
               "heading" : null,
@@ -2944,6 +2969,7 @@
         },
         {
           "item" : {
+            "agenda" : false,
             "area" : null,
             "checkboxes" : [
 
@@ -2990,6 +3016,7 @@
         },
         {
           "item" : {
+            "agenda" : false,
             "area" : {
               "alias" : null,
               "heading" : null,
@@ -3036,6 +3063,7 @@
         },
         {
           "item" : {
+            "agenda" : false,
             "area" : null,
             "checkboxes" : [
 
@@ -3078,6 +3106,7 @@
         },
         {
           "item" : {
+            "agenda" : false,
             "area" : null,
             "checkboxes" : [
 
@@ -3165,6 +3194,7 @@
         "Ta Da/projects/Taxes.md",
         "Ta Da/tasks/Unexpected.md",
         "Ta Da/tasks/Ünïcode 日本.md",
+        "Ta Da/tasks/Water garden.md",
         "Ta Da/tasks/Water plants.md",
         "Ta Da/tasks/Windows task.md"
       ],
@@ -3203,6 +3233,11 @@
           "date" : "2026-10-06",
           "kind" : "deadline",
           "path" : "Ta Da/tasks/Buy seed.md"
+        },
+        {
+          "date" : "2026-10-08",
+          "kind" : "deadline",
+          "path" : "Ta Da/tasks/Water garden.md"
         },
         {
           "date" : "2026-10-09",

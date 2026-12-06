@@ -34,7 +34,7 @@ public enum NoteConversion {
     }
 
     /// The keys converting a task to a note removes. `createdDate`, `tags` and any other key stay.
-    public static let taskKeys = ["type", "status", "project", "area", "dueDate", "deadline", "completedDate", "repeat"]
+    public static let taskKeys = ["type", "status", "project", "area", "dueDate", "deadline", "agenda", "completedDate", "repeat"]
 
     /// The task's text as a note: `taskKeys` removed, with their continuation lines.
     public static func noteText(_ text: String) -> String {

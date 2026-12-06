@@ -23,6 +23,13 @@ public enum DatePhrase {
             ?? namedWithHour(words, today: today, firstWeekday: firstWeekday)
     }
 
+    /// Whether the text puts a task on the Agenda: "agenda", "on agenda" or "on the agenda", or a start of "agenda" from "ag".
+    public static func isAgenda(_ text: String) -> Bool {
+        var phrase = words(in: text).joined(separator: " ")
+        if phrase.hasPrefix("on ") { phrase.removeFirst(3) }
+        return phrase.count >= 2 && "agenda".hasPrefix(phrase)
+    }
+
     /// "fri 3", while "fri 3pm" is typed: a named day and an hour.
     private static func namedWithHour(_ words: [String], today: LocalDate, firstWeekday: Int) -> LocalDate? {
         guard words.count > 1, words.last!.wholeMatch(of: /[0-9]{1,2}/) != nil else { return nil }

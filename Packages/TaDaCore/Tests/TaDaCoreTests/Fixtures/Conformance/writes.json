@@ -10020,6 +10020,32 @@
     },
     {
       "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\nstatus: Not Started\nagenda: true\n---\n",
+      "input" : "---\ntype: task\nstatus: Not Started\n---\n",
+      "name" : "FrontmatterEditor.set task agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Not Started\r\nagenda: true\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Not Started\r\n---\r\n",
+      "name" : "FrontmatterEditor.set task agenda=true (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
         "key" : "status"
       },
       "expected" : "---\ntype: task\nstatus:\n---\n",
@@ -10342,6 +10368,32 @@
       "expected" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\nnewKey: value\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
       "name" : "FrontmatterEditor.set task with body newKey=value (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\nagenda: true\n---\nBody text.\n\n- [ ] one\n",
+      "input" : "---\ntype: task\nstatus: Doing\ndueDate: 2026-10-05\nproject: \"[[Garden]]\"\n---\nBody text.\n\n- [ ] one\n",
+      "name" : "FrontmatterEditor.set task with body agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\nagenda: true\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\ndueDate: 2026-10-05\r\nproject: \"[[Garden]]\"\r\n---\r\nBody text.\r\n\r\n- [ ] one\r\n",
+      "name" : "FrontmatterEditor.set task with body agenda=true (CRLF)",
       "op" : "FrontmatterEditor.set"
     },
     {
@@ -10672,6 +10724,32 @@
     },
     {
       "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\n# a comment\ntype: task # trailing\nstatus: Doing   # c\ndueDate: 2026-10-05 # d\n# end\nagenda: true\n---\nBody\n",
+      "input" : "---\n# a comment\ntype: task # trailing\nstatus: Doing   # c\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
+      "name" : "FrontmatterEditor.set comments agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\n# a comment\r\ntype: task # trailing\r\nstatus: Doing   # c\r\ndueDate: 2026-10-05 # d\r\n# end\r\nagenda: true\r\n---\r\nBody\r\n",
+      "input" : "---\r\n# a comment\r\ntype: task # trailing\r\nstatus: Doing   # c\r\ndueDate: 2026-10-05 # d\r\n# end\r\n---\r\nBody\r\n",
+      "name" : "FrontmatterEditor.set comments agenda=true (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
         "key" : "status"
       },
       "expected" : "---\n# a comment\ntype: task # trailing\nstatus:\ndueDate: 2026-10-05 # d\n# end\n---\nBody\n",
@@ -10994,6 +11072,32 @@
       "expected" : "---\r\ntype: task\r\nstatus: Doing\r\nnewKey: value\r\n---\r\nBody",
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody",
       "name" : "FrontmatterEditor.set no trailing newline newKey=value (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\nagenda: true\n---\nBody",
+      "input" : "---\ntype: task\nstatus: Doing\n---\nBody",
+      "name" : "FrontmatterEditor.set no trailing newline agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\nagenda: true\r\n---\r\nBody",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody",
+      "name" : "FrontmatterEditor.set no trailing newline agenda=true (CRLF)",
       "op" : "FrontmatterEditor.set"
     },
     {
@@ -11324,6 +11428,32 @@
     },
     {
       "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\nagenda: true\n---\nJust text\n- [ ] box\n",
+      "input" : "Just text\n- [ ] box\n",
+      "name" : "FrontmatterEditor.set no frontmatter agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\nagenda: true\r\n---\r\nJust text\r\n- [ ] box\r\n",
+      "input" : "Just text\r\n- [ ] box\r\n",
+      "name" : "FrontmatterEditor.set no frontmatter agenda=true (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
         "key" : "status"
       },
       "expected" : "Just text\n- [ ] box\n",
@@ -11646,6 +11776,32 @@
       "expected" : "---\nnewKey: value\n---\n",
       "input" : "",
       "name" : "FrontmatterEditor.set empty file newKey=value (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\nagenda: true\n---\n",
+      "input" : "",
+      "name" : "FrontmatterEditor.set empty file agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\nagenda: true\n---\n",
+      "input" : "",
+      "name" : "FrontmatterEditor.set empty file agenda=true (CRLF)",
       "op" : "FrontmatterEditor.set"
     },
     {
@@ -11976,6 +12132,32 @@
     },
     {
       "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\nstatus:\nproject:\ncompletedDate:\ntags:\nagenda: true\n---\n",
+      "input" : "---\ntype: task\nstatus:\nproject:\ncompletedDate:\ntags:\n---\n",
+      "name" : "FrontmatterEditor.set empty keys agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\nstatus:\r\nproject:\r\ncompletedDate:\r\ntags:\r\nagenda: true\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus:\r\nproject:\r\ncompletedDate:\r\ntags:\r\n---\r\n",
+      "name" : "FrontmatterEditor.set empty keys agenda=true (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
         "key" : "status"
       },
       "expected" : "---\ntype: task\nstatus:\nproject:\ncompletedDate:\ntags:\n---\n",
@@ -12298,6 +12480,32 @@
       "expected" : "---\r\ntype: task\r\nstatus: Doing\r\ncreatedDate: 2026-09-01\r\ntags: [a, \"b c\", d]\r\nnewKey: value\r\n---\r\n",
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\ncreatedDate: 2026-09-01\r\ntags: [a, \"b c\", d]\r\n---\r\n",
       "name" : "FrontmatterEditor.set flow tags newKey=value (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\ncreatedDate: 2026-09-01\ntags: [a, \"b c\", d]\nagenda: true\n---\n",
+      "input" : "---\ntype: task\nstatus: Doing\ncreatedDate: 2026-09-01\ntags: [a, \"b c\", d]\n---\n",
+      "name" : "FrontmatterEditor.set flow tags agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\ncreatedDate: 2026-09-01\r\ntags: [a, \"b c\", d]\r\nagenda: true\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\ncreatedDate: 2026-09-01\r\ntags: [a, \"b c\", d]\r\n---\r\n",
+      "name" : "FrontmatterEditor.set flow tags agenda=true (CRLF)",
       "op" : "FrontmatterEditor.set"
     },
     {
@@ -12628,6 +12836,32 @@
     },
     {
       "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\ntags:\n  - a\n  - \"b c\"\ncreatedDate: 2026-09-01\nagenda: true\n---\n",
+      "input" : "---\ntype: task\ntags:\n  - a\n  - \"b c\"\ncreatedDate: 2026-09-01\n---\n",
+      "name" : "FrontmatterEditor.set block tags agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\ntags:\r\n  - a\r\n  - \"b c\"\r\ncreatedDate: 2026-09-01\r\nagenda: true\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags:\r\n  - a\r\n  - \"b c\"\r\ncreatedDate: 2026-09-01\r\n---\r\n",
+      "name" : "FrontmatterEditor.set block tags agenda=true (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
         "key" : "status"
       },
       "expected" : "---\ntype: task\ntags:\n  - a\n  - \"b c\"\ncreatedDate: 2026-09-01\n---\n",
@@ -12950,6 +13184,32 @@
       "expected" : "---\r\ntype: task\r\ntags: a, b\r\nnewKey: value\r\n---\r\n",
       "input" : "---\r\ntype: task\r\ntags: a, b\r\n---\r\n",
       "name" : "FrontmatterEditor.set string tags newKey=value (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\ntags: a, b\nagenda: true\n---\n",
+      "input" : "---\ntype: task\ntags: a, b\n---\n",
+      "name" : "FrontmatterEditor.set string tags agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\ntags: a, b\r\nagenda: true\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags: a, b\r\n---\r\n",
+      "name" : "FrontmatterEditor.set string tags agenda=true (CRLF)",
       "op" : "FrontmatterEditor.set"
     },
     {
@@ -13280,6 +13540,32 @@
     },
     {
       "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\ntags: [a, # c\n  b]\nagenda: true\n---\n",
+      "input" : "---\ntype: task\ntags: [a, # c\n  b]\n---\n",
+      "name" : "FrontmatterEditor.set tags with comment agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\ntags: [a, # c\r\n  b]\r\nagenda: true\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\ntags: [a, # c\r\n  b]\r\n---\r\n",
+      "name" : "FrontmatterEditor.set tags with comment agenda=true (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
         "key" : "status"
       },
       "expected" : "---\ntype: task\ntags: [a, # c\n  b]\n---\n",
@@ -13602,6 +13888,32 @@
       "expected" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\nnewKey: value\r\n---\r\n",
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\n---\r\n",
       "name" : "FrontmatterEditor.set both parents newKey=value (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\nagenda: true\n---\n",
+      "input" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n",
+      "name" : "FrontmatterEditor.set both parents agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\nagenda: true\r\n---\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\narea: \"[[Home]]\"\r\n---\r\n",
+      "name" : "FrontmatterEditor.set both parents agenda=true (CRLF)",
       "op" : "FrontmatterEditor.set"
     },
     {
@@ -13932,6 +14244,32 @@
     },
     {
       "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "﻿---\ntype: task\nstatus: Doing\nagenda: true\n---\nBody\n",
+      "input" : "﻿---\ntype: task\nstatus: Doing\n---\nBody\n",
+      "name" : "FrontmatterEditor.set byte-order mark agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "﻿---\r\ntype: task\r\nstatus: Doing\r\nagenda: true\r\n---\r\nBody\r\n",
+      "input" : "﻿---\r\ntype: task\r\nstatus: Doing\r\n---\r\nBody\r\n",
+      "name" : "FrontmatterEditor.set byte-order mark agenda=true (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
         "key" : "status"
       },
       "expected" : "﻿---\ntype: task\nstatus:\n---\nBody\n",
@@ -14254,6 +14592,32 @@
       "expected" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\nnewKey: value\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
       "name" : "FrontmatterEditor.set home buy seed newKey=value (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\ntags: [shopping]\nagenda: true\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
+      "input" : "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\ncreatedDate: 2026-09-25\ndueDate: 2026-10-02\ndeadline: 2026-10-06\nrepeat: Weekly · Fri\ntags: [shopping]\n---\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\n\n![[seed packet.jpg|300]]\n\n## Subtasks\n\n- [ ] Tomatoes #garden\n- [/] Basil\n  - [x] Check the label\n- [>] Carrots\n- [<] Peas\n- [X] Lettuce\n- [-] Radishes\n- [?] Ask the neighbour\n- [y] not a box\n\n```\n- [ ] in code #notatag\n```\n",
+      "name" : "FrontmatterEditor.set home buy seed agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\nagenda: true\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\nproject: \"[[Garden]]\"\r\ncreatedDate: 2026-09-25\r\ndueDate: 2026-10-02\r\ndeadline: 2026-10-06\r\nrepeat: Weekly · Fri\r\ntags: [shopping]\r\n---\r\nPick up seed for the front bed. See [[Fix tap|the tap]] and [[Garden#Plan]].\r\n\r\n![[seed packet.jpg|300]]\r\n\r\n## Subtasks\r\n\r\n- [ ] Tomatoes #garden\r\n- [/] Basil\r\n  - [x] Check the label\r\n- [>] Carrots\r\n- [<] Peas\r\n- [X] Lettuce\r\n- [-] Radishes\r\n- [?] Ask the neighbour\r\n- [y] not a box\r\n\r\n```\r\n- [ ] in code #notatag\r\n```\r\n",
+      "name" : "FrontmatterEditor.set home buy seed agenda=true (CRLF)",
       "op" : "FrontmatterEditor.set"
     },
     {
@@ -14584,6 +14948,32 @@
     },
     {
       "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\nstatus: Someday\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\nagenda: true\n---\nCheck the warnings.\n",
+      "input" : "---\ntype: task\nstatus: Someday\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\n---\nCheck the warnings.\n",
+      "name" : "FrontmatterEditor.set home odd status agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Someday\r\nproject: \"[[Nowhere]]\"\r\ncreatedDate: 2026-09-29\r\ndueDate: soon\r\nagenda: true\r\n---\r\nCheck the warnings.\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Someday\r\nproject: \"[[Nowhere]]\"\r\ncreatedDate: 2026-09-29\r\ndueDate: soon\r\n---\r\nCheck the warnings.\r\n",
+      "name" : "FrontmatterEditor.set home odd status agenda=true (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
         "key" : "status"
       },
       "expected" : "---\ntype: task\nstatus:\nproject: \"[[Nowhere]]\"\ncreatedDate: 2026-09-29\ndueDate: soon\n---\nCheck the warnings.\n",
@@ -14910,6 +15300,32 @@
     },
     {
       "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ncreatedDate: 2026-09-10\ntags: [ideas, Home/Garden]\nagenda: true\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
+      "input" : "---\ncreatedDate: 2026-09-10\ntags: [ideas, Home/Garden]\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
+      "name" : "FrontmatterEditor.set home inbox agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ncreatedDate: 2026-09-10\r\ntags: [ideas, Home/Garden]\r\nagenda: true\r\n---\r\nA note about [[Garden]] and [[Taxes]].\r\n\r\nIdea for a bench. #ideas #wood\r\n\r\n![[bench.png]]\r\n",
+      "input" : "---\r\ncreatedDate: 2026-09-10\r\ntags: [ideas, Home/Garden]\r\n---\r\nA note about [[Garden]] and [[Taxes]].\r\n\r\nIdea for a bench. #ideas #wood\r\n\r\n![[bench.png]]\r\n",
+      "name" : "FrontmatterEditor.set home inbox agenda=true (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
         "key" : "status"
       },
       "expected" : "---\ncreatedDate: 2026-09-10\ntags: [ideas, Home/Garden]\n---\nA note about [[Garden]] and [[Taxes]].\n\nIdea for a bench. #ideas #wood\n\n![[bench.png]]\n",
@@ -15232,6 +15648,32 @@
       "expected" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\nnewKey: value\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
       "input" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
       "name" : "FrontmatterEditor.set design resolve cabin newKey=value (CRLF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\ntype: task\nstatus: Doing\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\nagenda: true\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
+      "input" : "---\ntype: task\nstatus: Doing\narea: Personal\ncontexts:\n  - \"@phone\"\ncreatedDate: 2026-09-29\ndeadline: 2026-10-02\n---\nSettle the split from the long weekend.\n\n## Subtasks\n\n- [x] Check the bank transfer\n- [ ] Send the remaining amount\n",
+      "name" : "FrontmatterEditor.set design resolve cabin agenda=true (LF)",
+      "op" : "FrontmatterEditor.set"
+    },
+    {
+      "args" : {
+        "key" : "agenda",
+        "value" : {
+          "kind" : "bool",
+          "value" : true
+        }
+      },
+      "expected" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\nagenda: true\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
+      "input" : "---\r\ntype: task\r\nstatus: Doing\r\narea: Personal\r\ncontexts:\r\n  - \"@phone\"\r\ncreatedDate: 2026-09-29\r\ndeadline: 2026-10-02\r\n---\r\nSettle the split from the long weekend.\r\n\r\n## Subtasks\r\n\r\n- [x] Check the bank transfer\r\n- [ ] Send the remaining amount\r\n",
+      "name" : "FrontmatterEditor.set design resolve cabin agenda=true (CRLF)",
       "op" : "FrontmatterEditor.set"
     },
     {
@@ -19487,6 +19929,105 @@
       "input" : null,
       "name" : "DatePhrase.parse \"fri 3 pm\" monthDay Monday",
       "op" : "DatePhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "agenda"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"agenda\"",
+      "op" : "DatePhrase.isAgenda"
+    },
+    {
+      "args" : {
+        "phrase" : "Agenda"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"Agenda\"",
+      "op" : "DatePhrase.isAgenda"
+    },
+    {
+      "args" : {
+        "phrase" : "ag"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"ag\"",
+      "op" : "DatePhrase.isAgenda"
+    },
+    {
+      "args" : {
+        "phrase" : "a"
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"a\"",
+      "op" : "DatePhrase.isAgenda"
+    },
+    {
+      "args" : {
+        "phrase" : "on agenda"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"on agenda\"",
+      "op" : "DatePhrase.isAgenda"
+    },
+    {
+      "args" : {
+        "phrase" : "on the agenda"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"on the agenda\"",
+      "op" : "DatePhrase.isAgenda"
+    },
+    {
+      "args" : {
+        "phrase" : "on the ag"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"on the ag\"",
+      "op" : "DatePhrase.isAgenda"
+    },
+    {
+      "args" : {
+        "phrase" : "agendas"
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"agendas\"",
+      "op" : "DatePhrase.isAgenda"
+    },
+    {
+      "args" : {
+        "phrase" : "on"
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"on\"",
+      "op" : "DatePhrase.isAgenda"
+    },
+    {
+      "args" : {
+        "phrase" : "today"
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"today\"",
+      "op" : "DatePhrase.isAgenda"
+    },
+    {
+      "args" : {
+        "phrase" : ""
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isAgenda \"\"",
+      "op" : "DatePhrase.isAgenda"
     },
     {
       "args" : {

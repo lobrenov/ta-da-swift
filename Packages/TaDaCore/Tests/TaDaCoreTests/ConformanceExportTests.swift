@@ -83,7 +83,7 @@ private func json(_ item: Item) -> [String: Any] {
         "area": orNull(p.area.map(json)), "project": orNull(p.project.map(json)),
         "createdDate": orNull(p.createdDate?.description), "completedDate": orNull(p.completedDate?.description),
         "dueDate": orNull(p.dueDate?.description), "deadline": orNull(p.deadline?.description),
-        "repeat": orNull(p.repeatRule?.text), "tags": p.tags.map(\.name),
+        "agenda": p.onAgenda, "repeat": orNull(p.repeatRule?.text), "tags": p.tags.map(\.name),
         "summary": orNull(item.summary), "hasNote": item.hasNote,
         "subtasks": ["done": item.subtasks.done, "total": item.subtasks.total],
         "checkboxes": item.checkboxes.map(json), "links": item.links.map(json), "embeds": item.embeds.map(json),
@@ -285,6 +285,7 @@ private let frontmatterInputs: [(label: String, text: String)] = [
     ("tags with comment", "---\ntype: task\ntags: [a, # c\n  b]\n---\n"),
     ("tags block scalar", "---\ntype: task\ntags: |\n  a\n---\n"),
     ("both parents", "---\ntype: task\nstatus: Doing\nproject: \"[[Garden]]\"\narea: \"[[Home]]\"\n---\n"),
+    ("agenda task", "---\ntype: task\nstatus: Doing\nagenda: true\ndeadline: 2026-10-08\n---\n"),
     ("area only", "---\ntype: task\nstatus: Doing\narea: Home\n---\n"),
     ("quoted values", "---\ntype: task\nstatus: \"Doing\"\nrepeat: 'Weekly · Fri'\ntitle: a: b\n---\n"),
     ("done task", "---\ntype: task\nstatus: Done\ncompletedDate: 2026-10-01\nproject: \"[[Garden]]\"\n---\n"),
@@ -326,6 +327,7 @@ private func propertyValue(_ kind: String, _ value: Any) -> (PropertyValue, [Str
     case "text": return (.text(value as! String), arg)
     case "date": return (.date(LocalDate(value as! String)!), arg)
     case "link": return (.link(title: value as! String), arg)
+    case "bool": return (.bool(value as! Bool), arg)
     default: return (.list(value as! [String]), arg)
     }
 }
@@ -440,7 +442,7 @@ private func propertyValue(_ kind: String, _ value: Any) -> (PropertyValue, [Str
     let sets: [(key: String, kind: String, value: Any)] = [
         ("status", "text", "Doing"), ("status", "text", "yes"), ("repeat", "text", "a: b # c"),
         ("dueDate", "date", "2026-10-09"), ("project", "link", "My Project"), ("tags", "list", ["a", "b c"]),
-        ("tags", "list", [String]()), ("newKey", "text", "value"),
+        ("tags", "list", [String]()), ("newKey", "text", "value"), ("agenda", "bool", true),
     ]
     for (label, text) in core {
         for set in sets {
@@ -523,6 +525,10 @@ private func propertyValue(_ kind: String, _ value: Any) -> (PropertyValue, [Str
         add("DatePhrase.parse", "\(phrase.debugDescription) monthDay Monday", ["phrase": phrase, "order": "monthDay", "firstWeekday": 2], input: nil) { _ in
             DatePhrase.parse(phrase, today: today, order: .monthDay, firstWeekday: 2)?.description
         }
+    }
+
+    for phrase in ["agenda", "Agenda", "ag", "a", "on agenda", "on the agenda", "on the ag", "agendas", "on", "today", ""] {
+        add("DatePhrase.isAgenda", phrase.debugDescription, ["phrase": phrase], input: nil) { _ in DatePhrase.isAgenda(phrase) }
     }
 
     // InlineAttributes and SubtaskLine attributes
@@ -682,7 +688,7 @@ private func propertyValue(_ kind: String, _ value: Any) -> (PropertyValue, [Str
         (.doing, .area("Home"), ["kind": "area", "title": "Home"]),
         (.done, nil, NSNull()),
     ]
-    let taskLabels: Set<String> = ["task", "task with body", "comments", "both parents", "home buy seed", "design resolve cabin"]
+    let taskLabels: Set<String> = ["task", "task with body", "comments", "both parents", "agenda task", "home buy seed", "design resolve cabin"]
     for (label, text) in core where taskLabels.contains(label) {
         for (status, parent, parentArg) in conversions {
             add("NoteConversion.text", "\(label) to project \(status.rawValue) parent \(parent == nil ? "nil" : "area")",

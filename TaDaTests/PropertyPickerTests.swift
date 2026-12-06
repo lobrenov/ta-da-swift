@@ -250,6 +250,25 @@ struct PropertyPickerTests {
         #expect(!model.showsRepeat)
     }
 
+    @Test func theAgendaToggleWritesAndTypedAgendaTurnsItOnWithEnter() {
+        let model = CalendarPickerModel()
+        model.today = LocalDate("2026-10-26")!
+        model.cursor = model.today
+        var writes: [(isOn: Bool, closing: Bool)] = []
+        var dates: [LocalDate?] = []
+        model.set = { dates.append($0) }
+        model.configureAgenda(CalendarPickerModel.Agenda(isOn: false) { writes.append(($0, $1)) })
+        model.toggleAgenda(true)
+        #expect(model.agenda == true && writes.map(\.isOn) == [true] && writes.map(\.closing) == [false])
+        model.phrase = "on the ag"
+        #expect(model.isAgendaTyped && model.match == nil && model.note == "Agenda")
+        model.confirm()
+        #expect(writes.last.map { $0.isOn && $0.closing } == true && dates.isEmpty)
+        model.configureAgenda(nil)
+        model.phrase = "agenda"
+        #expect(!model.isAgendaTyped && model.agenda == nil, "a menu without the toggle doesn't read agenda")
+    }
+
     @Test func enterSetsAReadableRuleAndNothingOtherwise() {
         let (model, writes) = repeatMenu([plain])
         model.phrase = "every 2 w"

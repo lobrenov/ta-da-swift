@@ -10,7 +10,7 @@ public enum Recurrence {
 
     /// `text` with the task moved forward in one splice: `status: Not Started`, `completedDate` emptied, `dueDate` and
     /// `deadline` set to the next dates (a key is added when missing), and subtasks `[x]`, `[X]`, `[/]` and `[-]` reset to
-    /// `[ ]`. Unchanged when the task doesn't move forward.
+    /// `[ ]`, and `agenda` removed. Unchanged when the task doesn't move forward.
     public static func moveForward(_ text: String, path: String, today: LocalDate, projectClosed: Bool) -> String {
         guard let item = Item(parsing: text, path: path),
               let next = next(for: item, today: today, projectClosed: projectClosed) else { return text }
@@ -21,6 +21,6 @@ public enum Recurrence {
         result = Completion.setStatus(.notStarted, in: result, today: today)
         if let due = next.dueDate { result = FrontmatterEditor.set("dueDate", to: .date(due), in: result) }
         if let deadline = next.deadline { result = FrontmatterEditor.set("deadline", to: .date(deadline), in: result) }
-        return result
+        return FrontmatterEditor.remove("agenda", in: result)
     }
 }

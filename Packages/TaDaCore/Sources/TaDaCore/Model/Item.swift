@@ -124,6 +124,8 @@ public struct Properties: Hashable, Sendable {
     public var completedDate: LocalDate?
     public var dueDate: LocalDate?
     public var deadline: LocalDate?
+    /// `agenda: true`: a task listed in Today whatever its dates. Always false on projects, areas and notes.
+    public var onAgenda = false
     /// The `repeat` text, with its rule when it's a task's and reads as one.
     public var repeatRule: Repeat?
     /// `tags:`, in order, without repeats.

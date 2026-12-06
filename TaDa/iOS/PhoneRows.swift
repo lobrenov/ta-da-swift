@@ -388,7 +388,7 @@ private struct OpensParent: ViewModifier {
     }
 }
 
-/// The menu a press and hold opens on a row: complete, today or tomorrow up top; then status, dates, move (to an
+/// The menu a press and hold opens on a row: complete and, on a task, Agenda up top; then status, dates, move (to an
 /// area for a project), share, select (only in the list on screen) and trash. On an area: its file, share and trash.
 struct PhoneFileMenu: View {
     let model: AppModel
@@ -426,17 +426,11 @@ struct PhoneFileMenu: View {
             } label: {
                 Label(isDone ? "Reopen" : "Complete", systemImage: isDone ? "arrow.uturn.backward.circle" : "checkmark.circle")
             }
-            Button {
-                nav.play(.pick)
-                Task { await model.setDate(.due, to: model.today, of: [path]) }
-            } label: {
-                Label("Today", systemImage: "star")
-            }
-            Button {
-                nav.play(.pick)
-                Task { await model.setDate(.due, to: model.today.adding(days: 1), of: [path]) }
-            } label: {
-                Label("Tomorrow", systemImage: "sun.max")
+            if item.properties.kind == .task {
+                Toggle("Agenda", systemImage: "star", isOn: Binding { item.properties.onAgenda } set: { isOn in
+                    nav.play(.pick)
+                    Task { await model.setAgenda(isOn, of: [path]) }
+                })
             }
         }
         let (repeating, move) = RepeatWording.statusContext(of: [item], index: model.index, today: model.today)

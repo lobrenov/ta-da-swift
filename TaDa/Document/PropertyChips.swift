@@ -303,7 +303,8 @@ private struct AreaPropertyChip: View {
 }
 
 /// A due date or deadline: its icon in the key's colour and the day, red once it has passed and all `muted`
-/// once the file is done. Clicking, or ⌘S (due date) or ⌘D (deadline), opens its calendar.
+/// once the file is done. A task's due date reads "Agenda" ahead of the day while it's on the Agenda. Clicking, or ⌘S
+/// (due date) or ⌘D (deadline), opens its calendar.
 private struct DatePropertyChip: View {
     let kind: AgendaEntry.Kind
     let model: AppModel
@@ -316,13 +317,15 @@ private struct DatePropertyChip: View {
         let date = kind == .due ? p.dueDate : p.deadline
         let isDone = p.status.isClosed
         let isOverdue = !isDone && date.map { $0 < model.today } == true
+        let onAgenda = kind == .due && p.onAgenda
         Button { PropertyPicker.shared.pickDate(kind, of: [item], model: model, anchor: anchor) } label: {
-            if let date {
+            if date != nil || onAgenda {
                 HStack(spacing: 6) {
                     Image(systemName: kind.systemImage)
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(theme.color(isDone ? \.muted : kind.tint))
-                    Text(date.relativeLabel(today: model.today).capitalizedFirst)
+                    Text([onAgenda ? "Agenda" : nil, date?.relativeLabel(today: model.today).capitalizedFirst]
+                        .compactMap { $0 }.joined(separator: " · "))
                     repeatSuffix
                 }
             } else {
@@ -332,7 +335,7 @@ private struct DatePropertyChip: View {
                 }
             }
         }
-        .buttonStyle(PropertyChipStyle(text: isDone ? \.muted : isOverdue ? \.deadline : \.fg, isMissing: date == nil,
+        .buttonStyle(PropertyChipStyle(text: isDone ? \.muted : isOverdue ? \.deadline : \.fg, isMissing: date == nil && !onAgenda,
                                        isOpen: PropertyPicker.shared.isOpen(item.path, kind.key)))
         .background(ScreenAnchorReader(anchor: anchor))
         .onChange(of: model.propertyMenuRequest) { _, request in
@@ -343,7 +346,8 @@ private struct DatePropertyChip: View {
         .help(rule.map { RepeatWording.chipHelp($0, next: model.index.repeatMove(of: item, today: model.today, completing: true),
                                                  today: model.today) } ?? "")
         .accessibilityLabel(kind.name)
-        .accessibilityValue(date.map { $0.formatted(.weekdayDayMonthYear) + (isOverdue ? ", overdue" : "") } ?? "None")
+        .accessibilityValue(date == nil && !onAgenda ? "None" : [onAgenda ? "On the Agenda" : nil,
+            date.map { $0.formatted(.weekdayDayMonthYear) + (isOverdue ? ", overdue" : "") }].compactMap { $0 }.joined(separator: ", "))
         .accessibilityActions {
             Button("Today") { set(model.today) }
             Button("Tomorrow") { set(model.today.adding(days: 1)) }
