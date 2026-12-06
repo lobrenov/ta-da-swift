@@ -192,6 +192,7 @@ struct RailSplitView: View {
                         .padding(.horizontal, 6)
                         .frame(height: 28)
                         .contentShape(.rect(cornerRadius: 7))
+                        .hoverFill(\.border)
                     }
                     .buttonStyle(.plain)
                     .help("Back to \(back)")
@@ -311,6 +312,7 @@ struct RailSplitView: View {
                 .foregroundStyle(theme.color(\.muted))
                 .frame(width: 28, height: 28)
                 .contentShape(.rect(cornerRadius: 7))
+                .hoverFill(\.border)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(model.agendaPanelOpen ? "Hide Agenda" : "Show Agenda")

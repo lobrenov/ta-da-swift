@@ -1536,6 +1536,15 @@ import UIKit
         savePlace()
     }
 
+    /// Moves the tab at `from` to `to`, the foreground tab staying in front.
+    func moveTab(from: Int, to: Int) {
+        guard from != to, tabs.indices.contains(from), tabs.indices.contains(to) else { return }
+        let front = frontTab.map { tabs[$0] }
+        tabs.insert(tabs.remove(at: from), at: to)
+        frontTab = front.flatMap { tabs.firstIndex(of: $0) }
+        savePlace()
+    }
+
     /// ⌘W: closes the foreground tab and gives true, or false when there's none, for the window to close.
     func closeForegroundTab() -> Bool {
         guard let front = frontTab else { return false }

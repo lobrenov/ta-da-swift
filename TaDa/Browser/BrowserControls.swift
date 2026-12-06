@@ -330,6 +330,7 @@ struct OpenFileButton: View {
                 .frame(width: 28, height: 28)
                 .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(theme.color(\.border)))
                 .contentShape(.rect(cornerRadius: 7))
+                .hoverFill(\.border)
         }
         .buttonStyle(.plain)
         .foregroundStyle(theme.color(\.fg))

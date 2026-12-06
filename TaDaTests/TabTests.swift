@@ -108,6 +108,16 @@ struct TabTests {
         #expect(model.selection == b && model.frontTab == 1)
     }
 
+    @Test func movingATabKeepsTheForegroundTabAndIsRestoredOnRelaunch() async {
+        let model = await model(tabs: [a, b, c], front: 1)
+        model.moveTab(from: 2, to: 0)
+        #expect(model.tabs == [c, a, b] && model.selection == b && model.frontTab == 2)
+        model.moveTab(from: 2, to: 1)
+        #expect(model.tabs == [c, b, a] && model.selection == b && model.frontTab == 1)
+        let relaunched = await folder.model()
+        #expect(relaunched.tabs == [c, b, a] && relaunched.frontTab == 1)
+    }
+
     @Test func tabsAreRestoredOnRelaunch() async {
         let model = await model(tabs: [a, b, c], front: 1)
         model.closeTab(at: 2)
