@@ -170,7 +170,9 @@ struct ShowCommand: TadaCommand {
         let backlinks = index.backlinks(to: item)
         let warnings = index.warnings(for: item)
         let bodyBytes = Array(split.body.utf8)
-        let body = String(decoding: bodyBytes.prefix(max(0, maxBytes)), as: UTF8.self)
+        var cut = min(max(0, maxBytes), bodyBytes.count)
+        while cut > 0, cut < bodyBytes.count, bodyBytes[cut] & 0xC0 == 0x80 { cut -= 1 }
+        let body = String(decoding: bodyBytes.prefix(cut), as: UTF8.self)
         var data = loaded.json(item, today: context.today)
         data["revision"] = revision
         data["subtaskList"] = boxes.map { json($0.number, $0.box) }
@@ -195,7 +197,8 @@ struct ShowCommand: TadaCommand {
 
 struct SubtaskCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(commandName: "subtask", abstract: "A file's subtasks.",
-                                                    subcommands: [SubtaskListCommand.self])
+                                                    subcommands: [SubtaskListCommand.self, SubtaskTickCommand.self, SubtaskReopenCommand.self,
+                                                                  SubtaskCancelCommand.self, SubtaskStartCommand.self, SubtaskAddCommand.self])
 }
 
 struct SubtaskListCommand: TadaCommand {
@@ -226,10 +229,4 @@ struct DoctorCommand: TadaCommand {
                       text: rows.map { ([$0.item.path] + $0.warnings.map { "  \($0.text)" }).joined(separator: "\n") }.joined(separator: "\n"),
                       vault: loaded.path, truncated: truncated)
     }
-}
-
-/// `item`, or `INVALID_ARGUMENT` when it isn't of `kind`.
-private func kind(_ kind: Item.Kind, _ item: Item) throws -> Item {
-    guard item.properties.kind == kind else { throw CLIError(.invalidArgument, "“\(item.title)” isn't a \(kind.rawValue)") }
-    return item
 }

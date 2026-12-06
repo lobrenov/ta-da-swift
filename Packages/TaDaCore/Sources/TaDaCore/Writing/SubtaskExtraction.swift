@@ -91,7 +91,7 @@ public enum SubtaskExtraction {
     private static func isIndent(_ character: Character) -> Bool { character == " " || character == "\t" }
 
     /// The columns a line's leading spaces and tabs take, a tab moving to the next multiple of 4.
-    private static func indentColumns(_ line: String) -> Int {
+    static func indentColumns(_ line: String) -> Int {
         line.prefix(while: isIndent).reduce(0) { $1 == "\t" ? $0 / 4 * 4 + 4 : $0 + 1 }
     }
 

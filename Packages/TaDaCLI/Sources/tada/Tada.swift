@@ -7,7 +7,7 @@ import TaDaCore
 struct Tada: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "tada",
-        abstract: "Read a Ta Da folder's tasks, projects and areas.",
+        abstract: "Read and change a Ta Da folder's tasks, projects and areas.",
         discussion: """
             The folder is --vault (a path, or a name from ~/.config/ta-da/vaults), else TADA_VAULT, else the nearest \
             parent of the working directory with a top-level "Ta Da/" folder, else the list's first folder.
@@ -16,7 +16,9 @@ struct Tada: AsyncParsableCommand {
             """,
         subcommands: [VaultCommand.self, VaultsCommand.self, TodayCommand.self, AgendaCommand.self, UpcomingCommand.self,
                       TasksCommand.self, ProjectsCommand.self, AreasCommand.self, TagsCommand.self, ShowCommand.self,
-                      SubtaskCommand.self, DoctorCommand.self]
+                      SubtaskCommand.self, DoctorCommand.self, AddCommand.self, StatusCommand.self, CompleteCommand.self,
+                      CancelCommand.self, ReopenCommand.self, ScheduleCommand.self, DeadlineCommand.self, AgendaOnCommand.self,
+                      AgendaOffCommand.self, MoveCommand.self, TagCommand.self]
     )
 
     static func main() async {
@@ -63,6 +65,7 @@ struct Tada: AsyncParsableCommand {
         }
         var body: [String: Any] = ["code": error.code.rawValue, "message": error.message]
         if let hint = error.hint { body["hint"] = hint }
+        if let currentRevision = error.currentRevision { body["currentRevision"] = currentRevision }
         return RunResult(stdout: jsonText(["ok": false, "error": body]), code: code)
     }
 }
@@ -160,11 +163,14 @@ struct CLIError: Error {
     var code: Code
     var message: String
     var hint: String?
+    /// A `CONFLICT`'s file's revision now.
+    var currentRevision: String?
 
-    init(_ code: Code, _ message: String, hint: String? = nil) {
+    init(_ code: Code, _ message: String, hint: String? = nil, currentRevision: String? = nil) {
         self.code = code
         self.message = message
         self.hint = hint
+        self.currentRevision = currentRevision
     }
 }
 

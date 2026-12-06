@@ -60,9 +60,9 @@ Starting point, as checked on 2026-12-06:
     - `cancel` sets `-`
     - `start` sets `/` (open, in progress)
   - A box already at the marker isn't written, and its command succeeds.
-  - `subtask add` writes `- [ ] <text>` on the line after the file's last checkbox, with that box's indent, or else as the body's last line. With `--due`, it appends `>YYYY-MM-DD` through `SubtaskLine.setDue`. It keeps the file's line endings.
+  - `subtask add` writes `- [ ] <text>` after the file's last checkbox and the lines indented under it, with that box's indent, or else as the body's last line. With `--due`, it appends `>YYYY-MM-DD` through `SubtaskLine.setDue`. It keeps the file's line endings.
   - Subtask lines in notes (the From notes cards) are named by the note's path, the same way.
-- **Revisions:** every read of a file returns its revision, `sha256:` of its bytes.
+- **Revisions:** every read of a file returns its revision, `sha256:` of its text's UTF-8.
   - Every write takes `--revision`. When the file's revision is different, the write is a `CONFLICT` error that returns the current revision, and nothing in that command is written.
   - Without `--revision`, a write still checks the text it read, through `Vault.write(_:to:ifUnchangedFrom:)`.
   - A subtask number is only safe with `--revision`, because lines can move. The skill always passes it.
@@ -74,7 +74,7 @@ Starting point, as checked on 2026-12-06:
   - A file in `data` has these fields: `path`, `title`, `kind`, `status` (null for areas and notes), `dueDate`, `deadline`, `agenda`, `repeat`, `project`, `area`, `tags`, `overdue`, `completedDate`, `logged`, `subtasks: { done, total }`.
   - `revision` is only in `show` and `subtask list`, which read the file's bytes; lists don't read files again.
   - A subtask is `{ number, marker, state, title, due, parent, nested, quoted, line }`, `line` 1-based in the file.
-  - A write's `data` is `{ written: [{ path, revision }], moved: { old: new } }`.
+  - A write's `data` is `{ written: [{ path, revision }], moved: { old: new } }`. With `--dry-run` it's `{ dryRun: true, written: [{ path, diff }], moved }`, `moved` naming where each file would go.
   - `--limit n` caps a list and sets `truncated`.
 - **Exit codes:**
 
@@ -106,11 +106,12 @@ Starting point, as checked on 2026-12-06:
     - `deadline <file>… <phrase|none>`
     - `agenda-on <file>…` and `agenda-off <file>…`
     - `move <file>… <project or area|none>`
-    - `tag <file>… +t -t`
+    - `tag <file>… +t -t` (`-#h` removes a one-letter tag `h`, since `-h` is help)
     - `subtask tick|reopen|cancel|start <file> <subtask>…`
     - `subtask add <file> <text>… [--due phrase]`
 - **Status rules:** the app's, through `StatusRules`.
-  - Completing or cancelling a project with open tasks is `NEEDS_ANSWER` unless `--tasks` says what happens to them.
+  - Completing or cancelling a project with open tasks is `NEEDS_ANSWER` unless `--tasks` says what happens to them: `done` or `cancelled` sets them too, `keep` sets only the project.
+  - A file already at the status isn't written.
   - Completing a task with open subtasks completes it, as in the app.
   - Completing a repeating task sets Done. The next logging moves it forward, as in the app.
 - **Dates:** phrases are read by `DatePhrase.parse`, the same as the date menus (`fri`, `next week`, `2026-12-24`). The order of day and month, and the first weekday, come from the system locale.
@@ -195,7 +196,11 @@ Starting point, as checked on 2026-12-06:
    - A stale `--revision` exits 4 with `CONFLICT` and the current revision, with nothing written.
    - A file changed between read and write exits 4, with nothing written.
    - `--dry-run` prints the same diff the write makes, and writes nothing.
+
+   Recorded: `Writes.swift` (`WriteOptions`, `Edits`, `unifiedDiff`) and `WriteCommands.swift`; `PropertyWriteTests` in `Tests/TaDaCLITests/WriteCommandTests.swift`.
 2. Add `status`, `complete`, `cancel` and `reopen` through `StatusRules`. Check: the Part 2 cases pass through the command, and a project with open tasks and no `--tasks` exits 4 with `NEEDS_ANSWER` and writes nothing.
+
+   Recorded: `StatusWriteTests` sets every task and project in DesignVault and Conformance/LoggingVault to Done, Cancelled, Not Started and Doing, and compares each file with `StatusRules`' plan through `Completion.setStatus`.
 3. Add `subtask tick`, `reopen`, `cancel`, `start` and `subtask add`, and `add --subtask`. Check, on a temporary copy of DesignVault:
    - Each marker write changes one byte, the same as `ChecklistEditor.setMarker` for that box.
    - A box already at the marker writes nothing and exits 0.
@@ -205,6 +210,8 @@ Starting point, as checked on 2026-12-06:
    - `subtask add` goes after the last box at its indent, or at the body's end when there's none, and with `--due` writes the same token `SubtaskLine.setDue` does. CRLF is kept.
    - A number given with a stale `--revision` exits 4, not a tick on the wrong line.
    - A subtask line in a note ticks the same way.
+
+   Recorded: `SubtaskWriteTests`. The package's tests are 32 in 6 suites, 9.8 s.
 4. With the app open on `SampleVault`, run each write. Check:
    - The app shows each change without a relaunch, including the subtask counts.
    - `git diff SampleVault` shows only the spliced lines.

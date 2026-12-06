@@ -37,3 +37,30 @@ private func boxes(_ text: String) -> [Checkbox] { Item(parsing: text, path: "t.
     let after = try #require(ChecklistEditor.click(boxes(crlf)[1], in: crlf))
     #expect(after == "---\r\ntype: task\r\n---\r\n- [ ] A\r\n- [x] B\r\n")
 }
+
+@Test func insertGoesAfterTheBoxAndTheLinesIndentedUnderIt() {
+    let text = "---\ntype: task\n---\n- [ ] A\n  - detail of A\n\n    more\n\nAfter\n"
+    let b = boxes(text)
+    #expect(ChecklistEditor.insert(["- [ ] New"], after: b.last, in: text)
+        == "---\ntype: task\n---\n- [ ] A\n  - detail of A\n\n    more\n- [ ] New\n\nAfter\n")
+    let nested = "- [ ] A\n  - [ ] B\nText\n"
+    #expect(ChecklistEditor.insert(["- [ ] C"], after: boxes(nested).last, in: nested) == "- [ ] A\n  - [ ] B\n  - [ ] C\nText\n")
+    let quoted = "> - [ ] Q\n"
+    #expect(ChecklistEditor.insert(["- [ ] R"], after: boxes(quoted).last, in: quoted) == "> - [ ] Q\n> - [ ] R\n")
+}
+
+@Test func insertWithoutABoxGoesAtTheEndAndKeepsLineEndings() {
+    #expect(ChecklistEditor.insert(["- [ ] A", "- [ ] B"], after: nil, in: "Just text") == "Just text\n- [ ] A\n- [ ] B\n")
+    #expect(ChecklistEditor.insert(["- [ ] A"], after: nil, in: "") == "- [ ] A\n")
+    let crlf = "---\r\ntype: task\r\n---\r\n- [ ] One\r\n"
+    #expect(ChecklistEditor.insert(["- [ ] Two"], after: boxes(crlf).last, in: crlf) == "---\r\ntype: task\r\n---\r\n- [ ] One\r\n- [ ] Two\r\n")
+}
+
+@Test func insertAfterAQuotedBoxKeepsItsQuotedLines() {
+    let text = "> - [ ] Q\n>   - detail of Q\n>\n> Quote text\nAfter\n"
+    #expect(ChecklistEditor.insert(["- [ ] R"], after: boxes(text).last, in: text)
+        == "> - [ ] Q\n>   - detail of Q\n> - [ ] R\n>\n> Quote text\nAfter\n")
+    let listed = "- [ ] A\n  > quoted under A\n> not under A\n"
+    #expect(ChecklistEditor.insert(["- [ ] B"], after: boxes(listed).last, in: listed)
+        == "- [ ] A\n  > quoted under A\n- [ ] B\n> not under A\n")
+}

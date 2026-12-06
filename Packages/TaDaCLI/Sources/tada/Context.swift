@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import TaDaCore
 
@@ -75,12 +74,14 @@ struct Loaded {
 
     var path: String { vault.root.path }
 
-    /// The file named by `reference`: its path in the folder, else its title (ignoring case). A title that more than one
-    /// file has is `AMBIGUOUS`.
+    /// The file named by `reference`: a path in the folder (with or without `.md`) when it has a `/` or ends in `.md`,
+    /// else a title (ignoring case). A title that more than one file has is `AMBIGUOUS`.
     func item(_ reference: String) throws -> Item {
-        if let item = index[reference] { return item }
-        if !reference.hasSuffix(".md"), let item = index[reference + ".md"] { return item }
-        let matches = index.items(titled: Item.title(ofPath: reference))
+        if reference.contains("/") || reference.hasSuffix(".md") {
+            if let item = index[reference] ?? index[reference + ".md"] { return item }
+            throw CLIError(.notFound, "No file is at “\(reference)”")
+        }
+        let matches = index.items(titled: reference)
         switch matches.count {
         case 0: throw CLIError(.notFound, "No file is called “\(reference)”")
         case 1: return matches[0]
@@ -90,11 +91,14 @@ struct Loaded {
         }
     }
 
-    /// The file's text and its revision: `sha256:` and the hex digest of its bytes.
+    /// The file's text and its revision: `sha256:` and the hex digest of the text's UTF-8, as tada reads and writes it.
     func read(_ item: Item) throws -> (text: String, revision: String) {
-        let data = try Data(contentsOf: vault.url(for: item.path))
-        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-        return (String(decoding: data, as: UTF8.self), "sha256:" + digest)
+        let text = try vault.read(item.path)
+        return (text, tada.revision(of: text))
+    }
+
+    func revision(ofPath path: String) throws -> String {
+        tada.revision(of: try vault.read(path))
     }
 }
 
