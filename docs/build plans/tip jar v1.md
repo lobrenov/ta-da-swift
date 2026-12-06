@@ -60,11 +60,13 @@ Auto-update v1 Part 3 (the paid team, Developer ID and notarisation) and swift-n
    - Give `TaDa` the App Store Info.plist and entitlements.
    - Remove Sparkle from `TaDa`.
    - Put `Updater.swift` and Check for Updates… behind `#if GITHUB_BUILD`.
+   - Move the `tada` target dependency, the `tada` and skill copy phases, and Settings ▸ Integrations' Command line section (behind `#if GITHUB_BUILD`) to `TaDa GitHub` (tada-cli v1 Part 6).
 
    Check:
    - Both targets build.
    - `nm` or `otool -L` on the `TaDa` Mac app shows no Sparkle.
    - The `TaDa GitHub` app has Check for Updates….
+   - Only the `TaDa GitHub` app has `Contents/Helpers/tada` and the skill.
    - `codesign -d --entitlements -` shows the App Group and the iCloud container on both apps, and both embed the widgets and the share extension.
 3. Point `make-release.sh` at the `TaDa GitHub` scheme, and update `docs/architecture.md` (Targets, with the two app targets) and `docs/releases.md`. Check: `make-release.sh --dry-run` exports a notarised GitHub app with its profiles; a Sparkle update from the last GitHub release to it installs and keeps the folder and the widgets.
 

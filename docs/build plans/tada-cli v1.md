@@ -116,6 +116,17 @@ Starting point, as checked on 2026-12-06:
   - Completing a repeating task sets Done. The next logging moves it forward, as in the app.
 - **Dates:** phrases are read by `DatePhrase.parse`, the same as the date menus (`fri`, `next week`, `2026-12-24`). The order of day and month, and the first weekday, come from the system locale.
 - **Install:** `scripts/install-cli.sh`, run once per Mac from a clone of the repo, links the skill as `~/.claude/skills/ta-da` (Part 1). From Part 5 it also builds `tada`'s release product and links it as `~/.local/bin/tada`. Running it again changes nothing, and it leaves alone a different file already at either place.
+- **Shipping with the app (Part 6):** the Mac app carries `tada` and the skill, so they update with it through Sparkle.
+  - `Packages/TaDaCLI` splits into a library, `TaDaCLI` (every command, with `Tada.main()` public), and the executable `tada` (a `main.swift` calling it). The tests import the library.
+  - The Xcode project gets a macOS Command Line Tool target, `tada`, linking the `TaDaCLI` product. The `TaDa` target depends on it and copies it to `Contents/Helpers/tada` (Code Sign On Copy), Mac only.
+  - It's signed with Developer ID and the hardened runtime, without the App Sandbox, so it can read any Ta Da folder from Terminal. The archive, export and notarisation sign and check it with the app.
+  - A copy phase on `TaDa` puts `skills/ta-da/` in `Contents/Resources/skills/ta-da/`, with `reference/file-format.md` a copy of `docs/file-format.md`.
+  - `tada --version` prints the app's version and build (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`, embedded in the tool's Info.plist section); a SwiftPM build prints `dev`.
+  - Settings ▸ Integrations has a Command line section (Mac only) with the command that links both, naming the app where it is now, and a Copy button: `mkdir -p ~/.local/bin ~/.claude/skills && ln -sfn "<app>/Contents/Helpers/tada" ~/.local/bin/tada && ln -sfn "<app>/Contents/Resources/skills/ta-da" ~/.claude/skills/ta-da`. The sandboxed app doesn't write or read either place.
+  - Sparkle replaces the app in place, so the links follow each update. Moving the app breaks them; running the command again fixes them.
+  - argument-parser gets its section in `TaDa/Acknowledgements.txt`.
+  - When the App Store build is added, the `tada` dependency, both copy phases and the Command line section move to the Sparkle build only.
+  - `scripts/install-cli.sh` stays for development, linking the repo's build.
 - **The skill:** its source is `skills/ta-da/` in this repo, and `scripts/install-cli.sh` links it as `~/.claude/skills/ta-da`, so it works in any folder.
   - Folders: it reads the folder the user names, else as `tada` finds one.
     - When there's no list and the working directory isn't in a Ta Da folder, it searches for folders with a top-level `Ta Da/`: the home folder to depth 4 (not `~/Library`), and Ta Da's, iCloud Drive's and Obsidian's iCloud folders.
@@ -136,7 +147,7 @@ Starting point, as checked on 2026-12-06:
     - Never create, rename, move or delete a Ta Da file by hand.
     - Run `--dry-run` first, and ask, before a write that touches more than 10 files.
     - Run `tada --experimental-dump-help` when a command isn't in `SKILL.md`.
-- **Not in v1:** rename and move with link updates (they would need `--dry-run` from the start), delete and restore, logging (the app and the plugin do the daily run), repeat rules, Extract to task, subtask `@` parents, notes and daily notes beyond their subtask lines, iPhone, an MCP server (`tada mcp` on the same binary is the later shape), and shipping `tada` inside the app.
+- **Not in v1:** rename and move with link updates (they would need `--dry-run` from the start), delete and restore, logging (the app and the plugin do the daily run), repeat rules, Extract to task, subtask `@` parents, notes and daily notes beyond their subtask lines, iPhone, an MCP server (`tada mcp` on the same binary is the later shape), `tada` and the skill in an App Store build, and removing their links when the app is deleted.
 
 ## Part 1 — The skill, reads only
 1. Write `skills/ta-da/SKILL.md` and the `reference/file-format.md` link.
@@ -233,3 +244,21 @@ Starting point, as checked on 2026-12-06:
    - `CLAUDE.md`: under Commands, the build, test and install commands; under Layout, `Packages/TaDaCLI/` and `skills/ta-da/`.
 
    Check: the docs name `StatusRules`, `tada` and the skill as built.
+
+## Part 6 — tada and the skill in the app
+1. Split `Packages/TaDaCLI` into the `TaDaCLI` library and the `tada` executable. Check:
+   - `swift test --package-path Packages/TaDaCLI` passes with the same tests.
+   - `swift build -c release --package-path Packages/TaDaCLI` builds `tada`, and `tada --version` prints `dev`.
+2. Add the `tada` Command Line Tool target and the `TaDaCLI` package to the project, the copy phases to `TaDa`, and `tada --version` from the build settings. Check:
+   - The Mac app builds, with `Contents/Helpers/tada` and `Contents/Resources/skills/ta-da/` (the `file-format.md` a file, not a link).
+   - The iOS app builds without either.
+   - `Contents/Helpers/tada --version` prints the app's version and build.
+   - `codesign -d --entitlements -` on the tool shows no sandbox, and `codesign --verify --deep --strict` passes on the app.
+   - `TaDa/Acknowledgements.txt` has argument-parser's section, and Settings ▸ About lists it.
+3. Add the Command line section to Settings ▸ Integrations. Check:
+   - Its command, pasted into Terminal, links both; `which tada` finds the app's copy, and `/ta-da` is in a new Claude Code session's skills list.
+   - Running it again changes nothing; with the app moved, its command names the new place and fixes the links.
+4. Make `scripts/make-release.sh` run the archived app's `Contents/Helpers/tada --version` and stop unless it prints the release's version and build. Update `SKILL.md` (when `tada` isn't found, Settings ▸ Integrations ▸ Command line, or `scripts/install-cli.sh` from a clone), `docs/architecture.md` (Targets, and the tada section), `docs/releases.md` and `docs/versioning.md` (`tada` and the skill take the app's version). Check:
+   - `make-release.sh --dry-run` notarises the app with the tool inside, and the check passes.
+   - From the DMG's app, `tada vault` reads a folder outside the app's container.
+   - A Sparkle update from the previous build to this one keeps the links, and `tada --version` shows the new build.
