@@ -2908,6 +2908,12 @@ import UIKit
     /// Selects the note for a day or week, found by its name in its folder; when there is none, creates it at that name
     /// with the template's text, and its folders, and selects it. A name that's taken is never numbered.
     func openOrCreateNote(for period: AgendaSelection) async {
+        if let path = await noteMadeIfNeeded(for: period) { selection = path }
+    }
+
+    /// The path of the note for a day or week, found by its name in its folder; when there is none, creates it at that
+    /// name with the template's text, and its folders. A name that's taken is never numbered.
+    private func noteMadeIfNeeded(for period: AgendaSelection) async -> String? {
         let names = dailyNoteNames
         let path: String, templatePath: String?
         let found: () -> Item?
@@ -2915,11 +2921,8 @@ import UIKit
         case let .day(day): (path, templatePath, found) = (names.path(for: day), dailyTemplate, { self.index.dailyNote(for: day, names: names) })
         case let .week(week): (path, templatePath, found) = (names.path(for: week), weekTemplate, { self.index.weekNote(for: week, names: names) })
         }
-        if let existing = found() {
-            selection = existing.path
-            return
-        }
-        guard let vault else { return }
+        if let existing = found() { return existing.path }
+        guard let vault else { return nil }
         let folder = existingCasing(ofFolder: Vault.folder(of: path)), filename = String(path.split(separator: "/").last ?? "")
         let (template, isTaken) = await Self.run {
             (templatePath.flatMap { try? vault.read($0) },
@@ -2927,11 +2930,59 @@ import UIKit
         }
         if isTaken {
             await refresh()
-            selection = found()?.path ?? path
-        } else if let created = await create(NewFile.dailyNote(template: template, today: today), in: folder, title: Item.title(ofPath: path)) {
-            selection = created
+            return found()?.path ?? path
+        }
+        return await create(NewFile.dailyNote(template: template, today: today), in: folder, title: Item.title(ofPath: path))
+    }
+
+    // MARK: Search periods
+
+    /// The day or week search text names: a week phrase while week notes are on, else a day phrase.
+    static func searchPeriod(_ text: String, today: LocalDate, weekNotes: Bool, order: DayOrder, firstWeekday: Int) -> AgendaSelection? {
+        if weekNotes, let week = WeekPhrase.parse(text, today: today) { return .week(week) }
+        return DatePhrase.parse(text, today: today, order: order, firstWeekday: firstWeekday).map { .day($0) }
+    }
+
+    /// A searched day's or week's row: its name ("Saturday 3 Oct", "Week 41"), with the year when it isn't today's,
+    /// and its note's kind.
+    static func searchPeriodWords(_ period: AgendaSelection, today: LocalDate) -> (title: String, kind: String) {
+        switch period {
+        case let .day(day):
+            let title = day.formatted(.wideWeekdayDayMonth)
+            return (day.year == today.year ? title : "\(title) \(day.year)", "Daily note")
+        case let .week(week):
+            return (week.year == today.year ? "Week \(week.week)" : "Week \(week.week) \(week.year)", "Week note")
         }
     }
+
+    /// The day or week the search field names.
+    var searchPeriod: AgendaSelection? {
+        Self.searchPeriod(searchText, today: today, weekNotes: weekNotes, order: .system, firstWeekday: Calendar.current.firstWeekday)
+    }
+
+    /// Picks a search's day or week: ends the search, the Agenda shows the period, and its note opens, made first when
+    /// there is none.
+    func openSearchPeriod(_ period: AgendaSelection) async {
+        show(.agenda)
+        agendaSelection = period
+        await openOrCreateNote(for: period)
+    }
+
+    #if os(macOS)
+    /// Opens a search's day or week note in a new tab, made first when there is none, staying in the search.
+    func openSearchPeriodInNewTab(_ period: AgendaSelection, background: Bool) async {
+        if let path = await noteMadeIfNeeded(for: period) { openInNewTab(path, background: background) }
+    }
+
+    /// ⌘↵ in the search field: the searched day's or week's note, else the first match, in a new tab.
+    func openTopSearchResultInNewTab(background: Bool) {
+        if let period = searchPeriod {
+            Task { await openSearchPeriodInNewTab(period, background: background) }
+        } else if let path = index.search(searchText).first?.path {
+            openInNewTab(path, background: background)
+        }
+    }
+    #endif
 
     /// The note of a day or week, if there is one. A week's shows only while week notes are on.
     func note(for period: AgendaSelection) -> Item? {

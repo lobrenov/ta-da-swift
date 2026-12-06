@@ -1,5 +1,5 @@
 // Selection in the browser lists. A click opens a file in the foreground tab; ⌘-click opens it in a new background tab
-// and ⇧⌘-click in a new foreground tab. In lists that allow it, shift-click picks a range and ⌘A picks every row; in
+// and ⇧⌘-click in a new foreground tab, as ⌘↵ and ⇧⌘↵ do in search results. In lists that allow it, shift-click picks a range and ⌘A picks every row; in
 // Trash and Attachments ⌘-click adds or removes a row. Keys: ↑/↓ move the selection, ←/→ step the Agenda, Escape clears it, ⌫ or ⌘⌫ moves the selected file to
 // the trash (in Trash, ⌘⌫ restores and ⌥⌘⌫ deletes forever). A key view behind each list takes the keyboard when the
 // list appears, when nothing has it and when a row is picked. Keys reach it through the responder chain, so a text
@@ -129,6 +129,9 @@ final class ListKeyView: NSView, NSMenuItemValidation {
 
     override func keyDown(with event: NSEvent) {
         if event.specialKey == .delete || event.specialKey == .deleteForward, delete(event.modifierFlags) { return }
+        if event.specialKey == .carriageReturn, event.modifierFlags.contains(.command), model.isSearching, let path = model.selection {
+            return model.openInNewTab(path, background: !event.modifierFlags.contains(.shift))
+        }
         interpretKeyEvents([event])
     }
 

@@ -18,7 +18,10 @@ struct SearchResultsView: View {
 
     var body: some View {
         let folders = FolderNode.search(searched ?? "", in: model.folderTree)
-        let count = results.count + folders.count
+        let period = searched.flatMap {
+            AppModel.searchPeriod($0, today: model.today, weekNotes: model.weekNotes, order: .system, firstWeekday: Calendar.current.firstWeekday)
+        }
+        let count = (period == nil ? 0 : 1) + results.count + folders.count
         // Tasks and notes only: picking a project, area or folder leaves the search for its page.
         BrowserColumn(model: model, paths: results.filter { [.task, .note].contains($0.properties.kind) }.map(\.path), spacing: 1,
                       empty: count == 0 && searched != nil ? noMatches : nil) {
@@ -26,6 +29,7 @@ struct SearchResultsView: View {
                 Text("\(count) match\(count == 1 ? "" : "es")")
             }
         } content: {
+            if let period { periodRow(period) }
             ForEach(results) { item in
                 Group {
                     if item.properties.kind == .project {
@@ -77,11 +81,28 @@ struct SearchResultsView: View {
         EmptyState(systemImage: "magnifyingglass", title: "No results for “\(searched ?? "")”")
     }
 
-    /// A project, area or folder: its icon, its name over a muted `line`; a click leaves the search for its page, and
-    /// ⌘-click or ⇧⌘-click opens a project's or area's `file` in a new tab.
+    /// The day or week the search names: a click shows it in the Agenda and opens its note, ⌘-click or ⇧⌘-click opens
+    /// the note in a new tab. A note not made yet is made first.
+    private func periodRow(_ period: AppModel.AgendaSelection) -> some View {
+        let isNew = model.note(for: period) == nil
+        let (title, kind) = AppModel.searchPeriodWords(period, today: model.today)
+        return pageRow(title, hint: "Opens the \(kind.lowercased())", open: { Task { await model.openSearchPeriod(period) } },
+                       openInTab: { background in Task { await model.openSearchPeriodInNewTab(period, background: background) } }) {
+            Image(systemName: "calendar").font(.system(size: 13)).foregroundStyle(theme.color(\.link))
+        } line: {
+            Text(kind)
+            if isNew { Text("New") }
+        }
+    }
+
+    /// A project, area, folder or searched period: its icon, its name over a muted `line`; a click leaves the search
+    /// for its page, and ⌘-click or ⇧⌘-click opens a project's or area's `file`, or calls `openInTab`, in a new tab.
     private func pageRow(_ title: String, hint: String, file: String? = nil, open: @escaping () -> Void,
+                         openInTab: ((_ background: Bool) -> Void)? = nil,
                          @ViewBuilder icon: () -> some View, @ViewBuilder line: () -> some View) -> some View {
         Button {
+            let modifiers = NSEvent.modifierFlags
+            if let openInTab, modifiers.contains(.command) { return openInTab(!modifiers.contains(.shift)) }
             if let file, model.opensInTab(file) { return }
             model.searchText = ""
             open()
@@ -104,6 +125,19 @@ struct SearchResultsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(hint)
+    }
+}
+
+extension View {
+    /// The search field's keys: ⌘↵ opens the top result in a new background tab and ⇧⌘↵ in a new foreground tab; ↓
+    /// picks the first match, and the results take the keyboard.
+    func searchFieldKeys(_ model: AppModel) -> some View {
+        onKeyPress(keys: [.return]) { press in
+            guard press.modifiers.contains(.command) else { return .ignored }
+            model.openTopSearchResultInNewTab(background: !press.modifiers.contains(.shift))
+            return .handled
+        }
+        .onKeyPress(.downArrow) { model.isSearching && model.moveSelection(by: 1) ? .handled : .ignored }
     }
 }
 #endif

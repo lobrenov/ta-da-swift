@@ -32,6 +32,41 @@ struct AgendaModelTests {
         #expect(model.agendaSelection == .week(LocalDate("2026-10-10")!.isoWeek))
     }
 
+    @Test func searchTextNamesADayOrAWeek() {
+        let today = LocalDate("2026-10-02")!
+        func period(_ text: String, weekNotes: Bool = true) -> AppModel.AgendaSelection? {
+            AppModel.searchPeriod(text, today: today, weekNotes: weekNotes, order: .dayMonth, firstWeekday: 2)
+        }
+        #expect(period("tomorrow") == .day(LocalDate("2026-10-03")!))
+        #expect(period("25/12") == .day(LocalDate("2026-12-25")!))
+        #expect(period("next week") == .week(ISOWeek(year: 2026, week: 41)!))
+        #expect(period("w50") == .week(ISOWeek(year: 2026, week: 50)!))
+        #expect(period("next week", weekNotes: false) == .day(LocalDate("2026-10-05")!), "without week notes, a day phrase")
+        #expect(period("w50", weekNotes: false) == nil)
+        #expect(period("groceries") == nil)
+    }
+
+    @Test func aSearchedDayShowsInTheAgendaAndOpensItsNote() async throws {
+        let model = await folder.model(today: LocalDate("2026-10-02")!)
+        model.show(.loose)
+        model.searchText = "today"
+        await model.openSearchPeriod(try #require(model.searchPeriod))
+        #expect(model.searchText.isEmpty && model.domain == .agenda)
+        #expect(model.agendaSelection == .day(LocalDate("2026-10-02")!))
+        #expect(model.selection == "periodic notes/daily notes/2026-10-02.md")
+    }
+
+    #if os(macOS)
+    @Test func aSearchedWeekOpensInANewTabMadeFirst() async throws {
+        let model = await folder.model(today: LocalDate("2026-10-02")!)
+        model.show(.loose)
+        model.searchText = "next week"
+        await model.openSearchPeriodInNewTab(try #require(model.searchPeriod), background: true)
+        let path = try #require(model.note(for: .week(ISOWeek(year: 2026, week: 41)!))?.path, "made")
+        #expect(model.tabs.contains(path) && model.selection != path && model.searchText == "next week" && model.domain == .loose)
+    }
+    #endif
+
     @Test func steppingMovesADayOrAWeek() async {
         let model = await folder.model(today: LocalDate("2026-10-02")!)
         model.stepAgenda(by: -3)

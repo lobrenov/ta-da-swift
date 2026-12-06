@@ -531,6 +531,15 @@ private func propertyValue(_ kind: String, _ value: Any) -> (PropertyValue, [Str
         add("DatePhrase.isAgenda", phrase.debugDescription, ["phrase": phrase], input: nil) { _ in DatePhrase.isAgenda(phrase) }
     }
 
+    // WeekPhrase
+    for phrase in ["this week", "This Week", "  this   wk ", "next week", "next wk", "last week", "last wk", "w50", "W50", "w 5", "wk 50",
+                   "week 50", "week50", "2026-W50", "2027-w01", "2027 w1", "2026 week 53", "", "week", "w", "next", "next w", "weekend",
+                   "w0", "w54", "2027-W53", "w123", "50", "2026-12", "fri"] {
+        add("WeekPhrase.parse", phrase.debugDescription, ["phrase": phrase], input: nil) { _ in
+            WeekPhrase.parse(phrase, today: today)?.description
+        }
+    }
+
     // InlineAttributes and SubtaskLine attributes
     let attributeTexts = [
         "Call Sam >2026-10-09 @[[Ta Da MVP]]", ">2026-10-09 first", "@[[Home]] first", "a>2026-10-09", "mail@[[Home]]", "a\t>2026-10-09\tb",

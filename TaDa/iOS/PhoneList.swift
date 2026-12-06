@@ -183,10 +183,14 @@ struct PhoneSearchResults: View {
         let notes = results.filter { $0.properties.kind == .note }
         let areas = results.filter { $0.properties.kind == .area }
         let folders = FolderNode.search(searched ?? "", in: model.folderTree)
+        let period = searched.flatMap {
+            AppModel.searchPeriod($0, today: model.today, weekNotes: model.weekNotes, order: .system, firstWeekday: Calendar.current.firstWeekday)
+        }
         LazyVStack(alignment: .leading, spacing: 0) {
-            if let searched, results.isEmpty, folders.isEmpty {
+            if let searched, period == nil, results.isEmpty, folders.isEmpty {
                 ContentUnavailableView.search(text: searched).padding(.top, 60)
             }
+            if let period { periodRow(period) }
             if !areas.isEmpty {
                 PhoneSectionHeader(title: "Areas")
                 ForEach(areas) { PhoneAreaRow(model: model, area: $0) }
@@ -261,6 +265,37 @@ struct PhoneSearchResults: View {
             searched = query
             results = model.index.search(query)
         }
+    }
+
+    /// The day or week the search names: a tap shows it in the Agenda tab with its note open, made first when there is none.
+    private func periodRow(_ period: AppModel.AgendaSelection) -> some View {
+        let (title, kind) = AppModel.searchPeriodWords(period, today: model.today)
+        return Button {
+            Task {
+                await model.openSearchPeriod(period)
+                guard let path = model.selection else { return }
+                nav.tab = .agenda
+                nav.stacks[.agenda] = [.file(path)]
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "calendar")
+                    .scaledFont(size: 18)
+                    .foregroundStyle(theme.color(\.link))
+                    .frame(width: 24)
+                Text(title)
+                    .scaledFont(size: 17)
+                    .foregroundStyle(theme.color(\.fg))
+                Spacer()
+                Text(model.note(for: period) == nil ? "\(kind) · New" : kind)
+                    .scaledFont(size: 15)
+                    .foregroundStyle(theme.color(\.muted))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     private func place(of task: Item) -> String {

@@ -260,6 +260,7 @@ struct RailSplitView: View {
                     .textFieldStyle(.plain)
                     .focused($searchFocused)
                     .onExitCommand { model.searchText = "" }
+                    .searchFieldKeys(model)
             }
             .padding(.horizontal, 10)
             .frame(height: 30)

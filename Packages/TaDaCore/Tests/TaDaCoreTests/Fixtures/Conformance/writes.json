@@ -20031,6 +20031,276 @@
     },
     {
       "args" : {
+        "phrase" : "this week"
+      },
+      "expected" : "2026-W40",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"this week\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "This Week"
+      },
+      "expected" : "2026-W40",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"This Week\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "  this   wk "
+      },
+      "expected" : "2026-W40",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"  this   wk \"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "next week"
+      },
+      "expected" : "2026-W41",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"next week\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "next wk"
+      },
+      "expected" : "2026-W41",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"next wk\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "last week"
+      },
+      "expected" : "2026-W39",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"last week\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "last wk"
+      },
+      "expected" : "2026-W39",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"last wk\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "w50"
+      },
+      "expected" : "2026-W50",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"w50\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "W50"
+      },
+      "expected" : "2026-W50",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"W50\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "w 5"
+      },
+      "expected" : "2026-W05",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"w 5\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "wk 50"
+      },
+      "expected" : "2026-W50",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"wk 50\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "week 50"
+      },
+      "expected" : "2026-W50",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"week 50\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "week50"
+      },
+      "expected" : "2026-W50",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"week50\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "2026-W50"
+      },
+      "expected" : "2026-W50",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"2026-W50\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "2027-w01"
+      },
+      "expected" : "2027-W01",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"2027-w01\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "2027 w1"
+      },
+      "expected" : "2027-W01",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"2027 w1\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "2026 week 53"
+      },
+      "expected" : "2026-W53",
+      "input" : null,
+      "name" : "WeekPhrase.parse \"2026 week 53\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : ""
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "week"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"week\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "w"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"w\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "next"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"next\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "next w"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"next w\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "weekend"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"weekend\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "w0"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"w0\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "w54"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"w54\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "2027-W53"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"2027-W53\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "w123"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"w123\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "50"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"50\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "2026-12"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"2026-12\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
+        "phrase" : "fri"
+      },
+      "expected" : null,
+      "input" : null,
+      "name" : "WeekPhrase.parse \"fri\"",
+      "op" : "WeekPhrase.parse"
+    },
+    {
+      "args" : {
         "text" : "Call Sam >2026-10-09 @[[Ta Da MVP]]"
       },
       "expected" : {

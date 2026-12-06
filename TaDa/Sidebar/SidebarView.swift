@@ -467,6 +467,7 @@ struct SidebarView: View {
                 .foregroundStyle(theme.color(\.fg))
                 .focused($searchFocused)
                 .onExitCommand { model.searchText = "" }
+                .searchFieldKeys(model)
             if !model.searchText.isEmpty {
                 Button { model.searchText = "" } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(theme.color(\.muted))
