@@ -1,0 +1,340 @@
+{
+  "data" : [
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : "2026-10-02",
+      "dueDate" : null,
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Create a system testing plan.md",
+      "project" : "Atlas Billing",
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 4
+      },
+      "tags" : [
+
+      ],
+      "title" : "Create a system testing plan"
+    },
+    {
+      "agenda" : false,
+      "area" : "Personal",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-02",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Message Max about a coat and a jacket.md",
+      "project" : null,
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Message Max about a coat and a jacket"
+    },
+    {
+      "agenda" : false,
+      "area" : "Personal",
+      "completedDate" : null,
+      "deadline" : "2026-10-02",
+      "dueDate" : null,
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Resolve the cabin payback.md",
+      "project" : null,
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 1,
+        "total" : 2
+      },
+      "tags" : [
+
+      ],
+      "title" : "Resolve the cabin payback"
+    },
+    {
+      "agenda" : false,
+      "area" : "Personal",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-02",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Shift my physio appointment.md",
+      "project" : null,
+      "repeat" : null,
+      "status" : "Blocked",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Shift my physio appointment"
+    },
+    {
+      "agenda" : false,
+      "area" : "Work",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-02",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Submit timesheet.md",
+      "project" : null,
+      "repeat" : "Weekly · Fri",
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Submit timesheet"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : "2026-10-08",
+      "dueDate" : "2026-10-02",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Update Dan’s website for Starfall.md",
+      "project" : "Game Jam - Starfall",
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 1,
+        "total" : 3
+      },
+      "tags" : [
+
+      ],
+      "title" : "Update Dan’s website for Starfall"
+    },
+    {
+      "agenda" : false,
+      "area" : "Personal",
+      "completedDate" : null,
+      "deadline" : "2026-10-06",
+      "dueDate" : "2026-10-02",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Update my claude.md files.md",
+      "project" : null,
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 2,
+        "total" : 5
+      },
+      "tags" : [
+
+      ],
+      "title" : "Update my claude.md files"
+    },
+    {
+      "agenda" : false,
+      "area" : "TTRPGs",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-03",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Update 2DS before the next session.md",
+      "project" : null,
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Update 2DS before the next session"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-05",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Book a roadworthy for the Kombi.md",
+      "project" : "Sell the Kombi",
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Book a roadworthy for the Kombi"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-05",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Read and write files through iCloud Drive.md",
+      "project" : "Ta Da MVP",
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 3,
+        "total" : 5
+      },
+      "tags" : [
+
+      ],
+      "title" : "Read and write files through iCloud Drive"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-07",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Build the sidebar domains.md",
+      "project" : "Ta Da MVP",
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Build the sidebar domains"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : "2026-10-16",
+      "dueDate" : "2026-10-09",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Live preview editor on swift-markdown-engine.md",
+      "project" : "Ta Da MVP",
+      "repeat" : null,
+      "status" : "Blocked",
+      "subtasks" : {
+        "done" : 1,
+        "total" : 4
+      },
+      "tags" : [
+
+      ],
+      "title" : "Live preview editor on swift-markdown-engine"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-14",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Agenda view for Upcoming.md",
+      "project" : "Ta Da MVP",
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Agenda view for Upcoming"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : "2026-10-30",
+      "dueDate" : null,
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Import iTerm2 colour schemes as themes.md",
+      "project" : "Ta Da MVP",
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Import iTerm2 colour schemes as themes"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : null,
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Pick a test framework.md",
+      "project" : "Ta Da MVP",
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Pick a test framework"
+    }
+  ],
+  "meta" : {
+    "today" : "2026-10-02",
+    "truncated" : false,
+    "vault" : "<vault>"
+  },
+  "ok" : true
+}

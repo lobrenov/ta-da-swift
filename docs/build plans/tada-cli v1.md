@@ -71,7 +71,9 @@ Starting point, as checked on 2026-12-06:
   - `--format text|json`. Text is the default in a terminal; JSON when output is piped, or with `--json`.
   - Text has one line per file (title, status, dates, parent) or per subtask (number, marker, title, due).
   - JSON is one envelope: `{ ok: true, data, meta: { today, vault, truncated } }`, or `{ ok: false, error: { code, message, hint, currentRevision? } }`.
-  - A file in `data` has these fields: `path`, `revision`, `title`, `kind`, `status`, `dueDate`, `deadline`, `agenda`, `repeat`, `project`, `area`, `tags`, `overdue`, `completedDate`, `logged`, `subtasks: { done, total }`.
+  - A file in `data` has these fields: `path`, `title`, `kind`, `status` (null for areas and notes), `dueDate`, `deadline`, `agenda`, `repeat`, `project`, `area`, `tags`, `overdue`, `completedDate`, `logged`, `subtasks: { done, total }`.
+  - `revision` is only in `show` and `subtask list`, which read the file's bytes; lists don't read files again.
+  - A subtask is `{ number, marker, state, title, due, parent, nested, quoted, line }`, `line` 1-based in the file.
   - A write's `data` is `{ written: [{ path, revision }], moved: { old: new } }`.
   - `--limit n` caps a list and sets `truncated`.
 - **Exit codes:**
@@ -90,13 +92,13 @@ Starting point, as checked on 2026-12-06:
     - `today` (the Agenda's Today)
     - `agenda [<date>|--week <date>]`
     - `upcoming [--days n]`
-    - `tasks [--project t] [--area t] [--tag t] [--status s] [--loose] [--logged]`
+    - `tasks [--project t] [--area t] [--tag t] [--status s] [--loose] [--logged]`: open tasks unless `--status` names one
     - `projects [--area t] [--all]`
     - `areas`
     - `tags`
-    - `show <file> [--max-bytes n]`: properties, revision, numbered subtasks, headings with their line numbers, outgoing links (resolved path or none), backlinks, warnings, and the body up to 20,000 bytes (`--no-body` leaves it out)
+    - `show <file> [--max-bytes n] [--no-body]`: properties, revision, numbered subtasks (`subtaskList`), headings with their 1-based file line, outgoing links (resolved path or null), backlinks, warnings, and the body up to 20,000 bytes (`bodyTruncated` when cut)
     - `subtask list <file>`
-    - `doctor`: `warnings(for:)` for every file, and unresolved `project:` and `area:` links
+    - `doctor`: `warnings(for:)` for every file, which includes unresolved `project:` and `area:` links, in the app's words
   - Writes, each with `--revision` and `--dry-run`:
     - `add <title> [--project t|--area t] [--due phrase] [--deadline phrase] [--tag t]… [--subtask text]…`. The file is made as Quick Entry makes a task, and each `--subtask` becomes a `- [ ]` line in its body.
     - `status <file>… <status> [--tasks done|cancelled|keep]`. `complete`, `cancel` and `reopen` are shorthands for it.
@@ -170,7 +172,7 @@ Starting point, as checked on 2026-12-06:
    - `npm test` and `npm run build` pass in `~/Projects/ta-da-obsidian`.
 
 ## Part 3 — tada, reads
-1. Add `Packages/TaDaCLI` with `tada`, the folder lookup, `--today`, `--format`, `--json`, `--limit`, file and subtask resolution, the JSON envelope and the exit codes. Check:
+1. Add `Packages/TaDaCLI` with `tada`, the folder lookup, `--today`, `--format`, `--json`, `--limit`, file resolution, the JSON envelope and the exit codes. Subtask resolution by number or text comes with the subtask writes in Part 4. Check:
    - `swift build --package-path Packages/TaDaCLI` passes.
    - `tada --help` lists the commands.
    - `tada vault`, run in `SampleVault/Ta Da/tasks/`, finds `SampleVault` from the working directory. Run in `/tmp`, it finds the list's first folder, and `--vault <name>` finds a listed folder by name.
@@ -180,7 +182,11 @@ Starting point, as checked on 2026-12-06:
    - `today`, `agenda` and `projects` give the same counts as the design-count tests for that date.
    - `subtask list` numbers match the app's subtask counts, with icon boxes left out.
    - `tada today` in `SampleVault/` matches the app's Today.
+
+   Recorded: 14 tests in 3 suites (16 goldens on DesignVault and 2 on TagVault, each JSON and text, in `Tests/TaDaCLITests/Golden/`; `TADA_UPDATE_GOLDEN=1` rewrites them). `tada today --today 2026-12-06` in `SampleVault/` gives the same 21 tasks as `VaultIndex.today`.
 3. Time `tada today` on the 1,000-file test folder. Check: the time is recorded here. If it's over a second, a stored index is the next step, not part of v1.
+
+   Recorded: 0.11 s for the release build on the generated folder (1,200 files), five runs alike.
 
 ## Part 4 — tada, writes
 1. Add `--revision`, `--dry-run` and the write envelope, then `add`, `schedule`, `deadline`, `agenda-on`, `agenda-off`, `move` and `tag`. Tests run each on a temporary copy of DesignVault and compare the bytes with the app's splice for the same change. Check:

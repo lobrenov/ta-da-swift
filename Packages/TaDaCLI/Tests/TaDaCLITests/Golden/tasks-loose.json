@@ -1,0 +1,142 @@
+{
+  "data" : [
+    {
+      "agenda" : false,
+      "area" : "Personal",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-02",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Message Max about a coat and a jacket.md",
+      "project" : null,
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Message Max about a coat and a jacket"
+    },
+    {
+      "agenda" : false,
+      "area" : "Personal",
+      "completedDate" : null,
+      "deadline" : "2026-10-02",
+      "dueDate" : null,
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Resolve the cabin payback.md",
+      "project" : null,
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 1,
+        "total" : 2
+      },
+      "tags" : [
+
+      ],
+      "title" : "Resolve the cabin payback"
+    },
+    {
+      "agenda" : false,
+      "area" : "Personal",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-02",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Shift my physio appointment.md",
+      "project" : null,
+      "repeat" : null,
+      "status" : "Blocked",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Shift my physio appointment"
+    },
+    {
+      "agenda" : false,
+      "area" : "Work",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-02",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Submit timesheet.md",
+      "project" : null,
+      "repeat" : "Weekly · Fri",
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Submit timesheet"
+    },
+    {
+      "agenda" : false,
+      "area" : "Personal",
+      "completedDate" : null,
+      "deadline" : "2026-10-06",
+      "dueDate" : "2026-10-02",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Update my claude.md files.md",
+      "project" : null,
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 2,
+        "total" : 5
+      },
+      "tags" : [
+
+      ],
+      "title" : "Update my claude.md files"
+    },
+    {
+      "agenda" : false,
+      "area" : "TTRPGs",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-03",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Update 2DS before the next session.md",
+      "project" : null,
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Update 2DS before the next session"
+    }
+  ],
+  "meta" : {
+    "today" : "2026-10-02",
+    "truncated" : false,
+    "vault" : "<vault>"
+  },
+  "ok" : true
+}

@@ -1,0 +1,140 @@
+{
+  "data" : [
+    {
+      "agenda" : false,
+      "area" : "Work",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : null,
+      "kind" : "project",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/projects/Atlas Billing.md",
+      "progress" : {
+        "done" : 0,
+        "total" : 1
+      },
+      "project" : null,
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Atlas Billing"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : null,
+      "kind" : "project",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/projects/End of year reviews.md",
+      "progress" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "project" : null,
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "End of year reviews"
+    },
+    {
+      "agenda" : false,
+      "area" : "Game Jams",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : null,
+      "kind" : "project",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/projects/Game Jam - Starfall.md",
+      "progress" : {
+        "done" : 0,
+        "total" : 1
+      },
+      "project" : null,
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Game Jam - Starfall"
+    },
+    {
+      "agenda" : false,
+      "area" : "Personal",
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : null,
+      "kind" : "project",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/projects/Sell the Kombi.md",
+      "progress" : {
+        "done" : 0,
+        "total" : 1
+      },
+      "project" : null,
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Sell the Kombi"
+    },
+    {
+      "agenda" : false,
+      "area" : "Personal",
+      "completedDate" : null,
+      "deadline" : "2026-12-18",
+      "dueDate" : null,
+      "kind" : "project",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/projects/Ta Da MVP.md",
+      "progress" : {
+        "done" : 2,
+        "total" : 8
+      },
+      "project" : null,
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Ta Da MVP"
+    }
+  ],
+  "meta" : {
+    "today" : "2026-10-02",
+    "truncated" : false,
+    "vault" : "<vault>"
+  },
+  "ok" : true
+}

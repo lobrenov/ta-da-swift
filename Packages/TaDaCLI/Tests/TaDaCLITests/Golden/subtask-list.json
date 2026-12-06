@@ -1,0 +1,69 @@
+{
+  "data" : {
+    "path" : "Ta Da/tasks/Update my claude.md files.md",
+    "revision" : "sha256:b5175022a4b633cf371999d5bd61f7678630ef8746faa69e403ffa02e604ee33",
+    "subtasks" : [
+      {
+        "due" : null,
+        "line" : 18,
+        "marker" : "x",
+        "nested" : false,
+        "number" : 1,
+        "parent" : null,
+        "quoted" : false,
+        "state" : "done",
+        "title" : "Audit the global file"
+      },
+      {
+        "due" : null,
+        "line" : 19,
+        "marker" : "x",
+        "nested" : false,
+        "number" : 2,
+        "parent" : null,
+        "quoted" : false,
+        "state" : "done",
+        "title" : "Trim the Ta Da repo file"
+      },
+      {
+        "due" : null,
+        "line" : 20,
+        "marker" : " ",
+        "nested" : false,
+        "number" : 3,
+        "parent" : null,
+        "quoted" : false,
+        "state" : "open",
+        "title" : "Add Swift test conventions"
+      },
+      {
+        "due" : null,
+        "line" : 21,
+        "marker" : " ",
+        "nested" : false,
+        "number" : 4,
+        "parent" : null,
+        "quoted" : false,
+        "state" : "open",
+        "title" : "Remove stale Obsidian vault paths"
+      },
+      {
+        "due" : null,
+        "line" : 22,
+        "marker" : " ",
+        "nested" : false,
+        "number" : 5,
+        "parent" : null,
+        "quoted" : false,
+        "state" : "open",
+        "title" : "Commit and push"
+      }
+    ]
+  },
+  "meta" : {
+    "today" : "2026-10-02",
+    "truncated" : false,
+    "vault" : "<vault>"
+  },
+  "ok" : true
+}

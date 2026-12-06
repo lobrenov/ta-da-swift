@@ -1,0 +1,56 @@
+{
+  "data" : [
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : null,
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "tasks/Buy mulch.md",
+      "project" : "Garden",
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+        "errands",
+        "home/garden"
+      ],
+      "title" : "Buy mulch"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : null,
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "tasks/Prune the lemon tree.md",
+      "project" : "Garden",
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+        "home/garden",
+        "errands"
+      ],
+      "title" : "Prune the lemon tree"
+    }
+  ],
+  "meta" : {
+    "today" : "2026-10-02",
+    "truncated" : false,
+    "vault" : "<vault>"
+  },
+  "ok" : true
+}

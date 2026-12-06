@@ -1,0 +1,54 @@
+{
+  "data" : [
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-05",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Book a roadworthy for the Kombi.md",
+      "project" : "Sell the Kombi",
+      "repeat" : null,
+      "status" : "Not Started",
+      "subtasks" : {
+        "done" : 0,
+        "total" : 0
+      },
+      "tags" : [
+
+      ],
+      "title" : "Book a roadworthy for the Kombi"
+    },
+    {
+      "agenda" : false,
+      "area" : null,
+      "completedDate" : null,
+      "deadline" : null,
+      "dueDate" : "2026-10-05",
+      "kind" : "task",
+      "logged" : false,
+      "overdue" : false,
+      "path" : "Ta Da/tasks/Read and write files through iCloud Drive.md",
+      "project" : "Ta Da MVP",
+      "repeat" : null,
+      "status" : "Doing",
+      "subtasks" : {
+        "done" : 3,
+        "total" : 5
+      },
+      "tags" : [
+
+      ],
+      "title" : "Read and write files through iCloud Drive"
+    }
+  ],
+  "meta" : {
+    "today" : "2026-10-02",
+    "truncated" : false,
+    "vault" : "<vault>"
+  },
+  "ok" : true
+}

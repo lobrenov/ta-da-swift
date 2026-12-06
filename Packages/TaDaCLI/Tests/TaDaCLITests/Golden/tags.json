@@ -1,0 +1,60 @@
+{
+  "data" : [
+    {
+      "count" : 4,
+      "depth" : 0,
+      "tag" : "errands"
+    },
+    {
+      "count" : 4,
+      "depth" : 0,
+      "tag" : "Home"
+    },
+    {
+      "count" : 3,
+      "depth" : 1,
+      "tag" : "home/garden"
+    },
+    {
+      "count" : 1,
+      "depth" : 0,
+      "tag" : "logged-only"
+    },
+    {
+      "count" : 2,
+      "depth" : 0,
+      "tag" : "people"
+    },
+    {
+      "count" : 1,
+      "depth" : 1,
+      "tag" : "people/dan"
+    },
+    {
+      "count" : 1,
+      "depth" : 1,
+      "tag" : "People/Max"
+    },
+    {
+      "count" : 2,
+      "depth" : 0,
+      "tag" : "quick win"
+    },
+    {
+      "count" : 2,
+      "depth" : 0,
+      "tag" : "Work"
+    },
+    {
+      "count" : 2,
+      "depth" : 1,
+      "tag" : "Work/Clients"
+    }
+  ],
+  "meta" : {
+    "today" : "2026-10-02",
+    "truncated" : false,
+    "vault" : "<vault>"
+  },
+  "ok" : true
+}

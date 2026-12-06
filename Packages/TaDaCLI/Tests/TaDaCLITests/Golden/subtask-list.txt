@@ -1,0 +1,5 @@
+1. [x] Audit the global file
+2. [x] Trim the Ta Da repo file
+3. [ ] Add Swift test conventions
+4. [ ] Remove stale Obsidian vault paths
+5. [ ] Commit and push

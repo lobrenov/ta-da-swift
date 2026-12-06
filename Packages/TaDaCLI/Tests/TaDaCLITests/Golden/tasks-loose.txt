@@ -1,0 +1,6 @@
+Message Max about a coat and a jacket · Not Started · due 2026-10-02 · in Personal
+Resolve the cabin payback · Doing · deadline 2026-10-02 · in Personal · 1/2 subtasks
+Shift my physio appointment · Blocked · due 2026-10-02 · in Personal
+Submit timesheet · Not Started · due 2026-10-02 · in Work
+Update my claude.md files · Doing · due 2026-10-02 · deadline 2026-10-06 · in Personal · 2/5 subtasks
+Update 2DS before the next session · Not Started · due 2026-10-03 · in TTRPGs

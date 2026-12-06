@@ -1,0 +1,244 @@
+{
+  "data" : [
+    {
+      "date" : "2026-10-03",
+      "file" : {
+        "agenda" : false,
+        "area" : "TTRPGs",
+        "completedDate" : null,
+        "deadline" : null,
+        "dueDate" : "2026-10-03",
+        "kind" : "task",
+        "logged" : false,
+        "overdue" : false,
+        "path" : "Ta Da/tasks/Update 2DS before the next session.md",
+        "project" : null,
+        "repeat" : null,
+        "status" : "Not Started",
+        "subtasks" : {
+          "done" : 0,
+          "total" : 0
+        },
+        "tags" : [
+
+        ],
+        "title" : "Update 2DS before the next session"
+      },
+      "kind" : "due"
+    },
+    {
+      "date" : "2026-10-05",
+      "file" : {
+        "agenda" : false,
+        "area" : null,
+        "completedDate" : null,
+        "deadline" : null,
+        "dueDate" : "2026-10-05",
+        "kind" : "task",
+        "logged" : false,
+        "overdue" : false,
+        "path" : "Ta Da/tasks/Book a roadworthy for the Kombi.md",
+        "project" : "Sell the Kombi",
+        "repeat" : null,
+        "status" : "Not Started",
+        "subtasks" : {
+          "done" : 0,
+          "total" : 0
+        },
+        "tags" : [
+
+        ],
+        "title" : "Book a roadworthy for the Kombi"
+      },
+      "kind" : "due"
+    },
+    {
+      "date" : "2026-10-05",
+      "file" : {
+        "agenda" : false,
+        "area" : null,
+        "completedDate" : null,
+        "deadline" : null,
+        "dueDate" : "2026-10-05",
+        "kind" : "task",
+        "logged" : false,
+        "overdue" : false,
+        "path" : "Ta Da/tasks/Read and write files through iCloud Drive.md",
+        "project" : "Ta Da MVP",
+        "repeat" : null,
+        "status" : "Doing",
+        "subtasks" : {
+          "done" : 3,
+          "total" : 5
+        },
+        "tags" : [
+
+        ],
+        "title" : "Read and write files through iCloud Drive"
+      },
+      "kind" : "due"
+    },
+    {
+      "date" : "2026-10-06",
+      "file" : {
+        "agenda" : false,
+        "area" : "Personal",
+        "completedDate" : null,
+        "deadline" : "2026-10-06",
+        "dueDate" : "2026-10-02",
+        "kind" : "task",
+        "logged" : false,
+        "overdue" : false,
+        "path" : "Ta Da/tasks/Update my claude.md files.md",
+        "project" : null,
+        "repeat" : null,
+        "status" : "Doing",
+        "subtasks" : {
+          "done" : 2,
+          "total" : 5
+        },
+        "tags" : [
+
+        ],
+        "title" : "Update my claude.md files"
+      },
+      "kind" : "deadline"
+    },
+    {
+      "date" : "2026-10-07",
+      "file" : {
+        "agenda" : false,
+        "area" : null,
+        "completedDate" : null,
+        "deadline" : null,
+        "dueDate" : "2026-10-07",
+        "kind" : "task",
+        "logged" : false,
+        "overdue" : false,
+        "path" : "Ta Da/tasks/Build the sidebar domains.md",
+        "project" : "Ta Da MVP",
+        "repeat" : null,
+        "status" : "Doing",
+        "subtasks" : {
+          "done" : 0,
+          "total" : 0
+        },
+        "tags" : [
+
+        ],
+        "title" : "Build the sidebar domains"
+      },
+      "kind" : "due"
+    },
+    {
+      "date" : "2026-10-08",
+      "file" : {
+        "agenda" : false,
+        "area" : null,
+        "completedDate" : null,
+        "deadline" : "2026-10-08",
+        "dueDate" : "2026-10-02",
+        "kind" : "task",
+        "logged" : false,
+        "overdue" : false,
+        "path" : "Ta Da/tasks/Update Dan’s website for Starfall.md",
+        "project" : "Game Jam - Starfall",
+        "repeat" : null,
+        "status" : "Doing",
+        "subtasks" : {
+          "done" : 1,
+          "total" : 3
+        },
+        "tags" : [
+
+        ],
+        "title" : "Update Dan’s website for Starfall"
+      },
+      "kind" : "deadline"
+    },
+    {
+      "date" : "2026-10-09",
+      "file" : {
+        "agenda" : false,
+        "area" : null,
+        "completedDate" : null,
+        "deadline" : "2026-10-16",
+        "dueDate" : "2026-10-09",
+        "kind" : "task",
+        "logged" : false,
+        "overdue" : false,
+        "path" : "Ta Da/tasks/Live preview editor on swift-markdown-engine.md",
+        "project" : "Ta Da MVP",
+        "repeat" : null,
+        "status" : "Blocked",
+        "subtasks" : {
+          "done" : 1,
+          "total" : 4
+        },
+        "tags" : [
+
+        ],
+        "title" : "Live preview editor on swift-markdown-engine"
+      },
+      "kind" : "due"
+    },
+    {
+      "date" : "2026-10-14",
+      "file" : {
+        "agenda" : false,
+        "area" : null,
+        "completedDate" : null,
+        "deadline" : null,
+        "dueDate" : "2026-10-14",
+        "kind" : "task",
+        "logged" : false,
+        "overdue" : false,
+        "path" : "Ta Da/tasks/Agenda view for Upcoming.md",
+        "project" : "Ta Da MVP",
+        "repeat" : null,
+        "status" : "Not Started",
+        "subtasks" : {
+          "done" : 0,
+          "total" : 0
+        },
+        "tags" : [
+
+        ],
+        "title" : "Agenda view for Upcoming"
+      },
+      "kind" : "due"
+    },
+    {
+      "date" : "2026-10-16",
+      "file" : {
+        "agenda" : false,
+        "area" : null,
+        "completedDate" : null,
+        "deadline" : "2026-10-16",
+        "dueDate" : "2026-10-09",
+        "kind" : "task",
+        "logged" : false,
+        "overdue" : false,
+        "path" : "Ta Da/tasks/Live preview editor on swift-markdown-engine.md",
+        "project" : "Ta Da MVP",
+        "repeat" : null,
+        "status" : "Blocked",
+        "subtasks" : {
+          "done" : 1,
+          "total" : 4
+        },
+        "tags" : [
+
+        ],
+        "title" : "Live preview editor on swift-markdown-engine"
+      },
+      "kind" : "deadline"
+    }
+  ],
+  "meta" : {
+    "today" : "2026-10-02",
+    "truncated" : false,
+    "vault" : "<vault>"
+  },
+  "ok" : true
+}

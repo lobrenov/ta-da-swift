@@ -1,0 +1,34 @@
+Update my claude.md files · Doing · due 2026-10-02 · deadline 2026-10-06 · in Personal · 2/5 subtasks
+path: Ta Da/tasks/Update my claude.md files.md
+revision: sha256:b5175022a4b633cf371999d5bd61f7678630ef8746faa69e403ffa02e604ee33
+
+Subtasks:
+  1. [x] Audit the global file
+  2. [x] Trim the Ta Da repo file
+  3. [ ] Add Swift test conventions
+  4. [ ] Remove stale Obsidian vault paths
+  5. [ ] Commit and push
+
+Headings:
+  16: ## Subtasks
+
+Links:
+  Ta Da MVP
+
+Warnings:
+  No area is called “Personal”, so this file has no parent.
+
+---
+
+Bring the project instruction files in line with how I actually work now.
+
+## Subtasks
+
+- [x] Audit the global file
+- [x] Trim the Ta Da repo file
+- [ ] Add Swift test conventions
+- [ ] Remove stale Obsidian vault paths
+- [ ] Commit and push
+
+Related: [[Ta Da MVP]]
+

@@ -1,0 +1,10 @@
+Ta Da/projects/Atlas Billing.md
+  No area is called “Work”, so this file has no parent.
+Ta Da/projects/Game Jam - Starfall.md
+  No area is called “Game Jams”, so this file has no parent.
+Ta Da/projects/Sell the Kombi.md
+  No area is called “Personal”, so this file has no parent.
+Ta Da/projects/Ta Da MVP.md
+  No area is called “Personal”, so this file has no parent.
+Ta Da/tasks/Agenda view for Upcoming.md
+  The `area` “Personal” is ignored: a task names its project or its area, and this one has a `project`.

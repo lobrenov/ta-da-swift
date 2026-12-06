@@ -1,0 +1,40 @@
+{
+  "data" : [
+    {
+      "path" : "Ta Da/projects/Atlas Billing.md",
+      "warnings" : [
+        "No area is called “Work”, so this file has no parent."
+      ]
+    },
+    {
+      "path" : "Ta Da/projects/Game Jam - Starfall.md",
+      "warnings" : [
+        "No area is called “Game Jams”, so this file has no parent."
+      ]
+    },
+    {
+      "path" : "Ta Da/projects/Sell the Kombi.md",
+      "warnings" : [
+        "No area is called “Personal”, so this file has no parent."
+      ]
+    },
+    {
+      "path" : "Ta Da/projects/Ta Da MVP.md",
+      "warnings" : [
+        "No area is called “Personal”, so this file has no parent."
+      ]
+    },
+    {
+      "path" : "Ta Da/tasks/Agenda view for Upcoming.md",
+      "warnings" : [
+        "The `area` “Personal” is ignored: a task names its project or its area, and this one has a `project`."
+      ]
+    }
+  ],
+  "meta" : {
+    "today" : "2026-10-02",
+    "truncated" : true,
+    "vault" : "<vault>"
+  },
+  "ok" : true
+}

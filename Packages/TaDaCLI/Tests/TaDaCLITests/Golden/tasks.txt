@@ -1,0 +1,15 @@
+Create a system testing plan · Not Started · deadline 2026-10-02 · in Atlas Billing · 0/4 subtasks
+Message Max about a coat and a jacket · Not Started · due 2026-10-02 · in Personal
+Resolve the cabin payback · Doing · deadline 2026-10-02 · in Personal · 1/2 subtasks
+Shift my physio appointment · Blocked · due 2026-10-02 · in Personal
+Submit timesheet · Not Started · due 2026-10-02 · in Work
+Update Dan’s website for Starfall · Doing · due 2026-10-02 · deadline 2026-10-08 · in Game Jam - Starfall · 1/3 subtasks
+Update my claude.md files · Doing · due 2026-10-02 · deadline 2026-10-06 · in Personal · 2/5 subtasks
+Update 2DS before the next session · Not Started · due 2026-10-03 · in TTRPGs
+Book a roadworthy for the Kombi · Not Started · due 2026-10-05 · in Sell the Kombi
+Read and write files through iCloud Drive · Doing · due 2026-10-05 · in Ta Da MVP · 3/5 subtasks
+Build the sidebar domains · Doing · due 2026-10-07 · in Ta Da MVP
+Live preview editor on swift-markdown-engine · Blocked · due 2026-10-09 · deadline 2026-10-16 · in Ta Da MVP · 1/4 subtasks
+Agenda view for Upcoming · Not Started · due 2026-10-14 · in Ta Da MVP
+Import iTerm2 colour schemes as themes · Not Started · deadline 2026-10-30 · in Ta Da MVP
+Pick a test framework · Not Started · in Ta Da MVP
