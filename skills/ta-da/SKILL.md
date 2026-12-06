@@ -1,84 +1,84 @@
 ---
 name: ta-da
-description: Read and review a Ta Da folder (markdown tasks, projects and areas with YAML frontmatter, as the Ta Da app and its Obsidian plugin keep them). Use when the user asks about their tasks, projects, areas, subtasks, the Agenda, Today, what's due or overdue, or to review a project or area, in a folder with a top-level "Ta Da/" folder.
+description: Read, review and change a Ta Da folder (markdown tasks, projects and areas with YAML frontmatter, as the Ta Da app and its Obsidian plugin keep them) through the tada command. Use when the user asks about or wants to change their tasks, projects, areas, subtasks, the Agenda, Today, what's due or overdue, to review a project or area, or to work through a task's steps, in a folder with a top-level "Ta Da/" folder.
 ---
 
 # Ta Da
 
-A Ta Da folder is a folder of markdown files, one per task, project, area or note, with a `Ta Da/` folder at its top level.
-
-**This version only reads.** Don't change any file in a Ta Da folder. When the user asks for a change, tell them to make it in Ta Da or the Obsidian plugin.
+A Ta Da folder is a folder of markdown files, one per task, project, area or note, with a `Ta Da/` folder at its top level. `tada` reads it and changes it with the app's rules. When `tada` isn't found, tell the user to run `scripts/install-cli.sh` from their clone of the Ta Da repo.
 
 ## Folders
 
-`~/.config/ta-da/vaults` lists the user's Ta Da folders: one absolute path per line, the first being the default. A line can add a tab and a name; without one, the folder is named by its last path component. `#` starts a comment. Ta Da's own iCloud folder ends in `Documents`, so give it a name (`Ta Da`).
+`tada` reads, in order: `--vault <path or name>`, `TADA_VAULT`, the nearest parent of the working directory with a top-level `Ta Da/`, then the first folder in `~/.config/ta-da/vaults`. Pass `--vault` when the user names a folder. `tada vault` prints the folder and how it was found; `tada vaults` prints the list, marking missing folders.
 
-The folder to read is, in order:
-1. the one the user names, by name or path;
-2. `TADA_VAULT`;
-3. the nearest parent of the working directory with a top-level `Ta Da/`;
-4. the first in the list.
+`~/.config/ta-da/vaults` has one absolute path per line, the first being the default. A line can add a tab and a name; without one, the folder is named by its last path component. `#` starts a comment. Ta Da's own iCloud folder ends in `Documents`, so give it a name (`Ta Da`).
 
-`scripts/items.sh [name or path]` picks it the same way.
-
-When the list is missing and the working directory isn't in a Ta Da folder:
+When `tada vault` exits 5 (`NO_VAULT`) and the list is missing:
 1. Look for folders with a top-level `Ta Da/`:
    - `find ~ -maxdepth 4 -type d -name 'Ta Da' -not -path '*/.*' -not -path "$HOME/Library/*"`
    - `find ~/Library/Mobile\ Documents/{iCloud~com~lobrenov~TaDa,com~apple~CloudDocs,iCloud~md~obsidian} -maxdepth 4 -type d -name 'Ta Da'`
 2. Ask the user which of their parents to keep, and which is the default.
 3. Write them to `~/.config/ta-da/vaults`, the default first.
 
-When a folder in the list no longer exists, say so and offer to remove its line.
+When `tada vaults` marks a folder missing, say so and offer to remove its line.
 
 ## Files
 
-- **Kind** is `type: task`, `project` or `area` in the frontmatter (any case). A `.md` file without one is a note. Hidden folders, `.obsidian` and `.trash` are skipped.
-- **Title** is the filename without `.md`.
-- **Keys:**
-  - `status`: `Not Started`, `Doing`, `Ongoing`, `Done`, `Blocked` or `Cancelled`, in any case. Missing means Not Started. Done and Cancelled are *completed*; any other status is *open*.
-  - `project: "[[Title]]"`: the task's project.
-  - `area: "[[Title]]"`: a project's area, or a task's area when it has no project.
-  - `dueDate`, `deadline`, `completedDate`: `YYYY-MM-DD`.
-  - `agenda: true`: puts a task on the Agenda.
-  - `repeat`: a rule such as `every week on Fri`.
-  - `tags`
-- **Parents:** a task in a project is in that project's area, which isn't written in the task. A link resolves by title, ignoring case. A link that doesn't resolve places the file nowhere.
-- **Logged** files are under `Ta Da/logbook/`. They're completed history: leave them out of every list unless the user asks about past work.
-- **Subtasks** are the body's checkboxes, outside code:
-  - `[ ]`, `[/]` (doing), `[>]` and `[<]` are open.
-  - `[x]` and `[X]` are done.
-  - `[-]` is cancelled and left out of the total.
-  - Other markers are icons, not subtasks.
-  - A subtask's line can carry `>YYYY-MM-DD` (its due date) and `@[[Title]]` (its project or area).
+- **Kind** is `type: task`, `project` or `area` in the frontmatter. A `.md` file without one is a note.
+- **Title** is the filename without `.md`. `tada` takes a file by title or by path (`Ta Da/tasks/Book the removalists.md`).
+- **Status:** `Not Started`, `Doing`, `Ongoing`, `Done`, `Blocked` or `Cancelled`. Done and Cancelled are *completed*; the others are *open*. Areas have none.
+- **Parents:** a task's `project` or `area`, a project's `area`. A task in a project is in that project's area.
+- **Logged** files are under `Ta Da/logbook/`: completed history, left out of lists unless asked for (`tasks --logged`).
+- **Subtasks** are the body's checkboxes, numbered from 1: `[ ]`, `[/]` (doing), `[>]`, `[<]` open; `[x]` done; `[-]` cancelled. Other markers are icons. A line can carry `>YYYY-MM-DD` (due) and `@[[Title]]` (its project or area).
 
-`reference/file-format.md` is the full format. Read it for anything this page doesn't cover.
+`reference/file-format.md` is the full format.
 
 ## Reading
 
-`scripts/items.sh` (in this skill's folder) prints one tab-separated line per task, project and area, logged ones included:
+| Ask | Command |
+|---|---|
+| Today, overdue | `tada today` |
+| A day or week of the Agenda | `tada agenda <date>`, `tada agenda --week <date>` |
+| Upcoming | `tada upcoming [--days n]` |
+| Tasks | `tada tasks [--project t] [--area t] [--tag t] [--status s] [--loose] [--logged]` |
+| Projects, areas, tags | `tada projects [--area t] [--all]`, `tada areas`, `tada tags` |
+| A file | `tada show <file>`: properties, revision, numbered subtasks, headings, links, backlinks, body |
+| Subtasks | `tada subtask list <file>` |
+| Problems | `tada doctor` |
 
-```
-path  kind  status  dueDate  deadline  agenda  project  area  completedDate  subtasks
-```
+Dates are phrases as the date menus read them (`fri`, `next week`, `2026-12-24`). `--today YYYY-MM-DD` reads the folder as of another day. Output is JSON when piped: `{ok, data, meta}`, or `{ok: false, error: {code, message, hint, currentRevision}}`. `--format text` gives one line per file.
 
-Run it once, then filter its output. Compare `status` ignoring case. Today is the local date unless the user names one.
-
-- **Today** (the Agenda's Today): tasks not logged that are either:
-  - open, with `agenda` `true` or a `dueDate` or `deadline` on or before today; or
-  - completed today.
-
-  Sort by the earliest of those dates, counting an Agenda task as today.
-- **Overdue:** open, with a `dueDate` or `deadline` before today.
-- **A day or week of the Agenda:** tasks not logged, open or Done, with a `dueDate` or `deadline` in it.
-- **Upcoming:** open tasks dated after today, by date.
-- **Loose tasks:** open tasks whose `project` and `area` don't resolve to a live project or area.
-- **A project:** the tasks whose `project` is its title, not logged.
-  - Progress is Done over all of its tasks, logged ones included, leaving out Cancelled ones.
-  - For a review, list each open task with status, dates and subtasks.
-  - Flag overdue and Blocked tasks, open tasks with no date, and open tasks whose subtasks are all done.
-- **An area:** its projects (`area` is its title), and its tasks: those filed in its projects plus those whose `area` is its title.
-- **Subtasks of a file:** `grep -nE '^[[:space:]>]*([-*+]|[0-9]+[.)]) \[.\]' "<path>"`. The line number from grep is 1-based.
-- **Tags:** `grep -rn` the `tags:` lines and the body's `#tags`. A tag matches ignoring case, and `home/garden` is a child of `home`.
-- **Bodies and notes:** read the file.
+For a project review, `tada show` the project and `tada tasks --project <title>`. Flag overdue and Blocked tasks, open tasks with no date, and open tasks whose subtasks are all done. Read notes and bodies with Read or `grep`.
 
 Name files by title in replies, not by path.
+
+## Changing
+
+| Change | Command |
+|---|---|
+| New task | `tada add <title> [--project t\|--area t] [--due d] [--deadline d] [--tag t]… [--subtask text]…` |
+| Status | `tada complete`, `cancel`, `reopen <file>…`; `tada status <file>… <status> [--tasks done\|cancelled\|keep]` |
+| Dates | `tada schedule <file>… <date\|none>`, `tada deadline <file>… <date\|none>` |
+| Agenda | `tada agenda-on <file>…`, `tada agenda-off <file>…` |
+| Parent | `tada move <file>… <project or area\|none>` |
+| Tags | `tada tag <file>… +t -t` (`-#h` removes a tag named `h`) |
+| Subtasks | `tada subtask tick\|reopen\|cancel\|start <file> <number or text>…`, `tada subtask add <file> <text>… [--due d]` |
+
+Every write takes `--revision` and `--dry-run`, and returns `{written: [{path, revision}], moved: {old: new}}`.
+
+Rules:
+- Change status, dates, Agenda, parent, tags and subtask markers only through `tada`, with `--revision` from the last `show` or write of that file. A write naming several files can't take `--revision`; `show` each first.
+- Completing or cancelling a project with open tasks exits 4 with `NEEDS_ANSWER`: ask the user, then pass `--tasks done`, `cancelled` or `keep`.
+- On `CONFLICT` (exit 4), the file changed: `show` it again and carry on from what it says now.
+- Run `--dry-run` first, and ask, before a write that touches more than 10 files.
+- Edit a body's other text by hand, splicing lines and keeping the rest byte for byte.
+- Never create, rename, move or delete a Ta Da file by hand, and never edit its frontmatter by hand. Renaming, deleting, logging and repeat rules aren't supported: tell the user to do them in Ta Da or the Obsidian plugin.
+- Write nothing outside a Ta Da folder except the folder list.
+- When a command isn't here, `tada --experimental-dump-help` lists them all.
+
+## Working through a task
+
+1. `tada show <task>`.
+2. `tada subtask add` the steps it doesn't have yet.
+3. For each step: `tada subtask start` it, do the work, then `tada subtask tick` it. Pass the revision each write returns to the next.
+4. Ask before `tada complete <task>`.

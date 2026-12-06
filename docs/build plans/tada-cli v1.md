@@ -223,7 +223,11 @@ Starting point, as checked on 2026-12-06:
    - "work through Build a playable prototype" adds missing steps, starts and ticks one subtask at a time with `--revision`, and asks before completing the task. Each write shows in the app as it happens.
    - Editing the task in the app between two steps gives a `CONFLICT`, after which Claude reads it again and carries on.
    - "rename the Pixel platformer project" is declined as not supported.
+
+   Recorded: `SKILL.md` rewritten (Reading and Changing tables, rules, Working through a task); `scripts/items.sh` removed. `tada <command> --help` and `tada help <command>` print that command's help (they printed the top-level help).
 2. Make `scripts/install-cli.sh` also build and link `tada`. Check: with an empty home folder, it installs both, `which tada` finds it, and running it again changes nothing.
+
+   Recorded: checked with an empty `HOME`; a file already at `~/.local/bin/tada` exits 1 and stays. `tada` reads `~/.config/ta-da/vaults` from the user's home folder, not `HOME`.
 3. Update the docs:
    - `docs/architecture.md`: a tada-cli section with the package, the commands, the envelope and exit codes, `StatusRules` and the skill.
    - `CLAUDE.md`: under Commands, the build, test and install commands; under Layout, `Packages/TaDaCLI/` and `skills/ta-da/`.

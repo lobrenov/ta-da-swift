@@ -39,7 +39,12 @@ struct Tada: AsyncParsableCommand {
                 || zip(arguments, arguments.dropFirst()).contains { $0 == ("--format", "json") } || !environment.isTerminal
             return render(CLIError(.invalidArgument, message(for: error)), json: json)
         }
-        guard let tada = command as? any TadaCommand else { return RunResult(stdout: helpMessage() + "\n") }
+        guard let tada = command as? any TadaCommand else {
+            // Help and command groups: running them throws the help to print.
+            var command = command
+            do { try command.run() } catch { return RunResult(stdout: fullMessage(for: error) + "\n") }
+            return RunResult(stdout: helpMessage() + "\n")
+        }
         let json = tada.global.isJSON(in: environment)
         do {
             let context = try Context(options: tada.global, environment: environment)

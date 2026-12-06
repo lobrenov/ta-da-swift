@@ -8,6 +8,8 @@ How the app is built. The file format and writing rules are in `docs/file-format
 - **TaDa** (`TaDa/`, app target): SwiftUI views over an `@Observable` `AppModel`. macOS 26 and iOS 26 minimum; on the Mac, App Sandbox with user-selected read/write, Calendars and outgoing connections. The model, theme, live editor, folder handling and the document's title, body, banner and footer build for both; the Mac's views are behind `#if os(macOS)` and the iPhone's are in `TaDa/iOS/`.
 - **MarkdownEngine** (package `swift-markdown-engine-extended`, pinned to an exact `-live.<n>` tag): the Live editor, a fork of swift-markdown-engine under Apache-2.0, for macOS and iOS. Parsing, styling, layout, input and the text-delegate path are shared; `Platform/Platform.swift` names the AppKit and UIKit types, and `TextView/iOS/` holds the iOS editor. Its `FORK.md` lists the changes from upstream. Its package also declares HighlighterSwift and SwiftMath, for upstream's code-block and LaTeX products; `Package.resolved` pins them within the fork's `from:` ranges (a re-resolve may move them, harmlessly) and Xcode fetches them, but Ta Da doesn't link or build them.
 
+- **tada** (`Packages/TaDaCLI`, its own package): the command-line tool over TaDaCore, Mac only. See tada below.
+
 The workspace `TaDa.xcworkspace` holds the project and TaDaCore; the test plan `TaDa.xctestplan` runs TaDaTests, TaDaCoreTests and TaDaUITests.
 
 `TaDa/Acknowledgements.txt` ships in the app bundle with the notices and licences of the linked packages (the editor fork, Yams and its libyaml, and Sparkle) and of the bundled themes' palettes (Ayu, Catppuccin), copied from their own files; Settings ▸ About lists each package's name, URL and licence from it (`Acknowledgement`).
@@ -315,3 +317,16 @@ Its search (Tasks and Tags views) puts the searched day or week first, as the ap
 On a phone, the navigator in Obsidian's drawer shows one pane at a time, with a top bar (back, Search, New task) and a bottom bar for Agenda and Projects.
 
 It doesn't show Calendar events and reminders, and its Trash is read only. Its layout, commands and rules are in its `CLAUDE.md`; what it does for users is in its `README.md`.
+
+## tada
+
+`tada` (`Packages/TaDaCLI`) reads and changes a Ta Da folder from the command line, for the ta-da Claude skill. Its package depends on TaDaCore (path) and swift-argument-parser 1.8.2 (exact), whose licence is in `Packages/TaDaCLI/NOTICE.txt`; TaDaCore and the app don't link it. `scripts/install-cli.sh` builds its release product and links it as `~/.local/bin/tada`.
+
+- **Files:** `Tada.swift` (the root command, `Tada.run(_:in:)` returning output and exit code, the JSON envelope), `Context.swift` (folder lookup, `~/.config/ta-da/vaults`, loading, file resolution by path or title), `Rows.swift` (a file or subtask as text and JSON), `ReadCommands.swift`, `Writes.swift` (`WriteOptions`, `Edits`, `unifiedDiff`) and `WriteCommands.swift`.
+- **Folder:** `--vault` (a path or a listed name), `TADA_VAULT`, the nearest parent of the working directory with a top-level `Ta Da/`, then the list's first folder.
+- **Commands:** reads `vault`, `vaults`, `today`, `agenda`, `upcoming`, `tasks`, `projects`, `areas`, `tags`, `show`, `subtask list` and `doctor`, over `VaultIndex` and its queries with `--today`; writes `add`, `status` (`complete`, `cancel`, `reopen`), `schedule`, `deadline`, `agenda-on`, `agenda-off`, `move`, `tag` and `subtask tick|reopen|cancel|start|add`, through TaDaCore's splices.
+- **Writes:** `Edits` reads each file once, makes every change in memory, then writes each through `Vault.write(_:to:ifUnchangedFrom:)`, putting back the files already written when one changed. `--revision` (`sha256:` of the text's UTF-8, from `show` or the last write) makes a different file a `CONFLICT`; `--dry-run` returns a unified diff per file and the moves. Status changes apply `StatusRules`' plans, with `--tasks done|cancelled|keep` answering its question, and put back reopened logged files with `Vault.unlog`.
+- **Output:** text in a terminal, JSON when piped or with `--json`: `{ok, data, meta: {today, vault, truncated}}`, or `{ok: false, error: {code, message, hint, currentRevision}}`. Exit codes: 1 `RUNTIME`, 2 `INVALID_ARGUMENT` or `AMBIGUOUS`, 3 `NOT_FOUND`, 4 `CONFLICT` or `NEEDS_ANSWER`, 5 `NO_VAULT`.
+- **Tests:** `Packages/TaDaCLI/Tests/TaDaCLITests` run commands in process on DesignVault, TagVault and LoggingVault, writes on temporary copies; the read goldens are in `Golden/`.
+
+The ta-da skill (`skills/ta-da/`, linked as `~/.claude/skills/ta-da` by `scripts/install-cli.sh`) tells Claude what a Ta Da folder holds, reads and writes through `tada` with `--revision`, and works through a task by starting and ticking its subtasks one at a time. Its `reference/file-format.md` links `docs/file-format.md`.

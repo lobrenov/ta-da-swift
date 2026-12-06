@@ -188,6 +188,15 @@ private func expectGolden(_ text: String, _ name: String, sourceLocation: Source
         let dump = await Tada.run(["--experimental-dump-help"], in: environment())
         #expect(dump.code == 0)
         #expect(dump.stdout.contains("\"subcommands\""))
+        for arguments in [["add", "--help"], ["help", "add"]] {
+            let result = await Tada.run(arguments, in: environment())
+            #expect(result.code == 0)
+            #expect(result.stdout.contains("USAGE: tada add"))
+        }
+        let tick = await Tada.run(["subtask", "tick", "-h"], in: environment())
+        #expect(tick.stdout.contains("USAGE: tada subtask tick"))
+        let group = await Tada.run(["subtask"], in: environment())
+        #expect(group.stdout.contains("USAGE: tada subtask"))
     }
 }
 
