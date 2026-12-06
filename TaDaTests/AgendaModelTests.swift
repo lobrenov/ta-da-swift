@@ -257,6 +257,21 @@ struct AgendaModelTests {
         #expect(model.index.items.keys.filter { $0.lowercased().hasSuffix("2026-w40.md") }.count == 1)
     }
 
+    @Test func aDayShowsItsWeekNoteWhileItHasCheckboxes() async throws {
+        let model = await folder.model(today: LocalDate("2026-10-02")!)
+        let day = LocalDate("2026-10-02")!
+        #expect(model.weekNote(on: day) == nil, "no week note")
+        try folder.write("Plan\n", "periodic notes/Weekly Notes/2026-W40.md")
+        await model.refresh()
+        #expect(model.weekNote(on: day) == nil, "no checkboxes")
+        try folder.write("- [x] Plan\n", "periodic notes/Weekly Notes/2026-W40.md")
+        await model.refresh()
+        #expect(model.weekNote(on: day)?.path == "periodic notes/Weekly Notes/2026-W40.md")
+        #expect(model.weekNote(on: LocalDate("2026-10-05")!) == nil, "another week")
+        model.weekNotes = false
+        #expect(model.weekNote(on: day) == nil, "week notes off")
+    }
+
     @Test func tickingABoxInADailyNoteUpdatesItsDot() async throws {
         let model = await folder.model(today: LocalDate("2026-10-02")!)
         let path = "periodic notes/daily notes/2026-10-02.md"

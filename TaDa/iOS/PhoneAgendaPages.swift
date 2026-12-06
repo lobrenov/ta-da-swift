@@ -1,6 +1,6 @@
-// The Agenda tab's pages: a day (its note, events and reminders, then its tasks, with the picked tags' chips while the ⋯
-// menu's filter is on, and its repeating tasks' occurrences) or a week (its note, a row for each day, then the tasks due
-// in it), and the cards and rows that open a day's or a week's note.
+// The Agenda tab's pages: a day (its week note while it has checkboxes, its note, events and reminders, then its tasks,
+// with the picked tags' chips while the ⋯ menu's filter is on, and its repeating tasks' occurrences) or a week (its note,
+// a row for each day, then the tasks due in it), and the cards and rows that open a day's or a week's note.
 #if os(iOS)
 import SwiftUI
 import TaDaCore
@@ -55,6 +55,9 @@ private struct PhoneAgendaDay: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 AgendaPageHeading(text: day.formatted(.fullDate))
+                if !filter.isActive, let week = model.weekNote(on: day) {
+                    AgendaNote(model: model, period: .week(day.isoWeek), note: week, isInline: true)
+                }
                 AgendaNote(model: model, period: .day(day), note: note, isInline: day == model.today)
                 if !events.isEmpty || !reminders.isEmpty {
                     Color.clear.frame(height: 6)

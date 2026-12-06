@@ -3001,6 +3001,11 @@ import UIKit
         }
     }
 
+    /// The week note a day shows above its own: the day's week's note, while it has checkboxes.
+    func weekNote(on day: LocalDate) -> Item? {
+        note(for: .week(day.isoWeek)).flatMap { $0.subtasks.total > 0 ? $0 : nil }
+    }
+
     /// Where the note of a day or week is, or would be made.
     func notePath(for period: AgendaSelection) -> String {
         switch period {

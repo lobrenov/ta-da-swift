@@ -1,6 +1,7 @@
-// The Agenda's day: the daily note's row, the day's events then reminders, then the picked tags' chips and the Group and
-// Filter capsule over its tasks as Today's list groups them, then the coming occurrences of repeating tasks in a
-// Repeats group. While tags are picked the events and reminders hide.
+// The Agenda's day: the week note's card while it has checkboxes, the daily note's row, the day's events then
+// reminders, then the picked tags' chips and the Group and Filter capsule over its tasks as Today's list groups them,
+// then the coming occurrences of repeating tasks in a Repeats group. While tags are picked the week note, events and
+// reminders hide.
 #if os(macOS)
 import SwiftUI
 import TaDaCore
@@ -28,6 +29,7 @@ struct AgendaDayList: View {
             AgendaStrip(model: model)
         } content: {
             VStack(alignment: .leading, spacing: 8) {
+                if !filter.isActive, model.weekNote(on: day) != nil { AgendaNoteRow(model: model, period: .week(day.isoWeek)) }
                 AgendaNoteRow(model: model, period: .day(day))
                 if !events.isEmpty || !reminders.isEmpty {
                     VStack(alignment: .leading, spacing: 1) {
