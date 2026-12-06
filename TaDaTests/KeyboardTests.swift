@@ -130,6 +130,40 @@ struct KeyboardTests {
         #expect(model.selection == "Meetings/Budget.md")
     }
 
+    @Test func arrowKeysStayInTheListWithTheKeyboardBesideTheAgendaPanel() async throws {
+        let today = LocalDate("2026-10-03")!
+        let panel = try TestFolder([
+            "Ta Da/projects/P.md": "---\ntype: project\nstatus: Doing\n---\n",
+            "Ta Da/tasks/P1.md": "---\ntype: task\nstatus: Not Started\nproject: \"[[P]]\"\n---\n",
+            "Ta Da/tasks/P2.md": "---\ntype: task\nstatus: Not Started\nproject: \"[[P]]\"\n---\n",
+            "Ta Da/tasks/P3.md": "---\ntype: task\nstatus: Not Started\nproject: \"[[P]]\"\n---\n",
+            "Ta Da/tasks/Today.md": "---\ntype: task\nstatus: Not Started\ndueDate: \(today)\n---\n",
+            "Ta Da/tasks/Later.md": "---\ntype: task\nstatus: Not Started\n---\n",
+        ])
+        let model = await panel.model()
+        model.layout = .comfortable
+        model.agendaPlacement = .right
+        model.agendaPanelOpen = true
+        model.show(.project("Ta Da/projects/P.md"))
+        let window = try await window(for: model)
+        defer { window.orderOut(nil) }
+
+        try await listHasKeyboard(in: window)
+        model.selection = "Ta Da/tasks/P1.md"
+        try await settle()
+        // The Agenda panel's rows change while the project list has the keyboard.
+        await model.setDate(.due, to: today, of: ["Ta Da/tasks/Later.md"])
+        try await settle()
+        try await down(window)
+        #expect(model.selection == "Ta Da/tasks/P2.md")
+
+        // A click in the Agenda panel gives it the keyboard.
+        model.click("Ta Da/tasks/Today.md", modifiers: [])
+        try await settle()
+        try await down(window)
+        #expect(model.selection.map { ["Ta Da/tasks/Later.md", "Ta Da/tasks/Today.md"].contains($0) } == true)
+    }
+
     @Test func commandDeleteTrashesTheTaskAndRestoresItInTrash() async throws {
         let model = await folder.model()
         let window = try await window(for: model)

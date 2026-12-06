@@ -55,36 +55,43 @@ private struct ArrowKeyList: ViewModifier {
     let allowsMultipleSelection: Bool
     /// Lists replace each other (Upcoming changes layout); only the one that set the order clears it.
     @State private var id = UUID()
-    @State private var keys = WeakKeyView()
+    @State private var keys = KeyList()
 
     func body(content: Content) -> some View {
         content
             .background(ListKeys(model: model, keys: keys).accessibilityHidden(true))
+            // With two lists on screen (the Agenda panel beside a list), the one with the keyboard sets the order.
             .onChange(of: paths, initial: true) {
-                model.arrowKeyList = AppModel.ArrowKeyList(id: id, paths: paths, allowsMultipleSelection: allowsMultipleSelection)
+                let list = AppModel.ArrowKeyList(id: id, paths: paths, allowsMultipleSelection: allowsMultipleSelection)
+                keys.list = list
+                if keys.view?.hasKeyboard != false || !(keys.view?.window?.firstResponder is ListKeyView) { model.arrowKeyList = list }
                 model.keepPicked(in: paths)
             }
-            // Picking a row gives the list the keyboard, from an editor too. Not for a new file, whose title or
-            // body is about to take it.
+            // Picking a row gives the list the keyboard, from an editor too, but not from another list that shows
+            // the row. Not for a new file, whose title or body is about to take it.
             .onChange(of: model.selection) { _, selection in
                 guard let selection, paths.contains(selection), model.titleFocus != selection, model.bodyFocus != selection else { return }
+                if let other = keys.view?.window?.firstResponder as? ListKeyView, other !== keys.view,
+                   other.keys.list?.paths.contains(selection) == true { return }
                 keys.view?.takeKeyboard()
             }
             .onDisappear { if model.arrowKeyList?.id == id { model.arrowKeyList = nil } }
     }
 }
 
-private final class WeakKeyView {
+/// A list's key view and its order.
+final class KeyList {
     weak var view: ListKeyView?
+    var list: AppModel.ArrowKeyList?
 }
 
 /// Puts the list's key view behind it.
 private struct ListKeys: NSViewRepresentable {
     let model: AppModel
-    let keys: WeakKeyView
+    let keys: KeyList
 
     func makeNSView(context: Context) -> ListKeyView {
-        let view = ListKeyView(model: model)
+        let view = ListKeyView(model: model, keys: keys)
         keys.view = view
         return view
     }
@@ -95,16 +102,26 @@ private struct ListKeys: NSViewRepresentable {
 /// The list's responder: ↑/↓, ←/→ and Escape arrive as move and cancel commands, ⌫ and ⌦ as key presses.
 final class ListKeyView: NSView, NSMenuItemValidation {
     let model: AppModel
+    let keys: KeyList
     private var responders: NSKeyValueObservation?
 
-    init(model: AppModel) {
+    init(model: AppModel, keys: KeyList) {
         self.model = model
+        self.keys = keys
         super.init(frame: .zero)
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
     override var acceptsFirstResponder: Bool { true }
+
+    var hasKeyboard: Bool { window?.firstResponder === self }
+
+    /// Taking the keyboard makes this list's order the one the arrow keys and clicks use.
+    override func becomeFirstResponder() -> Bool {
+        if let list = keys.list { model.arrowKeyList = list }
+        return true
+    }
 
     /// Takes the keyboard when the list appears, and whenever nothing has it, as after an editor closes.
     /// Not from a text view, or for a new file, whose title or body is about to take it.
