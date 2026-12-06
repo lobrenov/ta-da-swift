@@ -1,6 +1,6 @@
 #!/bin/bash
-# Links the ta-da Claude skill (skills/ta-da) as ~/.claude/skills/ta-da, so Claude Code loads it in every folder, and
-# builds tada's release product and links it as ~/.local/bin/tada.
+# Links the ta-da Claude skill (skills/ta-da) as ~/.claude/skills/ta-da, so Claude Code loads it in every folder, when
+# ~/.claude exists. Builds tada's release product and links it as ~/.local/bin/tada.
 # Running it again changes nothing. A different file or link already at either place is left alone.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -19,7 +19,11 @@ link() {
   fi
 }
 
-link "ta-da skill" "$PWD/skills/ta-da" "$HOME/.claude/skills/ta-da"
+if [ -d "$HOME/.claude" ]; then
+  link "ta-da skill" "$PWD/skills/ta-da" "$HOME/.claude/skills/ta-da"
+else
+  echo "ta-da skill: no ~/.claude, so Claude Code isn't set up; skipped"
+fi
 swift build -c release --package-path Packages/TaDaCLI --product tada >/dev/null
 link tada "$PWD/Packages/TaDaCLI/.build/release/tada" "$HOME/.local/bin/tada"
 case ":$PATH:" in
