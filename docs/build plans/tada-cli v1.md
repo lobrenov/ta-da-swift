@@ -18,11 +18,11 @@ Starting point, as checked on 2026-12-06:
 - `Item.checkboxes` lists a body's boxes. Each has a marker, a 0-based `lineIndex` in the whole file, `title`, `due`, `parent` and `isNested`. `Checkbox.State` reads the marker as the spec does: ` ` `/` `>` `<` open, `x` done, `-` cancelled, others icons.
 - It has the file moves: `Vault.unlog`, `renameProject`/`renameArea`, `moveToTrash`, `log`.
 - `Vault` reads and writes through `CoordinatedFileIO`, and the app's `VaultWatcher` picks up changes made outside it.
-- The order of steps in a status change is in `AppModel`, not TaDaCore:
+- The order of steps in a status change was in `AppModel`, not TaDaCore (Part 2 moved its rules into `StatusRules`):
   - `setStatus`: a project with open tasks asks first.
   - `reopenParent`: a reopened logged file is unlogged, and its project is unlogged or set to Doing.
   - `answerCompletion`: the project's open tasks are set Done or Cancelled.
-  - The Obsidian plugin repeats these rules in `src/ui/statusActions.ts`.
+  - The Obsidian plugin has these rules as plans in `src/core/writing/statusRules.ts` (`planStatus`, `planToggle`, `planAnswer`), applied by `src/ui/statusActions.ts`.
 - Ticking a subtask is one splice in `AppModel.tick` and `setMarker`, with no other rules.
 
 ## Decisions
@@ -31,10 +31,12 @@ Starting point, as checked on 2026-12-06:
   - TaDaCore and the app don't link it, so they keep their dependencies and `Package.resolved`.
   - It depends on `swift-argument-parser`, pinned `exact:`, for subcommands, `--help`, `--experimental-dump-help` (every command as JSON) and `--generate-completion-script`.
   - `Packages/TaDaCLI/NOTICE.txt` holds argument-parser's licence. `TaDa/Acknowledgements.txt` stays the app's.
-- **Status order in TaDaCore:** the order of steps moves from `AppModel` into `StatusActions` in TaDaCore. It's named after the plugin's class, and its writes are value-level plans over `Vault` and `VaultIndex`.
-  - It returns what it would write and move, and the projects that need an answer.
-  - `AppModel.setStatus`, `reopenParent` and `answerCompletion` call it and keep the undo, toasts and confirmation sheet.
-  - Nothing else moves out of `AppModel`.
+- **Status rules in TaDaCore:** `StatusRules` (`Writing/StatusRules.swift`) ports the plugin's `src/core/writing/statusRules.ts`, with its names.
+  - `plan`, `toggle` and `answer` return `StatusPlan`: a `CompletionQuestion`, or the `StatusChange`s to make in order and an `UnlogRequest`.
+  - `AppModel.setStatus`, `toggleCompletion` and `answerCompletion` apply its plans, keeping the undo, toasts and confirmation sheet. `reopenParent` and `setStatus`'s `confirmed` go.
+  - An area's status isn't set, as the format says (the app set one before).
+  - `status.json` in the conformance fixtures holds its plans and answers over DesignVault, HomeVault and LoggingVault; the plugin's `tests/statusConformance.test.ts` checks against it.
+  - `tada` applies plans with `Vault` (Part 4).
 - **Folder list:** `~/.config/ta-da/vaults` lists the user's Ta Da folders on this Mac.
   - One absolute path per line, optionally followed by a tab and a name; without one, the name is the last path component. `#` starts a comment.
   - The first folder is the default.
@@ -105,7 +107,7 @@ Starting point, as checked on 2026-12-06:
     - `tag <file>… +t -t`
     - `subtask tick|reopen|cancel|start <file> <subtask>…`
     - `subtask add <file> <text>… [--due phrase]`
-- **Status rules:** the app's, through `StatusActions`.
+- **Status rules:** the app's, through `StatusRules`.
   - Completing or cancelling a project with open tasks is `NEEDS_ANSWER` unless `--tasks` says what happens to them.
   - Completing a task with open subtasks completes it, as in the app.
   - Completing a repeating task sets Done. The next logging moves it forward, as in the app.
@@ -150,19 +152,22 @@ Starting point, as checked on 2026-12-06:
    - The skill's search finds each Ta Da folder on this Mac.
    - In a session started outside any Ta Da folder with no list, the skill searches, asks, and writes the list. A later session reads it without asking.
 
-## Part 2 — StatusActions in TaDaCore
-1. Run the app and core tests. Check: they pass, and the count is recorded here.
-2. Add `StatusActions` to `Packages/TaDaCore/Sources/TaDaCore/Writing/`, with Swift Testing tests in `StatusActionsTests.swift` on a temporary copy of DesignVault. Check: the tests pass for each case:
-   - completing a task sets `status` and `completedDate`
-   - reopening a task in a Done project sets the project to Doing
-   - reopening a logged task moves it to `Ta Da/tasks/`, and unlogs its logged project and sets it to Doing
-   - completing a project with open tasks returns the question and writes nothing
-   - answering it with Done or Cancelled sets the project and each open task
-   - each plan, computed and not applied, writes nothing
-3. Make `AppModel.setStatus`, `reopenParent` and `answerCompletion` call it. Check:
-   - The app and core tests pass with the same count as step 1.
+## Part 2 — StatusRules in TaDaCore
+1. Run the app and core tests. Check: they pass. Recorded: 539 and 622 tests, with UI tests skipped.
+2. Add `StatusRules` to `Packages/TaDaCore/Sources/TaDaCore/Writing/`, with `StatusRulesTests.swift` porting the plugin's `statusRules.test.ts`. Check: the tests pass for each case:
+   - completing a task sets only that task
+   - reopening a task in a Done or Cancelled project sets the project to Doing
+   - reopening a logged task puts it back, with its logged project as Doing
+   - an open live task with a logged project puts the project back as Doing
+   - completing a project with open tasks returns the question
+   - answering it sets the project, unless it's already at that status, and each task it has open then
+   - an area or a note changes nothing
+3. Make `AppModel.setStatus`, `toggleCompletion` and `answerCompletion` apply its plans, and remove `reopenParent`. Check:
+   - The app and core tests pass: 539 and 636 tests (the 14 new ones added).
    - In the app, complete, reopen and Undo each give the same files as before (`git diff SampleVault`).
-4. Add the status cases to the conformance fixtures if the plugin's `StatusActions` can read them, else note here that it can't. Check: `npm test` in `~/Projects/ta-da-obsidian` passes.
+4. Export `status.json` (`writeConformanceStatus`), and check the plugin against it in `tests/statusConformance.test.ts`. Check:
+   - The export has 602 plans and 18 answers.
+   - `npm test` and `npm run build` pass in `~/Projects/ta-da-obsidian`.
 
 ## Part 3 — tada, reads
 1. Add `Packages/TaDaCLI` with `tada`, the folder lookup, `--today`, `--format`, `--json`, `--limit`, file and subtask resolution, the JSON envelope and the exit codes. Check:
@@ -184,7 +189,7 @@ Starting point, as checked on 2026-12-06:
    - A stale `--revision` exits 4 with `CONFLICT` and the current revision, with nothing written.
    - A file changed between read and write exits 4, with nothing written.
    - `--dry-run` prints the same diff the write makes, and writes nothing.
-2. Add `status`, `complete`, `cancel` and `reopen` through `StatusActions`. Check: the Part 2 cases pass through the command, and a project with open tasks and no `--tasks` exits 4 with `NEEDS_ANSWER` and writes nothing.
+2. Add `status`, `complete`, `cancel` and `reopen` through `StatusRules`. Check: the Part 2 cases pass through the command, and a project with open tasks and no `--tasks` exits 4 with `NEEDS_ANSWER` and writes nothing.
 3. Add `subtask tick`, `reopen`, `cancel`, `start` and `subtask add`, and `add --subtask`. Check, on a temporary copy of DesignVault:
    - Each marker write changes one byte, the same as `ChecklistEditor.setMarker` for that box.
    - A box already at the marker writes nothing and exits 0.
@@ -207,7 +212,7 @@ Starting point, as checked on 2026-12-06:
    - "rename the Pixel platformer project" is declined as not supported.
 2. Make `scripts/install-cli.sh` also build and link `tada`. Check: with an empty home folder, it installs both, `which tada` finds it, and running it again changes nothing.
 3. Update the docs:
-   - `docs/architecture.md`: a tada-cli section with the package, the commands, the envelope and exit codes, `StatusActions` and the skill.
+   - `docs/architecture.md`: a tada-cli section with the package, the commands, the envelope and exit codes, `StatusRules` and the skill.
    - `CLAUDE.md`: under Commands, the build, test and install commands; under Layout, `Packages/TaDaCLI/` and `skills/ta-da/`.
 
-   Check: the docs name `StatusActions`, `tada` and the skill as built.
+   Check: the docs name `StatusRules`, `tada` and the skill as built.

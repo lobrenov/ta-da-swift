@@ -1741,7 +1741,10 @@ import UIKit
             await edit(item.path) { text in
                 Completion.toggle(Item(parsing: text, path: item.path)?.properties.status ?? fallback, in: text, today: today)
             }
-            await reopenParent(of: item.path, wasClosed: item.properties.status.isClosed)
+            guard let now = index[item.path],
+                  case .changes(let changes, let unlog) = StatusRules.plan(now.properties.status, for: item, in: index) else { return }
+            // The plan's first change is the task's own, made above from the file's status.
+            await apply(Array(changes.dropFirst()), unlog: unlog)
         }
     }
 
@@ -1785,23 +1788,33 @@ import UIKit
         }
     }
 
-    /// Sets the status; Done and Cancelled also set `completedDate`, anything else clears it. Unless `confirmed`,
-    /// completing or cancelling a project that has open tasks asks first through `completionConfirmation`. A reopened task
-    /// sets its Done or Cancelled project to Doing; a logged file that's reopened goes back to `Ta Da/tasks/` or `Ta Da/projects/`.
-    func setStatus(_ status: Status, in path: String, confirmed: Bool = false) async {
+    /// Sets the status by `StatusRules`; Done and Cancelled also set `completedDate`, anything else clears it. Completing
+    /// or cancelling a project that has open tasks asks first through `completionConfirmation`. A reopened task sets its
+    /// Done or Cancelled project to Doing; a logged file that's reopened goes back to `Ta Da/tasks/` or `Ta Da/projects/`.
+    func setStatus(_ status: Status, in path: String) async {
         await undoable("Set Status", toast: status.isClosed ? "\(status == .done ? "Completed" : "Cancelled") “\(Item.title(ofPath: path))”" : nil) {
             if editDraft(path, { $0.status = status }) { return }
-            guard index[path]?.properties.kind != .note else { return }
-            if !confirmed, status.isClosed, let item = index[path], item.properties.kind == .project {
-                let tasks = index.openTasks(in: item)
-                if !tasks.isEmpty {
-                    ask(CompletionConfirmation(project: item, status: status, tasks: tasks))
-                    return
-                }
+            guard let item = index[path] else { return await apply([StatusChange(path: path, status: status)], unlog: nil) }
+            switch StatusRules.plan(status, for: item, in: index) {
+            case .ask(let question):
+                ask(CompletionConfirmation(project: question.project, status: question.status, tasks: question.tasks))
+            case .changes(let changes, let unlog):
+                await apply(changes, unlog: unlog)
             }
-            let today = today, wasClosed = index[path]?.properties.status.isClosed ?? false
-            await edit(path) { Completion.setStatus(status, in: $0, today: today) }
-            await reopenParent(of: path, wasClosed: wasClosed)
+        }
+    }
+
+    /// Sets each change's status in order, then puts back `unlog`'s logged files and sets its `doing` files to Doing.
+    private func apply(_ changes: [StatusChange], unlog: UnlogRequest?) async {
+        let today = today
+        for change in changes {
+            await edit(change.path) { Completion.setStatus(change.status, in: $0, today: today) }
+        }
+        guard let unlog, let first = unlog.paths.first,
+              let moved = await moveFiles("put “\(Item.title(ofPath: first))” back", { try $0.unlog(unlog.paths, index: $1, today: $2) })
+        else { return }
+        for path in unlog.doing.map({ moved[$0] ?? $0 }) where index[path]?.properties.status != .doing {
+            await edit(path) { Completion.setStatus(.doing, in: $0, today: today) }
         }
     }
 
@@ -1815,12 +1828,9 @@ import UIKit
     func answerCompletion(_ request: CompletionConfirmation, tasksAs status: Status?) async {
         await undoable("Set Status", toast: "\(request.status == .done ? "Completed" : "Cancelled") “\(request.project.title)”") {
             if completionConfirmation?.id == request.id { completionConfirmation = nil }
-            if let status, let project = index[request.project.path] {
-                let tasks = index.openTasks(in: project)
-                if project.properties.status != request.status {
-                    await setStatus(request.status, in: project.path, confirmed: true)
-                }
-                for task in tasks { await setStatus(status, in: task.path) }
+            if let status {
+                let question = CompletionQuestion(project: request.project, status: request.status, tasks: request.tasks)
+                await apply(StatusRules.answer(question, tasksAs: status, in: index), unlog: nil)
             }
             if request.logsAfter { await logNow(asking: status != nil) }
             if completionConfirmation == nil, !pendingCompletions.isEmpty { completionConfirmation = pendingCompletions.removeFirst() }
@@ -2341,26 +2351,6 @@ import UIKit
     private func log(_ paths: [String]) async -> Bool {
         guard !paths.isEmpty else { return true }
         return await moveFiles("log the files") { try $0.log(paths, index: $1, today: $2) } != nil
-    }
-
-    /// A logged file that isn't Done or Cancelled any more goes back to `Ta Da/tasks/` or `Ta Da/projects/`, bringing back its logged
-    /// project as Doing. A task reopened from Done or Cancelled sets its Done or Cancelled project to Doing, and an open
-    /// task whose project is logged brings it back as Doing.
-    private func reopenParent(of path: String, wasClosed: Bool) async {
-        guard var item = index[path], !item.properties.status.isClosed else { return }
-        let wasClosed = wasClosed || item.isLogged
-        if item.isLogged {
-            let moved = await moveFiles("put “\(item.title)” back") { try $0.unlog([path], index: $1, today: $2) }
-            guard let back = moved?[path].flatMap({ index[$0] }) else { return }
-            item = back
-        }
-        guard let project = index.project(of: item) else { return }
-        if project.isLogged {
-            let moved = await moveFiles("put “\(project.title)” back") { try $0.unlog([project.path], index: $1, today: $2) }
-            if let back = moved?[project.path] { await setStatus(.doing, in: back) }
-        } else if wasClosed, project.properties.status.isClosed {
-            await setStatus(.doing, in: project.path)
-        }
     }
 
     /// Saves the open file, moves files with `move` (which returns each new path by its old one), and follows them.

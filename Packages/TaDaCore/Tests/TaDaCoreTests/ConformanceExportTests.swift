@@ -1176,3 +1176,41 @@ private func logIfDueSteps(_ folder: URL, day: LocalDate, indexes: [VaultIndex]?
         "dailyRun": dailyRun,
     ] as [String: Any], to: "logging.json")
 }
+
+private func json(_ changes: [StatusChange]) -> [[String: Any]] {
+    changes.map { ["path": $0.path, "status": $0.status.rawValue] }
+}
+
+private func json(_ plan: StatusPlan) -> [String: Any] {
+    switch plan {
+    case .ask(let question):
+        ["ask": ["project": question.project.path, "status": question.status.rawValue, "tasks": question.tasks.map(\.path)]]
+    case .changes(let changes, let unlog):
+        ["changes": json(changes), "unlog": orNull(unlog.map { ["paths": $0.paths, "doing": $0.doing] })]
+    }
+}
+
+/// Writes `status.json`: `StatusRules`' plan for every status on every file of three vaults, the toggle of each file, and
+/// the answers to each question with Done and Cancelled. Vaults are named by their path under `Fixtures/`.
+@Test func writeConformanceStatus() throws {
+    let vaults = [try loadVault("DesignVault", at: sampleVault),
+                  try loadVault("Conformance/HomeVault", at: conformanceFolder.appending(path: "HomeVault")),
+                  try loadVault("Conformance/LoggingVault", at: conformanceFolder.appending(path: "LoggingVault"))]
+    var plans: [[String: Any]] = []
+    var answers: [[String: Any]] = []
+    for vault in vaults {
+        for item in vault.index.items.values.sorted(by: { $0.path < $1.path }) {
+            for status in Status.allCases {
+                let plan = StatusRules.plan(status, for: item, in: vault.index)
+                plans.append(["vault": vault.name, "path": item.path, "status": status.rawValue, "plan": json(plan)])
+                guard case .ask(let question) = plan, status == .done else { continue }
+                for tasksAs in [Status.done, .cancelled] {
+                    answers.append(["vault": vault.name, "project": item.path, "status": status.rawValue, "tasksAs": tasksAs.rawValue,
+                                    "changes": json(StatusRules.answer(question, tasksAs: tasksAs, in: vault.index))])
+                }
+            }
+            plans.append(["vault": vault.name, "path": item.path, "toggle": true, "plan": json(StatusRules.toggle(item, in: vault.index))])
+        }
+    }
+    try write(["plans": plans, "answers": answers] as [String: Any], to: "status.json")
+}
