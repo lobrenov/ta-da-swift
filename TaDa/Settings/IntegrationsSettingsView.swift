@@ -1,6 +1,6 @@
 // Settings ▸ Integrations: the Show events and Show reminders switches, then the calendars and the Reminders lists side by
-// side, ticked per account, or what to do when access is denied; then Command line, the command that links tada and the
-// ta-da Claude skill from this app.
+// side, ticked per account, or what to do when access is denied; then the commands that link this app's tada (Command
+// line tool) and its ta-da skill (Claude Code skill).
 #if os(macOS)
 import AppKit
 import SwiftUI
@@ -29,24 +29,36 @@ struct IntegrationsSettingsView: View {
         }
     }
 
-    /// The command that links the app's `tada` as `~/.local/bin/tada`, and its skill as `~/.claude/skills/ta-da` when
-    /// `~/.claude` exists.
-    static func linkCommand(appPath: String) -> String {
-        func quoted(_ path: String) -> String { "'" + path.replacingOccurrences(of: "'", with: "'\\''") + "'" }
-        let tool = quoted(appPath + "/Contents/Helpers/tada")
-        let skill = quoted(appPath + "/Contents/Resources/skills/ta-da")
-        return "mkdir -p ~/.local/bin && ln -sfn \(tool) ~/.local/bin/tada && if [ -d ~/.claude ]; then "
-            + "mkdir -p ~/.claude/skills && ln -sfn \(skill) ~/.claude/skills/ta-da; fi"
+    /// The command that links the app's `tada` as `~/.local/bin/tada`.
+    static func toolCommand(appPath: String) -> String {
+        "mkdir -p ~/.local/bin && ln -sfn \(quoted(appPath + "/Contents/Helpers/tada")) ~/.local/bin/tada"
     }
 
+    /// The command that links the app's ta-da skill as `~/.claude/skills/ta-da`.
+    static func skillCommand(appPath: String) -> String {
+        "mkdir -p ~/.claude/skills && ln -sfn \(quoted(appPath + "/Contents/Resources/skills/ta-da")) ~/.claude/skills/ta-da"
+    }
+
+    private static func quoted(_ path: String) -> String { "'" + path.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+
     private var commandLine: some View {
-        let command = Self.linkCommand(appPath: Bundle.main.bundlePath)
-        return VStack(alignment: .leading, spacing: 10) {
+        VStack(spacing: 0) {
+            commandRow("Command line tool", "Run in Terminal to use tada.",
+                       Self.toolCommand(appPath: Bundle.main.bundlePath))
+            Hairline()
+            commandRow("Claude Code skill", "Run in Terminal to use the ta-da skill in Claude Code, with the command line tool.",
+                       Self.skillCommand(appPath: Bundle.main.bundlePath))
+        }
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(theme.color(\.border)))
+    }
+
+    private func commandRow(_ title: String, _ hint: String, _ command: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
-                Text("Command line")
+                Text(title)
                     .fontWeight(.semibold)
                     .foregroundStyle(theme.color(\.strong))
-                Text("Run this in Terminal to use tada and the ta-da skill in Claude Code.")
+                Text(hint)
                     .font(.system(size: 12))
                     .foregroundStyle(theme.color(\.muted))
             }
@@ -63,7 +75,6 @@ struct IntegrationsSettingsView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(theme.color(\.border)))
     }
 
     private func switchRow(_ kind: IntegrationsStore.Kind) -> some View {
