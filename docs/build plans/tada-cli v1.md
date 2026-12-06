@@ -35,13 +35,19 @@ Starting point, as checked on 2026-12-06:
   - It returns what it would write and move, and the projects that need an answer.
   - `AppModel.setStatus`, `reopenParent` and `answerCompletion` call it and keep the undo, toasts and confirmation sheet.
   - Nothing else moves out of `AppModel`.
+- **Folder list:** `~/.config/ta-da/vaults` lists the user's Ta Da folders on this Mac.
+  - One absolute path per line, optionally followed by a tab and a name; without one, the name is the last path component. `#` starts a comment.
+  - The first folder is the default.
+  - The skill writes the list on first use (see The skill), and `tada` reads it.
+  - The app's bookmarks are in its sandbox container, so neither ever reads them.
 - **Folder:** found in this order:
-  1. `--vault <path>`
+  1. `--vault <path or name>`, a name being one from the list
   2. `TADA_VAULT`
   3. The nearest parent of the working directory that has a top-level `Ta Da/` folder
-  4. Otherwise an error
+  4. The first folder in the list
+  5. Otherwise an error
 
-  `tada vault` prints the folder and which of these found it. The app's bookmark is in its sandbox container, so `tada` never reads it.
+  `tada vault` prints the folder and which of these found it. `tada vaults` prints the list, marking folders that no longer exist.
 - **Today:** `--today YYYY-MM-DD`, else the local date. Every query and write takes it.
 - **Files:** named by vault path (`Ta Da/tasks/Book the removalists.md`) or by title. A title that matches more than one file is an `AMBIGUOUS` error that lists the paths.
 - **Subtasks:** a file's subtasks are its checkboxes that aren't icons, numbered from 1 in file order.
@@ -104,8 +110,12 @@ Starting point, as checked on 2026-12-06:
   - Completing a task with open subtasks completes it, as in the app.
   - Completing a repeating task sets Done. The next logging moves it forward, as in the app.
 - **Dates:** phrases are read by `DatePhrase.parse`, the same as the date menus (`fri`, `next week`, `2026-12-24`). The order of day and month, and the first weekday, come from the system locale.
-- **Install:** `scripts/install-cli.sh` builds the release product and links it to `~/.local/bin/tada`.
-- **The skill:** its source is `skills/ta-da/` in this repo. `scripts/install-cli.sh` also links it as `~/.claude/skills/ta-da`, so it works in any folder.
+- **Install:** `scripts/install-cli.sh`, run once per Mac from a clone of the repo, links the skill as `~/.claude/skills/ta-da` (Part 1). From Part 5 it also builds `tada`'s release product and links it as `~/.local/bin/tada`. Running it again changes nothing, and it leaves alone a different file already at either place.
+- **The skill:** its source is `skills/ta-da/` in this repo, and `scripts/install-cli.sh` links it as `~/.claude/skills/ta-da`, so it works in any folder.
+  - Folders: it reads the folder the user names, else as `tada` finds one.
+    - When there's no list and the working directory isn't in a Ta Da folder, it searches for folders with a top-level `Ta Da/`: the home folder to depth 4 (not `~/Library`), and Ta Da's, iCloud Drive's and Obsidian's iCloud folders.
+    - It asks which to keep and which is the default, and writes the list.
+    - A listed folder that's gone is reported, and Claude offers to remove its line.
   - `SKILL.md` has the description that triggers it (tasks, projects, areas, subtasks, the Agenda, a Ta Da folder), what each kind of file is, `tada`'s commands with examples, the multi-step workflow and the rules below.
   - `reference/file-format.md` is a relative link to `docs/file-format.md`, so the format has one copy.
   - The multi-step workflow, for working through a task:
@@ -115,7 +125,7 @@ Starting point, as checked on 2026-12-06:
     4. Ask before `complete`.
     5. On `CONFLICT`, `show` the file again and carry on from what it says.
   - Rules in `SKILL.md`:
-    - Read with `tada`, and with `grep` or Read for notes.
+    - Read with `tada`, and with `grep` or Read for notes. Write nothing outside a Ta Da folder except the folder list.
     - Change status, dates, Agenda, parent, tags and subtask markers only through `tada`, always with `--revision`.
     - Edit a body's other text by hand following the Writing rules.
     - Never create, rename, move or delete a Ta Da file by hand.
@@ -131,7 +141,14 @@ Starting point, as checked on 2026-12-06:
    - "what's on my agenda today" lists what the app's Today lists for the same day.
    - "review the Pixel platformer project" lists its tasks with statuses and subtask counts, as the app does.
    - The skill makes no write.
-2. Link it from `~/.claude/skills/ta-da` by hand (the script comes in Part 5). Check: `/ta-da` is in the skills list.
+2. Add `scripts/install-cli.sh`, linking the skill. Check:
+   - With an empty home folder, it links `~/.claude/skills/ta-da`; run again, it changes nothing.
+   - With a folder already at that place, it exits 1 and leaves it.
+   - `/ta-da` is in a new session's skills list.
+3. Add the folder list to `SKILL.md` and `scripts/items.sh` (`items.sh [name or path]`). Check:
+   - `items.sh` picks the folder in the order above: argument (a path, a listed name, or a listed folder's last component), `TADA_VAULT`, the parent folder, then the list's first. With none, it exits 5.
+   - The skill's search finds each Ta Da folder on this Mac.
+   - In a session started outside any Ta Da folder with no list, the skill searches, asks, and writes the list. A later session reads it without asking.
 
 ## Part 2 — StatusActions in TaDaCore
 1. Run the app and core tests. Check: they pass, and the count is recorded here.
@@ -151,7 +168,7 @@ Starting point, as checked on 2026-12-06:
 1. Add `Packages/TaDaCLI` with `tada`, the folder lookup, `--today`, `--format`, `--json`, `--limit`, file and subtask resolution, the JSON envelope and the exit codes. Check:
    - `swift build --package-path Packages/TaDaCLI` passes.
    - `tada --help` lists the commands.
-   - `tada vault`, run in `SampleVault/Ta Da/tasks/`, finds `SampleVault` from the working directory.
+   - `tada vault`, run in `SampleVault/Ta Da/tasks/`, finds `SampleVault` from the working directory. Run in `/tmp`, it finds the list's first folder, and `--vault <name>` finds a listed folder by name.
    - A missing file exits 3 with `NOT_FOUND`, and a title that matches two files exits 2 with `AMBIGUOUS`.
 2. Add the read commands, `subtask list` and `doctor`. `TaDaCLITests` runs them against DesignVault with a fixed `--today` and compares the text and JSON with golden files in `Tests/TaDaCLITests/Golden/`. Check:
    - The tests pass.
@@ -183,12 +200,12 @@ Starting point, as checked on 2026-12-06:
    - An open file the app hasn't saved yet gives its conflict choice, not a lost edit.
 
 ## Part 5 — Skill and docs
-1. Rewrite the skill's recipes to use `tada`, and add the multi-step workflow and its write rules. Check, in a `SampleVault/` session:
+1. Rewrite the skill's recipes to use `tada` (`tada vaults` in place of reading the list), remove `scripts/items.sh`, and add the multi-step workflow and its write rules. Check, in a `SampleVault/` session:
    - "complete Book a dentist check-up and move Hourly forecast chart to Pixel platformer" runs `tada`, and the diff matches doing the same in the app.
    - "work through Build a playable prototype" adds missing steps, starts and ticks one subtask at a time with `--revision`, and asks before completing the task. Each write shows in the app as it happens.
    - Editing the task in the app between two steps gives a `CONFLICT`, after which Claude reads it again and carries on.
    - "rename the Pixel platformer project" is declined as not supported.
-2. Add `scripts/install-cli.sh`. Check: on a clean `~/.local/bin` and `~/.claude/skills`, it installs both, `which tada` finds it, and running it again changes nothing.
+2. Make `scripts/install-cli.sh` also build and link `tada`. Check: with an empty home folder, it installs both, `which tada` finds it, and running it again changes nothing.
 3. Update the docs:
    - `docs/architecture.md`: a tada-cli section with the package, the commands, the envelope and exit codes, `StatusActions` and the skill.
    - `CLAUDE.md`: under Commands, the build, test and install commands; under Layout, `Packages/TaDaCLI/` and `skills/ta-da/`.

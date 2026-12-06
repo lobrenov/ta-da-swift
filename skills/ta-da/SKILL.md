@@ -5,9 +5,30 @@ description: Read and review a Ta Da folder (markdown tasks, projects and areas 
 
 # Ta Da
 
-A Ta Da folder is a folder of markdown files, one per task, project, area or note. The folder's top level has a `Ta Da/` folder; it's the nearest parent of the working directory that has one.
+A Ta Da folder is a folder of markdown files, one per task, project, area or note, with a `Ta Da/` folder at its top level.
 
-**This version only reads.** Don't change any file. When the user asks for a change, tell them to make it in Ta Da or the Obsidian plugin.
+**This version only reads.** Don't change any file in a Ta Da folder. When the user asks for a change, tell them to make it in Ta Da or the Obsidian plugin.
+
+## Folders
+
+`~/.config/ta-da/vaults` lists the user's Ta Da folders: one absolute path per line, the first being the default. A line can add a tab and a name; without one, the folder is named by its last path component. `#` starts a comment. Ta Da's own iCloud folder ends in `Documents`, so give it a name (`Ta Da`).
+
+The folder to read is, in order:
+1. the one the user names, by name or path;
+2. `TADA_VAULT`;
+3. the nearest parent of the working directory with a top-level `Ta Da/`;
+4. the first in the list.
+
+`scripts/items.sh [name or path]` picks it the same way.
+
+When the list is missing and the working directory isn't in a Ta Da folder:
+1. Look for folders with a top-level `Ta Da/`:
+   - `find ~ -maxdepth 4 -type d -name 'Ta Da' -not -path '*/.*' -not -path "$HOME/Library/*"`
+   - `find ~/Library/Mobile\ Documents/{iCloud~com~lobrenov~TaDa,com~apple~CloudDocs,iCloud~md~obsidian} -maxdepth 4 -type d -name 'Ta Da'`
+2. Ask the user which of their parents to keep, and which is the default.
+3. Write them to `~/.config/ta-da/vaults`, the default first.
+
+When a folder in the list no longer exists, say so and offer to remove its line.
 
 ## Files
 

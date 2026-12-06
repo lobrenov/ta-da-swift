@@ -1,12 +1,30 @@
 #!/bin/sh
-# Prints one tab-separated line per task, project and area in the Ta Da folder:
+# Prints one tab-separated line per task, project and area in a Ta Da folder:
 # path, kind, status, dueDate, deadline, agenda, project, area, completedDate, subtasks (done/total).
-# The folder is the first argument, else the nearest parent of the working directory with a top-level "Ta Da/" folder.
-dir=${1:-$PWD}
-if [ -z "$1" ]; then
+# The folder is, in order: the first argument (a path, or a name from the folder list), TADA_VAULT, the nearest parent of
+# the working directory with a top-level "Ta Da/" folder, or the first folder in the list.
+# The folder list is ~/.config/ta-da/vaults: one folder path per line, then optionally a tab and its name (else its last
+# path component); # starts a comment.
+list="$HOME/.config/ta-da/vaults"
+listed() { [ -f "$list" ] && grep -Ev '^[[:space:]]*(#|$)' "$list"; }
+dir=
+if [ -n "$1" ]; then
+  if [ -d "$1/Ta Da" ]; then dir=$1
+  else
+    want=$(printf %s "$1" | tr '[:upper:]' '[:lower:]')
+    dir=$(listed | while IFS="$(printf '\t')" read -r p n; do
+      [ "$(printf %s "${n:-$(basename "$p")}" | tr '[:upper:]' '[:lower:]')" = "$want" ] && { echo "$p"; break; }
+    done)
+  fi
+  [ -n "$dir" ] || { echo "No Ta Da folder named or at $1" >&2; exit 5; }
+elif [ -n "$TADA_VAULT" ]; then dir=$TADA_VAULT
+else
+  dir=$PWD
   while [ "$dir" != "/" ] && [ ! -d "$dir/Ta Da" ]; do dir=$(dirname "$dir"); done
-  [ -d "$dir/Ta Da" ] || { echo "No Ta Da folder above $PWD" >&2; exit 5; }
+  [ -d "$dir/Ta Da" ] || dir=$(listed | head -n 1 | cut -f 1)
+  [ -n "$dir" ] || { echo "No Ta Da folder above $PWD, and no folder in $list" >&2; exit 5; }
 fi
+[ -d "$dir/Ta Da" ] || { echo "$dir has no Ta Da/ folder" >&2; exit 5; }
 cd "$dir" || exit 5
 find . -name '*.md' -not -path '*/.*' -print0 | xargs -0 awk '
 function flush() {
