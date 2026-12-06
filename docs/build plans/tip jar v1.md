@@ -60,7 +60,7 @@ Auto-update v1 Part 3 (the paid team, Developer ID and notarisation) and swift-n
    - Give `TaDa` the App Store Info.plist and entitlements.
    - Remove Sparkle from `TaDa`.
    - Put `Updater.swift` and Check for Updates… behind `#if GITHUB_BUILD`.
-   - Move the `tada` target dependency, the `tada` and skill copy phases, and Settings ▸ Integrations' Command line tool and Claude Code skill rows (behind `#if GITHUB_BUILD`) to `TaDa GitHub` (tada-cli v1 Part 6).
+   - Move the `tada` target dependency, the `tada` and skill copy phases, and Settings ▸ Integrations' Command line tool and Claude Code skill rows and `CommandLineLink` (behind `#if GITHUB_BUILD`) to `TaDa GitHub` (tada-cli v1 Part 6, v2).
 
    Check:
    - Both targets build.

@@ -44,4 +44,4 @@ Requires macOS 26 or later.
 
 Later builds arrive through Ta Da's update window, on open or with Ta Da ▸ Check for Updates…. The folder is remembered.
 
-The app carries `tada` (`Contents/Helpers/tada`) and the ta-da skill; Settings ▸ Integrations gives a command for each that links it (Command line tool, Claude Code skill), and the links follow each update. `make-release.sh` stops unless the exported app's `tada --version` prints the release's version and build.
+The app carries `tada` (`Contents/Helpers/tada`) and the ta-da skill; Settings ▸ Integrations gives a command for each that links it (Command line tool; Claude Code skill, which runs `tada claude-skill install`), or says it's detected, and the links follow each update. `make-release.sh` stops unless the exported app's `tada --version` prints the release's version and build.

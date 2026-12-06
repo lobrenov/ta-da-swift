@@ -44,15 +44,21 @@ v2 has Settings say when each is already linked to this copy of the app, and ins
    Recorded: an ad-hoc signed sandboxed binary reads both links and their attributes with no entitlement, and can't read `~/.zshrc`. Debug and test-host builds carry a read-only exception for `/`, so they can't show this. App and core tests: 543 and 640.
 
 ## Part 2 — `tada claude-skill install`
-1. Add `ClaudeSkillCommand` (`claude-skill`) with `ClaudeSkillInstallCommand` (`install`) to `Packages/TaDaCLI/Sources/TaDaCLI/`, taking the app path from `Environment` (tada's resolved executable path in `Environment.current`). Check, in `SkillInstallTests` with a temporary home and app:
+1. Add `ClaudeSkillCommand` (`claude-skill`) with `ClaudeSkillInstallCommand` (`install`) to `Packages/TaDaCLI/Sources/TaDaCLI/`, taking the app path from `Environment` (tada's resolved executable path in `Environment.current`). Check, in `ClaudeSkillTests` with a temporary home and app:
    - it links `~/.claude/skills/ta-da` to the app's skill and reports `changed: true`; again, `changed: false`;
    - a link to another place is replaced;
    - no `~/.claude`, or no app, exits 3 and writes nothing;
    - a folder at the path exits 4 and leaves it;
    - `--dry-run` writes nothing;
    - `tada claude-skill --help` and `tada help claude-skill install` print their help.
+
+   Recorded: `ClaudeSkillTests`; the package's tests are 50 in 8 suites. `Environment.executable` is `Bundle.main.executableURL`, symlinks resolved.
 2. Make `skillCommand` return the full-path `tada claude-skill install`, and update `CommandLineLinkTests`. Check, in the running app:
    - the skill row's command, run in Terminal, links the skill, and the row says detected on returning;
    - from the Debug app, with `~/.claude` absent (`HOME` set to an empty folder), it exits 3 and makes nothing.
+
+   Recorded: the Debug app's `tada claude-skill install --dry-run` would link `~/.claude/skills/ta-da` to its skill; the SwiftPM build exits 3. The real install and the row weren't run in the running app, to keep `~/.claude/skills/ta-da` on the repo; `ClaudeSkillTests` covers the link, and HOME doesn't move tada's home folder.
 3. Update `SKILL.md` (when `tada` isn't found), `docs/architecture.md` (the tada section: the commands, `CommandLineLink`), `docs/releases.md` (First install), CLAUDE.md's install line, and tip jar v1 (`CommandLineLink` moves behind `#if GITHUB_BUILD` with the rows). Check: the docs name `tada claude-skill install` and `CommandLineLink` as built.
 4. Run the app, core and TaDaCLI tests. Check: they pass, with UI tests skipped.
+
+   Recorded: 543 app, 640 core and 50 TaDaCLI tests.

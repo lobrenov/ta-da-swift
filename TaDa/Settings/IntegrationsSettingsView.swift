@@ -36,9 +36,9 @@ struct IntegrationsSettingsView: View {
         "mkdir -p ~/.local/bin && ln -sfn \(quoted(appPath + "/Contents/Helpers/tada")) ~/.local/bin/tada"
     }
 
-    /// The command that links the app's ta-da skill as `~/.claude/skills/ta-da`.
+    /// The command that links the app's ta-da skill as `~/.claude/skills/ta-da`, through the app's `tada`.
     static func skillCommand(appPath: String) -> String {
-        "mkdir -p ~/.claude/skills && ln -sfn \(quoted(appPath + "/Contents/Resources/skills/ta-da")) ~/.claude/skills/ta-da"
+        "\(quoted(appPath + "/Contents/Helpers/tada")) claude-skill install"
     }
 
     private static func quoted(_ path: String) -> String { "'" + path.replacingOccurrences(of: "'", with: "'\\''") + "'" }

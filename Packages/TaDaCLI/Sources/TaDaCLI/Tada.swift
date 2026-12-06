@@ -18,7 +18,7 @@ public struct Tada: AsyncParsableCommand {
                       TasksCommand.self, ProjectsCommand.self, AreasCommand.self, TagsCommand.self, ShowCommand.self,
                       SubtaskCommand.self, DoctorCommand.self, AddCommand.self, StatusCommand.self, CompleteCommand.self,
                       CancelCommand.self, ReopenCommand.self, ScheduleCommand.self, DeadlineCommand.self, AgendaOnCommand.self,
-                      AgendaOffCommand.self, MoveCommand.self, TagCommand.self]
+                      AgendaOffCommand.self, MoveCommand.self, TagCommand.self, ClaudeSkillCommand.self]
     )
 
     /// The app's version and build, from the Info.plist section an Xcode build embeds; `dev` from SwiftPM.
@@ -100,12 +100,15 @@ struct Environment: Sendable {
     var home: String
     /// Whether standard output is a terminal: text when it is, JSON when piped.
     var isTerminal: Bool
+    /// The running tada, symlinks resolved.
+    var executable: String? = nil
 
     static var current: Environment {
         Environment(workingDirectory: FileManager.default.currentDirectoryPath,
                     variables: ProcessInfo.processInfo.environment,
                     home: FileManager.default.homeDirectoryForCurrentUser.path,
-                    isTerminal: isatty(STDOUT_FILENO) == 1)
+                    isTerminal: isatty(STDOUT_FILENO) == 1,
+                    executable: Bundle.main.executableURL?.resolvingSymlinksInPath().path)
     }
 }
 

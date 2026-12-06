@@ -12,7 +12,7 @@ struct CommandLineLinkTests {
 
     @Test func linksTheSkillFromTheApp() {
         #expect(IntegrationsSettingsView.skillCommand(appPath: "/Applications/Ta Da.app") ==
-            "mkdir -p ~/.claude/skills && ln -sfn '/Applications/Ta Da.app/Contents/Resources/skills/ta-da' ~/.claude/skills/ta-da")
+            "'/Applications/Ta Da.app/Contents/Helpers/tada' claude-skill install")
     }
 
     @Test func quotesAnApostropheInThePath() {
