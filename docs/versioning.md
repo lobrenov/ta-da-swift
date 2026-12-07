@@ -8,7 +8,7 @@ The Ta Da app (Mac and iPhone) is versioned `x.y.z (n)`. The Obsidian plugin is 
 - `z`: increment: a build plan stage, a logical group of commits, or a fix.
 
 ## Build n (app only)
-- Goes up by one when a build from a changed codebase goes out (a release or an install on a device). Building the same code again, on any Mac, keeps its number. Runs from Xcode during development don't count.
+- Goes up by one for each build from changed code that goes out: a release, or an install on a device. Bump it, and commit it, before that build. Building the same code again, on any Mac, keeps its number. Runs from Xcode during development don't count.
 - Never resets, independent of the version. A new version always goes out with a new build.
 - The Mac and iPhone apps share the version and build (one target), and its extensions take the app's, as do `tada` and the ta-da skill inside the Mac app (`tada --version`).
 
@@ -17,7 +17,9 @@ The Ta Da app (Mac and iPhone) is versioned `x.y.z (n)`. The Obsidian plugin is 
 - Plugin: `version` in `manifest.json` and `package.json`, plus a `versions.json` entry (plugin version → Obsidian `minAppVersion`).
 
 ## Tags
-Each new version is tagged in its own repo, on the commit that sets it: the app `v<x.y.z>`, the plugin `<x.y.z>` (from 0.5.1; Obsidian downloads the release whose tag is the manifest version). A version's builds are the build numbers between its tag and the next.
+- Version: each new version is tagged in its own repo, on the commit that sets it, when that commit is pushed: the app `v<x.y.z>`, the plugin `<x.y.z>` (from 0.5.1). A version's builds are the build numbers between its tag and the next.
+- Release (app only): `scripts/make-release.sh` tags the commit it releases `v<x.y.z>-<n>` (`docs/releases.md`). A version is tagged whether or not it's released.
+- The plugin's version tag is also its release: Obsidian downloads the release whose tag is the manifest version, and pushing the tag publishes it.
 
 ## Plugin pairing
 Each plugin version is paired with the Ta Da version whose TaDaCore it ports, meaning the version whose conformance fixtures its tests pass. A TaDaCore or file format change in Ta Da is ported to the plugin, and the plugin version that ships it is paired with that Ta Da version.
