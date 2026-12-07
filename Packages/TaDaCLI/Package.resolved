@@ -1,5 +1,5 @@
 {
-  "originHash" : "711fcd7255c3f8ea17c2396c235cf84fccc82c99bf70556d181c39c33004099d",
+  "originHash" : "b0b5efdf66046d622ac83c592b367b03b14f9e65ce3cdbb36db3034be0e20c53",
   "pins" : [
     {
       "identity" : "swift-argument-parser",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lobrenov/swift-markdown-engine-extended.git",
       "state" : {
-        "revision" : "dc21b30680f9a3ea5566dc27eeaf9ae459ade26b",
-        "version" : "0.16.0-live.14"
+        "revision" : "a830f0988fa2b576fb049b29f4f79c5cf1454ff8",
+        "version" : "0.16.0-live.15"
       }
     },
     {

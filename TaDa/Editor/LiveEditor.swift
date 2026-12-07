@@ -1309,6 +1309,11 @@ private struct EditorKeyboardBar: View {
         .onChange(of: closesWikiLinks) { formattingKeyboard?.rootView = formattingKeyboardView() }
         .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidChangeNotification)) { _ in refresh() }
         .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { _ in refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidCloseUndoGroup)) { note in
+            if note.object as? UndoManager === proxy.textView?.undoManager { refresh() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidUndoChange)) { _ in refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidRedoChange)) { _ in refresh() }
         .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidEndEditingNotification)) { note in
             if note.object as? UITextView === proxy.textView, formattingKeyboard != nil { toggleFormattingKeyboard() }
         }
