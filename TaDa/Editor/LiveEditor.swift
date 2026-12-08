@@ -919,10 +919,10 @@ struct LiveEditor: View {
         config.imageEmbed.file.text = theme.strong
         config.imageEmbed.file.badgeFillAlpha = theme.isDark ? 0.2 : 0.14
         config.table = .init(border: theme.border, headerFill: theme.code, headerText: theme.strong, cornerRadius: 10)
-        #if os(macOS)
-        config.imageEmbed.cornerRadius = 6
         config.liveTables = true
         config.tableAccent = theme.accent
+        #if os(macOS)
+        config.imageEmbed.cornerRadius = 6
         config.imageEmbed.selectionRing = theme.accent
         config.imageEmbed.sourceButton = .init(fill: theme.isDark ? theme.side : theme.bg, hoverFill: theme.surface,
                                                ring: theme.surface, tint: theme.fg, hoverTint: theme.accent)
