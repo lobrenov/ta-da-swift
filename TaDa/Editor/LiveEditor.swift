@@ -99,7 +99,6 @@ struct LiveEditor: View {
     @State private var attributeMenu: MenuRequest<TaskAttributeClick>?
     @State private var checkboxMenu: MenuRequest<TaskMarkerMenuRequest>?
     @State private var calloutMenu: MenuRequest<CalloutMenuRequest>?
-    @State private var tableMenu: MenuRequest<RightClickMenuRequest>?
     @State private var toggles = 0
     @State private var menuPresses = 0
     #endif
@@ -241,11 +240,7 @@ struct LiveEditor: View {
                 attributeMenu = MenuRequest(click, anchor: localRect(click.anchorRect))
                 menuPresses += 1
             },
-            onVisibleLines: onVisibleLines,
-            onRightClickMenu: {
-                tableMenu = MenuRequest($0, anchor: localRect($0.anchorRect))
-                menuPresses += 1
-            }
+            onVisibleLines: onVisibleLines
         )
         .onAppear {
             slashCommand.triggers = triggers
@@ -273,14 +268,6 @@ struct LiveEditor: View {
             Color.clear
                 .popover(item: $calloutMenu, attachmentAnchor: .rect(.rect(calloutMenu?.anchor ?? .zero))) { menu in
                     CalloutMenu(request: menu.request, theme: theme) { calloutMenu = nil }
-                        .presentationCompactAdaptation(.popover)
-                        .onDisappear { menu.request.close() }
-                }
-        }
-        .background {
-            Color.clear
-                .popover(item: $tableMenu, attachmentAnchor: .rect(.rect(tableMenu?.anchor ?? .zero))) { menu in
-                    TableMenu(request: menu.request, theme: theme) { tableMenu = nil }
                         .presentationCompactAdaptation(.popover)
                         .onDisappear { menu.request.close() }
                 }
@@ -1219,76 +1206,8 @@ private struct CalloutMenu: View {
     }
 }
 
-/// A press and hold on a table cell: its row's items, its column's, the column's alignment as three buttons (the
-/// current one filled), and Delete table. Deletes are in the deadline colour.
-private struct TableMenu: View {
-    let request: RightClickMenuRequest
-    let theme: Theme
-    let done: () -> Void
-
-    var body: some View {
-        let sections = request.sections
-        VStack(spacing: 0) {
-            ForEach(sections.indices, id: \.self) { index in
-                if index > 0 { Divider() }
-                if index == 2 {
-                    alignments(sections[index])
-                } else {
-                    ForEach(sections[index].indices, id: \.self) { row(sections[index][$0]) }
-                }
-            }
-        }
-        .padding(.vertical, 6)
-        .frame(width: 250)
-        // The popover lays its content out across the bubble and its arrow; the menu keeps to the bubble.
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .font(.system(size: 17))
-    }
-
-    private func pick(_ item: RightClickMenuItem) {
-        done()
-        item.action()
-    }
-
-    private func row(_ item: RightClickMenuItem) -> some View {
-        Button { pick(item) } label: {
-            HStack(spacing: 10) {
-                Text(item.title)
-                Spacer()
-                if let symbol = item.symbolName { Image(systemName: symbol).font(.system(size: 15)) }
-            }
-            .foregroundStyle(theme.color(item.isDestructive ? \.deadline : \.fg))
-            .padding(.horizontal, 16)
-            .frame(height: 44)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func alignments(_ items: [RightClickMenuItem]) -> some View {
-        HStack(spacing: 8) {
-            ForEach(items.indices, id: \.self) { index in
-                let item = items[index]
-                Button { pick(item) } label: {
-                    Image(systemName: item.symbolName ?? "text.alignleft")
-                        .font(.system(size: 17))
-                        .foregroundStyle(item.isChecked ? theme.color(\.bg) : theme.color(\.fg))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 40)
-                        .background(item.isChecked ? theme.color(\.accent) : theme.color(\.surface), in: .rect(cornerRadius: 10))
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(item.title)
-                .accessibilityAddTraits(item.isChecked ? .isSelected : [])
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-    }
-}
-
-/// Above the keyboard: undo, redo, `/`, subtask box, `#`, `>` and `@`, Aa (the formatting keyboard) and hide keyboard.
+/// Above the keyboard: undo, redo, `/`, subtask box, `#`, Table options (in a table cell), `>` and `@`, Aa (the
+/// formatting keyboard) and hide keyboard.
 /// It's hosted outside SwiftUI's environment, so it takes the theme.
 private struct EditorKeyboardBar: View {
     let theme: Theme
@@ -1308,6 +1227,9 @@ private struct EditorKeyboardBar: View {
     @State private var formats = FormattingState()
     /// The formatting keyboard, while it's the text view's input view.
     @State private var formattingKeyboard: UIHostingController<FormattingKeyboard>?
+    @State private var table = TableOptionsState()
+    /// Table options, while they're the text view's input view (the table cell's that has the keyboard).
+    @State private var tablePanel: UIHostingController<TableOptionsPanel>?
     /// The system keyboard's height without the bar, which the formatting keyboard takes.
     @State private var keyboardHeight: CGFloat = 291
 
@@ -1348,6 +1270,22 @@ private struct EditorKeyboardBar: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Insert #")
+                    if table.options != nil {
+                        Button {
+                            toggles += 1
+                            toggleTablePanel()
+                        } label: {
+                            Image(systemName: "tablecells")
+                                .font(.system(size: 17))
+                                .foregroundStyle(theme.color(tablePanel == nil ? \.fg : \.accent))
+                                .frame(width: 34, height: 36)
+                                .background(tablePanel == nil ? Color.clear : theme.tagFill(), in: .capsule)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Table Options")
+                        .accessibilityAddTraits(tablePanel == nil ? [] : .isSelected)
+                    }
                     if hasAttributeKeys, onSubtask {
                         attributeKey(">", "Insert due date")
                         attributeKey("@", "Insert parent")
@@ -1388,11 +1326,28 @@ private struct EditorKeyboardBar: View {
             refresh()
             selectionChanges = proxy.textView?.publisher(for: \.selectedTextRange).sink { _ in refresh() }
         }
-        .onChange(of: theme) { formattingKeyboard?.rootView = formattingKeyboardView() }
-        .onChange(of: haptics) { formattingKeyboard?.rootView = formattingKeyboardView() }
+        .onChange(of: theme) {
+            formattingKeyboard?.rootView = formattingKeyboardView()
+            tablePanel?.rootView = tablePanelView()
+        }
+        .onChange(of: haptics) {
+            formattingKeyboard?.rootView = formattingKeyboardView()
+            tablePanel?.rootView = tablePanelView()
+        }
         .onChange(of: closesWikiLinks) { formattingKeyboard?.rootView = formattingKeyboardView() }
         .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidChangeNotification)) { _ in refresh() }
-        .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { _ in refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { note in
+            // A cell reports its focus after UIKit's begin: a turn later the proxy reaches it.
+            Task {
+                refresh()
+                // Table options follow the caret to another cell.
+                if let panel = tablePanel?.view.superview, let begun = note.object as? UITextView, begun === proxy.textView,
+                   begun.isFirstResponder, table.options != nil, begun.inputView !== panel {
+                    begun.inputView = panel
+                    begun.reloadInputViews()
+                }
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidCloseUndoGroup)) { note in
             if note.object as? UndoManager === proxy.textView?.undoManager { refresh() }
         }
@@ -1400,9 +1355,14 @@ private struct EditorKeyboardBar: View {
         .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidRedoChange)) { _ in refresh() }
         .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidEndEditingNotification)) { note in
             if note.object as? UITextView === proxy.textView, formattingKeyboard != nil { toggleFormattingKeyboard() }
+            if let panel = tablePanel?.view.superview, let ended = note.object as? UITextView, ended.inputView === panel {
+                ended.inputView = nil
+                // Out of the table they close; another cell takes them (`textDidBeginEditing`).
+                Task { if proxy.tableOptions == nil { tablePanel = nil } }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-            guard formattingKeyboard == nil, let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+            guard formattingKeyboard == nil, tablePanel == nil, let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
                   let bar = proxy.textView?.inputAccessoryView?.bounds.height, frame.height - bar > 200 else { return }
             keyboardHeight = frame.height - bar
         }
@@ -1422,26 +1382,55 @@ private struct EditorKeyboardBar: View {
         formats.inline = LineFormat.inlineFormats(in: line, at: caret - start)
         canUndo = textView.undoManager?.canUndo ?? false
         canRedo = textView.undoManager?.canRedo ?? false
+        table.options = proxy.tableOptions
     }
 
-    /// Swaps the system keyboard for the formatting keyboard, at its height, or back.
+    /// Swaps the system keyboard (or Table options) for the formatting keyboard, at its height, or back.
     private func toggleFormattingKeyboard() {
         guard let textView = proxy.textView else { return }
         if formattingKeyboard != nil {
             formattingKeyboard = nil
             textView.inputView = nil
         } else {
+            tablePanel = nil
             let host = UIHostingController(rootView: formattingKeyboardView())
-            host.view.backgroundColor = .clear
-            host.safeAreaRegions = []
-            let input = UIInputView(frame: CGRect(x: 0, y: 0, width: 0, height: keyboardHeight), inputViewStyle: .keyboard)
-            host.view.frame = input.bounds
-            host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            input.addSubview(host.view)
+            textView.inputView = keyboardInput(host)
             formattingKeyboard = host
-            textView.inputView = input
         }
         textView.reloadInputViews()
+    }
+
+    /// Swaps the system keyboard (or the formatting keyboard) for Table options, at its height, or back.
+    private func toggleTablePanel() {
+        guard let textView = proxy.textView else { return }
+        if tablePanel != nil {
+            tablePanel = nil
+            textView.inputView = nil
+        } else {
+            formattingKeyboard = nil
+            let host = UIHostingController(rootView: tablePanelView())
+            textView.inputView = keyboardInput(host)
+            tablePanel = host
+        }
+        textView.reloadInputViews()
+    }
+
+    /// An input view at the system keyboard's height, holding `host`'s view.
+    private func keyboardInput<Content: View>(_ host: UIHostingController<Content>) -> UIInputView {
+        host.view.backgroundColor = .clear
+        host.safeAreaRegions = []
+        let input = UIInputView(frame: CGRect(x: 0, y: 0, width: 0, height: keyboardHeight), inputViewStyle: .keyboard)
+        host.view.frame = input.bounds
+        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        input.addSubview(host.view)
+        return input
+    }
+
+    private func tablePanelView() -> TableOptionsPanel {
+        TableOptionsPanel(theme: theme, state: table, haptics: haptics) { item in
+            item.action()
+            refresh()
+        }
     }
 
     private func formattingKeyboardView() -> FormattingKeyboard {
@@ -1524,6 +1513,69 @@ private struct EditorKeyboardBar: View {
         let start = textView.selectedRange.location
         textView.insertText(insertion.text)
         textView.selectedRange = NSRange(location: start + insertion.selection.location, length: insertion.selection.length)
+    }
+}
+
+/// The options for the table cell with the keyboard; the keyboard bar keeps them current.
+@Observable private final class TableOptionsState {
+    var options: TableOptions?
+}
+
+/// Table options, in the keyboard's place: the caret's row, its column and the column's alignment, and Delete table.
+private struct TableOptionsPanel: View {
+    let theme: Theme
+    let state: TableOptionsState
+    let haptics: Bool
+    let perform: (RightClickMenuItem) -> Void
+    @State private var taps = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let options = state.options {
+                group(options.row == 0 ? "Header row" : "Row \(options.row)", options.rowItems)
+                group(options.columnTitle.isEmpty ? "Column" : "Column · \(options.columnTitle)", options.columnItems)
+                group("Align", options.alignmentItems)
+                key(options.deleteTable)
+                    .padding(.top, 4)
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .sensoryFeedback(.impact(weight: .light), trigger: taps) { _, _ in haptics }
+    }
+
+    private func group(_ heading: String, _ items: [RightClickMenuItem]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(heading)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .padding(.horizontal, 6)
+            HStack(spacing: 7) {
+                ForEach(items.indices, id: \.self) { key(items[$0]) }
+            }
+        }
+    }
+
+    private func key(_ item: RightClickMenuItem) -> some View {
+        Button {
+            taps += 1
+            perform(item)
+        } label: {
+            VStack(spacing: 2) {
+                if let symbol = item.symbolName { Image(systemName: symbol).font(.system(size: 19)) }
+                Text(item.title).font(.system(size: 12))
+            }
+            .foregroundStyle(item.isDestructive ? theme.color(\.deadline) : item.isChecked ? theme.color(\.accent) : Color.primary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(item.isChecked ? theme.tagFill() : FormattingKeyboard.key, in: .rect(cornerRadius: 10))
+            .shadow(color: .black.opacity(0.3), radius: 0, y: 1)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(item.title)
+        .accessibilityAddTraits(item.isChecked ? .isSelected : [])
     }
 }
 
