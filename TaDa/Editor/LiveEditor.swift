@@ -1228,7 +1228,7 @@ private struct EditorKeyboardBar: View {
     /// The formatting keyboard, while it's the text view's input view.
     @State private var formattingKeyboard: UIHostingController<FormattingKeyboard>?
     @State private var table = TableOptionsState()
-    /// Table options, while they're the text view's input view (the table cell's that has the keyboard).
+    /// Table options, while they're the table cells' input view.
     @State private var tablePanel: UIHostingController<TableOptionsPanel>?
     /// The system keyboard's height without the bar, which the formatting keyboard takes.
     @State private var keyboardHeight: CGFloat = 291
@@ -1336,17 +1336,9 @@ private struct EditorKeyboardBar: View {
         }
         .onChange(of: closesWikiLinks) { formattingKeyboard?.rootView = formattingKeyboardView() }
         .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidChangeNotification)) { _ in refresh() }
-        .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { note in
+        .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { _ in
             // A cell reports its focus after UIKit's begin: a turn later the proxy reaches it.
-            Task {
-                refresh()
-                // Table options follow the caret to another cell.
-                if let panel = tablePanel?.view.superview, let begun = note.object as? UITextView, begun === proxy.textView,
-                   begun.isFirstResponder, table.options != nil, begun.inputView !== panel {
-                    begun.inputView = panel
-                    begun.reloadInputViews()
-                }
-            }
+            Task { refresh() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidCloseUndoGroup)) { note in
             if note.object as? UndoManager === proxy.textView?.undoManager { refresh() }
@@ -1355,10 +1347,9 @@ private struct EditorKeyboardBar: View {
         .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidRedoChange)) { _ in refresh() }
         .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidEndEditingNotification)) { note in
             if note.object as? UITextView === proxy.textView, formattingKeyboard != nil { toggleFormattingKeyboard() }
-            if let panel = tablePanel?.view.superview, let ended = note.object as? UITextView, ended.inputView === panel {
-                ended.inputView = nil
-                // Out of the table they close; another cell takes them (`textDidBeginEditing`).
-                Task { if proxy.tableOptions == nil { tablePanel = nil } }
+            // Out of the table, Table options close; another cell takes them.
+            if tablePanel != nil {
+                Task { if proxy.tableOptions == nil { closeTablePanel() } }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
@@ -1392,7 +1383,7 @@ private struct EditorKeyboardBar: View {
             formattingKeyboard = nil
             textView.inputView = nil
         } else {
-            tablePanel = nil
+            closeTablePanel()
             let host = UIHostingController(rootView: formattingKeyboardView())
             textView.inputView = keyboardInput(host)
             formattingKeyboard = host
@@ -1400,19 +1391,22 @@ private struct EditorKeyboardBar: View {
         textView.reloadInputViews()
     }
 
-    /// Swaps the system keyboard (or the formatting keyboard) for Table options, at its height, or back.
+    /// Swaps the system keyboard (or the formatting keyboard) for Table options, at its height, in every cell of the
+    /// tables; or back.
     private func toggleTablePanel() {
-        guard let textView = proxy.textView else { return }
-        if tablePanel != nil {
-            tablePanel = nil
-            textView.inputView = nil
-        } else {
+        if tablePanel != nil { return closeTablePanel() }
+        if formattingKeyboard != nil {
             formattingKeyboard = nil
-            let host = UIHostingController(rootView: tablePanelView())
-            textView.inputView = keyboardInput(host)
-            tablePanel = host
+            proxy.textView?.inputView = nil
         }
-        textView.reloadInputViews()
+        let host = UIHostingController(rootView: tablePanelView())
+        proxy.tableInputView = keyboardInput(host)
+        tablePanel = host
+    }
+
+    private func closeTablePanel() {
+        tablePanel = nil
+        proxy.tableInputView = nil
     }
 
     /// An input view at the system keyboard's height, holding `host`'s view.
