@@ -62,6 +62,7 @@ A themed list of actions in a floating panel. Two densities share one look: the 
 - Column grip: Insert left, Insert right, Delete column, Delete table, then Align left, Align centre, Align right (the current one ticked).
 - Delete table is `deadline` with the table glyph; while it's highlighted the ring moves to the whole table.
 - Deleting a table's last row or only column deletes the table.
+- On iPhone the same items are Table options, in the keyboard's place from the keyboard bar's table key, for the caret's cell: Row n and Column · its header (insert and delete each), Align (the current one in `accent` on its tint), then Delete table. It stays open after an item; Delete table gives the text the keyboard and closes it.
 
 ## textMenu
 

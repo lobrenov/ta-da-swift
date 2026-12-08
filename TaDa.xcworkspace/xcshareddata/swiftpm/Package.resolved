@@ -1,5 +1,5 @@
 {
-  "originHash" : "06836bf66e3c6142f44fae43e80487aa7eabc4ba4a7bbd40e1ebb222b306db6c",
+  "originHash" : "884a76112e0cb46d0a0ab25368c1a17732b7e8b0f70cc8cbd6f253cacb8bffbb",
   "pins" : [
     {
       "identity" : "sparkle",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lobrenov/swift-markdown-engine-extended.git",
       "state" : {
-        "revision" : "056a486fd401f282200c7d24d37a8a21e7f472b4",
-        "version" : "0.16.0-live.16"
+        "revision" : "c7db89a53bb00721ead28385d7099b0836c2b8ba",
+        "version" : "0.16.0-live.17"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mgriebling/SwiftMath",
       "state" : {
-        "revision" : "fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
-        "version" : "1.7.3"
+        "revision" : "cd11ac420d1f064cea4b76378c82a9733d830da0",
+        "version" : "1.8.0"
       }
     },
     {
