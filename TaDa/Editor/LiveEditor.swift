@@ -99,6 +99,7 @@ struct LiveEditor: View {
     @State private var attributeMenu: MenuRequest<TaskAttributeClick>?
     @State private var checkboxMenu: MenuRequest<TaskMarkerMenuRequest>?
     @State private var calloutMenu: MenuRequest<CalloutMenuRequest>?
+    @State private var tableMenu: MenuRequest<RightClickMenuRequest>?
     @State private var toggles = 0
     @State private var menuPresses = 0
     #endif
@@ -240,7 +241,11 @@ struct LiveEditor: View {
                 attributeMenu = MenuRequest(click, anchor: localRect(click.anchorRect))
                 menuPresses += 1
             },
-            onVisibleLines: onVisibleLines
+            onVisibleLines: onVisibleLines,
+            onRightClickMenu: {
+                tableMenu = MenuRequest($0, anchor: localRect($0.anchorRect))
+                menuPresses += 1
+            }
         )
         .onAppear {
             slashCommand.triggers = triggers
@@ -268,6 +273,14 @@ struct LiveEditor: View {
             Color.clear
                 .popover(item: $calloutMenu, attachmentAnchor: .rect(.rect(calloutMenu?.anchor ?? .zero))) { menu in
                     CalloutMenu(request: menu.request, theme: theme) { calloutMenu = nil }
+                        .presentationCompactAdaptation(.popover)
+                        .onDisappear { menu.request.close() }
+                }
+        }
+        .background {
+            Color.clear
+                .popover(item: $tableMenu, attachmentAnchor: .rect(.rect(tableMenu?.anchor ?? .zero))) { menu in
+                    TableMenu(request: menu.request, theme: theme) { tableMenu = nil }
                         .presentationCompactAdaptation(.popover)
                         .onDisappear { menu.request.close() }
                 }
@@ -570,7 +583,7 @@ struct LiveEditor: View {
 
     /// A window rect from the editor, in this view's coordinates, to anchor a popover.
     private func localRect(_ windowRect: CGRect) -> CGRect {
-        guard let textView = slashCommand.textView else { return windowRect }
+        guard let textView = slashCommand.hostTextView else { return windowRect }
         return textView.convert(windowRect, from: nil).offsetBy(dx: -textView.bounds.minX, dy: -textView.bounds.minY)
     }
     #endif
@@ -1203,6 +1216,75 @@ private struct CalloutMenu: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(maxHeight: 520)
         .font(.system(size: 17))
+    }
+}
+
+/// A press and hold on a table cell: its row's items, its column's, the column's alignment as three buttons (the
+/// current one filled), and Delete table. Deletes are in the deadline colour.
+private struct TableMenu: View {
+    let request: RightClickMenuRequest
+    let theme: Theme
+    let done: () -> Void
+
+    var body: some View {
+        let sections = request.sections
+        VStack(spacing: 0) {
+            ForEach(sections.indices, id: \.self) { index in
+                if index > 0 { Divider() }
+                if index == 2 {
+                    alignments(sections[index])
+                } else {
+                    ForEach(sections[index].indices, id: \.self) { row(sections[index][$0]) }
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .frame(width: 250)
+        // The popover lays its content out across the bubble and its arrow; the menu keeps to the bubble.
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .font(.system(size: 17))
+    }
+
+    private func pick(_ item: RightClickMenuItem) {
+        done()
+        item.action()
+    }
+
+    private func row(_ item: RightClickMenuItem) -> some View {
+        Button { pick(item) } label: {
+            HStack(spacing: 10) {
+                Text(item.title)
+                Spacer()
+                if let symbol = item.symbolName { Image(systemName: symbol).font(.system(size: 15)) }
+            }
+            .foregroundStyle(theme.color(item.isDestructive ? \.deadline : \.fg))
+            .padding(.horizontal, 16)
+            .frame(height: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func alignments(_ items: [RightClickMenuItem]) -> some View {
+        HStack(spacing: 8) {
+            ForEach(items.indices, id: \.self) { index in
+                let item = items[index]
+                Button { pick(item) } label: {
+                    Image(systemName: item.symbolName ?? "text.alignleft")
+                        .font(.system(size: 17))
+                        .foregroundStyle(item.isChecked ? theme.color(\.bg) : theme.color(\.fg))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 40)
+                        .background(item.isChecked ? theme.color(\.accent) : theme.color(\.surface), in: .rect(cornerRadius: 10))
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(item.title)
+                .accessibilityAddTraits(item.isChecked ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 }
 
