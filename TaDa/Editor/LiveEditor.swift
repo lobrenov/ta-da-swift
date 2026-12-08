@@ -602,7 +602,8 @@ struct LiveEditor: View {
         rightClickMenu.show(
             request.sections.map { section in
                 section.map { RightClickMenuEntry(title: $0.title, systemImage: $0.symbolName, shortcut: $0.shortcut,
-                                                 isChecked: $0.isChecked, isDestructive: $0.isDestructive, action: $0.action) }
+                                                 isChecked: $0.isChecked, isDestructive: $0.isDestructive,
+                                                 onHighlight: $0.onHighlight, action: $0.action) }
             },
             anchor: request.anchorRect, theme: theme, close: request.close
         )
@@ -917,6 +918,7 @@ struct LiveEditor: View {
         config.imageEmbed.file.badge = theme.link
         config.imageEmbed.file.text = theme.strong
         config.imageEmbed.file.badgeFillAlpha = theme.isDark ? 0.2 : 0.14
+        config.table = .init(border: theme.border, headerFill: theme.code, headerText: theme.strong, cornerRadius: 10)
         #if os(macOS)
         config.imageEmbed.cornerRadius = 6
         config.liveTables = true

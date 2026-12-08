@@ -14,6 +14,8 @@ struct RightClickMenuEntry: PopupMenuItem {
     /// Drawn with a tick: the current choice.
     var isChecked = false
     var isDestructive = false
+    /// Called with true when the row is highlighted and false when the highlight leaves it.
+    var onHighlight: ((Bool) -> Void)? = nil
     let action: () -> Void
 
     var accessibilityValue: String { isChecked ? "Current" : "" }
@@ -27,12 +29,23 @@ final class RightClickMenuController {
     /// the menu closes.
     func show(_ sections: [[RightClickMenuEntry]], anchor: CGRect, theme: Theme, close: @escaping () -> Void) {
         guard anchor != .zero, let parent = NSApp.keyWindow else { return close() }
+        let entries = sections.flatMap { $0 }
+        var highlighted: Int?
+        // The highlighted row hears true, the row it leaves false, and the last one false as the menu closes.
+        let onHighlight: (Int?) -> Void = { index in
+            if let highlighted, entries.indices.contains(highlighted) { entries[highlighted].onHighlight?(false) }
+            highlighted = index
+            if let index, entries.indices.contains(index) { entries[index].onHighlight?(true) }
+        }
+        menu.onHighlight = onHighlight
         menu.onDismiss = { [weak self] in
+            onHighlight(nil)
             self?.hide()
             close()
         }
         menu.show(sections.map { PopupMenuSection(items: $0) }, highlight: nil, theme: theme, below: anchor,
                   inset: 0, gap: 4, in: parent) { [weak self] item in
+            onHighlight(nil)
             self?.hide()
             close()
             item.action()

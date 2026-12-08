@@ -240,6 +240,12 @@ final class PopupMenu<Item: PopupMenuItem, Row: View> {
         set { model.footerHints = newValue }
     }
 
+    /// Called with the menu's highlighted index (into all the items), or nil, as the highlight changes.
+    var onHighlight: (Int?) -> Void {
+        get { model.onHighlightChange }
+        set { model.onHighlightChange = newValue }
+    }
+
     /// What ⇧↵ does in a menu that takes keys; ⇧↵ picks the highlighted item unless set.
     var onShiftReturn: (() -> Void)?
 
@@ -448,7 +454,9 @@ private final class PopupMenuModel<Item: PopupMenuItem> {
     let style: PopupMenuStyle
     let emptyText: String?
     var sections: [PopupMenuSection<Item>] = []
-    var highlight: Int?
+    var highlight: Int? {
+        didSet { if highlight != oldValue { onHighlightChange(highlight) } }
+    }
     var theme = Theme.all[0]
     var searchPrompt: String?
     var searchLabel: String?
@@ -462,6 +470,8 @@ private final class PopupMenuModel<Item: PopupMenuItem> {
     @ObservationIgnored var pick: (Item) -> Void = { _ in }
     /// Called with the index of a row the pointer enters or taps.
     @ObservationIgnored var onHover: (Int) -> Void = { _ in }
+    /// Called with the highlighted index, or nil, as the highlight changes.
+    @ObservationIgnored var onHighlightChange: (Int?) -> Void = { _ in }
     /// The row whose submenu is open.
     @ObservationIgnored var openIndex: Int?
     @ObservationIgnored var onSearch: (String) -> Void = { _ in }

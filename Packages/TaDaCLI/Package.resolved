@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lobrenov/swift-markdown-engine-extended.git",
       "state" : {
-        "revision" : "a830f0988fa2b576fb049b29f4f79c5cf1454ff8",
-        "version" : "0.16.0-live.15"
+        "revision" : "056a486fd401f282200c7d24d37a8a21e7f472b4",
+        "version" : "0.16.0-live.16"
       }
     },
     {

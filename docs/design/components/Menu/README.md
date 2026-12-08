@@ -58,8 +58,9 @@ A themed list of actions in a floating panel. Two densities share one look: the 
 ## rightClickMenu
 
 - A compact menu in sections with a divider between, opened under what was right-clicked: on a table's row or column grip, which gets the 2px `accent` ring while it's open. Items have a title, an optional glyph, an optional shortcut hint on the right and a tick for the current choice. Later uses add items, not menus.
-- Row grip (the header's too): Insert above, Insert below, Delete row. Deleting the header makes the next row the header.
-- Column grip: Insert left, Insert right, Delete column, then Align left, Align centre, Align right (the current one ticked).
+- Row grip (the header's too): Insert above, Insert below, Delete row, Delete table. Deleting the header makes the next row the header.
+- Column grip: Insert left, Insert right, Delete column, Delete table, then Align left, Align centre, Align right (the current one ticked).
+- Delete table is `deadline` with the table glyph; while it's highlighted the ring moves to the whole table.
 - Deleting a table's last row or only column deletes the table.
 
 ## textMenu
