@@ -85,57 +85,57 @@
       "dayMarks" : [
         {
           "date" : "2026-10-01",
-          "hasOpenBoxes" : true,
-          "hasOpenTasks" : false
+          "hasNote" : true,
+          "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-02",
-          "hasOpenBoxes" : true,
+          "hasNote" : true,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-03",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-05",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-06",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-07",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-08",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-09",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-14",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-16",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-30",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         }
       ],
@@ -1129,37 +1129,37 @@
       "dayMarks" : [
         {
           "date" : "2026-10-02",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-03",
-          "hasOpenBoxes" : true,
+          "hasNote" : true,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-04",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-05",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-06",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-08",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-09",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         }
       ],
@@ -3326,32 +3326,32 @@
       "dayMarks" : [
         {
           "date" : "2026-10-02",
-          "hasOpenBoxes" : true,
+          "hasNote" : true,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-03",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-04",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-07",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-08",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         },
         {
           "date" : "2026-10-09",
-          "hasOpenBoxes" : false,
+          "hasNote" : false,
           "hasOpenTasks" : true
         }
       ],

@@ -130,7 +130,7 @@ private func progress(_ list: [ProjectProgress]) -> [[String: Any]] {
                 "upcoming": entries(index.upcoming(after: today)),
                 "agendaWeek": entries(index.agendaWeek(today.isoWeek)),
                 "dayMarks": marks.keys.sorted().map {
-                    ["date": $0.description, "hasOpenTasks": marks[$0]!.hasOpenTasks, "hasOpenBoxes": marks[$0]!.hasOpenBoxes]
+                    ["date": $0.description, "hasOpenTasks": marks[$0]!.hasOpenTasks, "hasNote": marks[$0]!.hasNote]
                 },
                 "loose": paths(index.loose(), sorted: false),
                 "activeProjects": progress(index.activeProjects()),
@@ -1053,7 +1053,7 @@ private let occurrenceRanges = [("2026-10-26", "2026-11-22"), ("2026-11-09", "20
         },
         "dayMarks": ["from": "2026-10-01", "through": "2026-12-31",
                      "marks": marks.keys.sorted().map {
-                         ["date": $0.description, "hasOpenTasks": marks[$0]!.hasOpenTasks, "hasOpenBoxes": marks[$0]!.hasOpenBoxes]
+                         ["date": $0.description, "hasOpenTasks": marks[$0]!.hasOpenTasks, "hasNote": marks[$0]!.hasNote]
                      }],
     ] as [String: Any], to: "recurrence.json")
 }

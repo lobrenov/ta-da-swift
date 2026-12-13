@@ -2,7 +2,8 @@
 import SwiftUI
 import TaDaCore
 
-/// A day's dots, in order: the ring, then `due`, then `muted`. `marks` stands in for the model's when the day is
+/// A day's dots, in order: a full `due` dot for its daily note, a `due` ring for something open due, then a `muted` dot
+/// for events and reminders. `marks` stands in for the model's when the day is
 /// outside the range it keeps marks for.
 struct AgendaDots: View {
     let model: AppModel
@@ -14,8 +15,8 @@ struct AgendaDots: View {
     var body: some View {
         let marks = marks ?? model.agendaMarks[day]
         HStack(spacing: 2) {
-            if marks?.hasOpenBoxes == true { Circle().strokeBorder(theme.color(\.due)).frame(width: size, height: size) }
-            if marks?.hasOpenTasks == true { Circle().fill(theme.color(\.due)).frame(width: size, height: size) }
+            if marks?.hasNote == true { Circle().fill(theme.color(\.due)).frame(width: size, height: size) }
+            if marks?.hasOpenTasks == true { Circle().strokeBorder(theme.color(\.due)).frame(width: size, height: size) }
             if Self.hasEvents(model, day) { Circle().fill(theme.color(\.muted)).frame(width: size, height: size) }
         }
         .frame(height: size)
@@ -26,10 +27,10 @@ struct AgendaDots: View {
         model.hasEvents(on: day) || !model.reminders(on: day).isEmpty
     }
 
-    /// What the dots mean, for VoiceOver: ", open items in the note, tasks due, events".
+    /// What the dots mean, for VoiceOver: ", note, open items due, events".
     static func spoken(_ model: AppModel, _ day: LocalDate, marks: DayMarks? = nil) -> String {
         let marks = marks ?? model.agendaMarks[day]
-        return (marks?.hasOpenBoxes == true ? ", open items in the note" : "") + (marks?.hasOpenTasks == true ? ", tasks due" : "")
+        return (marks?.hasNote == true ? ", note" : "") + (marks?.hasOpenTasks == true ? ", open items due" : "")
             + (hasEvents(model, day) ? ", events" : "")
     }
 }

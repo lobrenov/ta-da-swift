@@ -65,10 +65,11 @@ public struct AreaProjects: Hashable, Sendable, Identifiable {
 
 /// What a date shows in the Agenda's strip, month and week rows.
 public struct DayMarks: Hashable, Sendable {
-    /// An open task is due or at its deadline that day, or on the Agenda when it's today.
+    /// Something open is due that day: a task due or at its deadline, on the Agenda when it's today, an occurrence, a
+    /// listed subtask line, or an unchecked box in that day's daily note.
     public var hasOpenTasks: Bool
-    /// That day's daily note has unchecked boxes.
-    public var hasOpenBoxes: Bool
+    /// That day has a daily note.
+    public var hasNote: Bool
 }
 
 /// The app icon's badge: Today's open tasks now, and the count from each later day on which it goes up as tasks fall due.
@@ -135,7 +136,8 @@ extension VaultIndex {
 
     /// For each date from `from` through `through` that has either mark. An open task on the Agenda marks today. An occurrence marks its day like an open task,
     /// except those of `every day` and `every weekday` rules. A listed subtask line with a due date marks its day as an open
-    /// task does, unless `includingSubtasks` is false. The daily note is looked up by `names`.
+    /// task does, unless `includingSubtasks` is false, and so does an unchecked box in the day's daily note. The daily note,
+    /// looked up by `names`, also gives its day `hasNote`.
     public func dayMarks(from: LocalDate, through: LocalDate, today: LocalDate, includingSubtasks: Bool = true,
                          names: DailyNoteNames = DailyNoteNames()) -> [LocalDate: DayMarks] {
         guard from <= through else { return [:] }
@@ -143,14 +145,14 @@ extension VaultIndex {
         for task in tasks where !task.properties.status.isClosed {
             let dates = [task.properties.dueDate, task.properties.deadline, task.properties.onAgenda ? today : nil]
             for date in dates.compactMap({ $0 }) where (from...through).contains(date) {
-                marks[date, default: DayMarks(hasOpenTasks: false, hasOpenBoxes: false)].hasOpenTasks = true
+                marks[date, default: DayMarks(hasOpenTasks: false, hasNote: false)].hasOpenTasks = true
             }
         }
         if includingSubtasks {
             for item in items.values {
                 for box in item.checkboxes {
                     guard let due = box.due, (from...through).contains(due), isListed(box, in: item) else { continue }
-                    marks[due, default: DayMarks(hasOpenTasks: false, hasOpenBoxes: false)].hasOpenTasks = true
+                    marks[due, default: DayMarks(hasOpenTasks: false, hasNote: false)].hasOpenTasks = true
                 }
             }
         }
@@ -158,13 +160,14 @@ extension VaultIndex {
             guard let rule = task.properties.repeatRule?.rule, rule.frequency != .weekday,
                   rule.frequency != .day || rule.interval > 1 else { continue }
             for occurrence in occurrences(of: task, from: from, through: through, today: today) {
-                marks[occurrence.date, default: DayMarks(hasOpenTasks: false, hasOpenBoxes: false)].hasOpenTasks = true
+                marks[occurrence.date, default: DayMarks(hasOpenTasks: false, hasNote: false)].hasOpenTasks = true
             }
         }
         for offset in 0...from.days(to: through) {
             let date = from.adding(days: offset)
-            guard let note = dailyNote(for: date, names: names), openCheckboxCount(note) > 0 else { continue }
-            marks[date, default: DayMarks(hasOpenTasks: false, hasOpenBoxes: false)].hasOpenBoxes = true
+            guard let note = dailyNote(for: date, names: names) else { continue }
+            marks[date, default: DayMarks(hasOpenTasks: false, hasNote: false)].hasNote = true
+            if openCheckboxCount(note) > 0 { marks[date]!.hasOpenTasks = true }
         }
         return marks
     }

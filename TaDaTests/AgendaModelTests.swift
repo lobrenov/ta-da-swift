@@ -89,7 +89,7 @@ struct AgendaModelTests {
 
         model.agendaSelection = .day(LocalDate("2026-10-02")!)
         #expect(model.agendaTasks.map(\.title) == ["Due today"])
-        #expect(model.agendaMarks[LocalDate("2026-10-02")!]?.hasOpenTasks == true && model.agendaMarks[LocalDate("2026-10-02")!]?.hasOpenBoxes == true)
+        #expect(model.agendaMarks[LocalDate("2026-10-02")!]?.hasOpenTasks == true && model.agendaMarks[LocalDate("2026-10-02")!]?.hasNote == true)
 
         model.agendaSelection = .week(LocalDate("2026-10-02")!.isoWeek)
         #expect(model.agendaTasks.isEmpty && model.agendaWeekEntries.map(\.item.title) == ["Due today"], "Monday the 5th is the next week")
@@ -97,7 +97,7 @@ struct AgendaModelTests {
         #expect(model.agendaMarks[LocalDate("2026-10-12")!] == nil, "two weeks on")
 
         model.agendaMonthOpen = true
-        #expect(model.agendaMarks[LocalDate("2026-10-05")!]?.hasOpenTasks == true && model.agendaMarks[LocalDate("2026-10-05")!]?.hasOpenBoxes == false)
+        #expect(model.agendaMarks[LocalDate("2026-10-05")!]?.hasOpenTasks == true && model.agendaMarks[LocalDate("2026-10-05")!]?.hasNote == false)
     }
 
     @Test func repeatingTasksListTheirComingOccurrencesOnDaysAfterTheirDate() async throws {
@@ -312,16 +312,17 @@ struct AgendaModelTests {
     }
 
     @Test func tickingABoxInADailyNoteUpdatesItsDot() async throws {
-        let model = await folder.model(today: LocalDate("2026-10-02")!)
-        let path = "periodic notes/daily notes/2026-10-02.md"
-        model.selection = path
+        let folder = try TestFolder(["periodic notes/daily notes/2026-10-03.md": "- [ ] Call\n"])
+        let day = LocalDate("2026-10-03")!
+        let model = await folder.model(today: day)
+        model.selection = "periodic notes/daily notes/2026-10-03.md"
         await model.loading?.value
         let document = try #require(model.document)
-        #expect(model.agendaMarks[LocalDate("2026-10-02")!]?.hasOpenBoxes == true)
+        #expect(model.agendaMarks[day]?.hasOpenTasks == true && model.agendaMarks[day]?.hasNote == true)
         document.text = "- [x] Call\n"
-        #expect(model.agendaMarks[LocalDate("2026-10-02")!]?.hasOpenBoxes != true)
+        #expect(model.agendaMarks[day]?.hasOpenTasks == false && model.agendaMarks[day]?.hasNote == true, "the note's dot stays")
         document.text = "- [x] Call\n- [ ] Write\n"
-        #expect(model.agendaMarks[LocalDate("2026-10-02")!]?.hasOpenBoxes == true)
+        #expect(model.agendaMarks[day]?.hasOpenTasks == true && model.agendaMarks[day]?.hasNote == true)
     }
 }
 

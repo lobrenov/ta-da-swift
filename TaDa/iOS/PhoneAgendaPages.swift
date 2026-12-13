@@ -191,8 +191,8 @@ private struct PhoneAgendaWeek: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(day.formatted(.fullDate) + (note == nil ? ", no note" : ", note") + (counts.isEmpty ? "" : ", " + counts)
-                            + AgendaDots.spoken(model, day, marks: marks))
+        .accessibilityLabel(day.formatted(.fullDate) + (note == nil ? ", no note" : "") + AgendaDots.spoken(model, day, marks: marks)
+                            + (counts.isEmpty ? "" : ", " + counts))
     }
 }
 

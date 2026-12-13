@@ -85,8 +85,8 @@ struct AgendaWeekList: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(day.formatted(.fullDate) + (note == nil ? ", no note" : ", note") + (counts.isEmpty ? "" : ", " + counts)
-                            + AgendaDots.spoken(model, day))
+        .accessibilityLabel(day.formatted(.fullDate) + (note == nil ? ", no note" : "") + AgendaDots.spoken(model, day)
+                            + (counts.isEmpty ? "" : ", " + counts))
     }
 }
 #endif

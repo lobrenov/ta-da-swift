@@ -328,15 +328,18 @@ struct AgendaWeekRow: View {
     private func weekCell(_ isSelected: Bool) -> some View {
         let hasNote = model.weekNotes && model.index.weekNote(for: week, names: model.dailyNoteNames) != nil
         return Button { withMotion(AgendaMotion.spring) { pick(.week(week)) } } label: {
-            Text("\(week.week)")
-                .scaledFont(size: 13, weight: isSelected ? .bold : .semibold)
-                .monospacedDigit()
-                .foregroundStyle(theme.color(isSelected ? \.bg : hasNote ? \.link : \.muted))
-                .frame(width: 30, height: 30)
-                .background(isSelected ? theme.color(\.strong) : .clear, in: .circle)
-                .padding(.top, 2)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .contentShape(.rect)
+            VStack(spacing: 3) {
+                Text("\(week.week)")
+                    .scaledFont(size: 13, weight: isSelected ? .bold : .semibold)
+                    .monospacedDigit()
+                    .foregroundStyle(theme.color(isSelected ? \.bg : \.muted))
+                    .frame(width: 30, height: 30)
+                    .background(isSelected ? theme.color(\.strong) : .clear, in: .rect(cornerRadius: 8))
+                Circle().fill(theme.color(\.due)).frame(width: 5, height: 5).opacity(hasNote ? 1 : 0)
+            }
+            .padding(.top, 2)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Week \(week.week)\(hasNote ? ", note" : "")")
@@ -353,7 +356,7 @@ struct AgendaWeekRow: View {
                     .scaledFont(size: 18, weight: isSelected || isToday ? .bold : .medium)
                     .foregroundStyle(theme.color(isSelected ? \.bg : isToday ? \.accent : faded ? \.muted : \.fg))
                     .frame(width: 30, height: 30)
-                    .background(isSelected ? theme.color(isToday ? \.accent : \.strong) : .clear, in: .circle)
+                    .background(isSelected ? theme.color(isToday ? \.accent : \.strong) : .clear, in: .rect(cornerRadius: 8))
                 AgendaDots(model: model, day: day, size: 5, marks: marks[day])
             }
             .padding(.top, 2)

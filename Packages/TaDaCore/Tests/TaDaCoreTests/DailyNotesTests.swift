@@ -80,7 +80,7 @@ private func daily(_ path: String, body: String = "") -> Item {
     #expect(NewFile.dailyNote(template: "No frontmatter\n", today: date) == NewFile.note(today: date) + "No frontmatter\n")
 }
 
-@Test func marksShowOpenTasksAndUncheckedBoxes() {
+@Test func marksShowOpenItemsDueAndDailyNotes() {
     let index = VaultIndex([
         makeItem("tasks/Due.md", "type: task\nstatus: Doing\ndueDate: 2026-10-02"),
         makeItem("tasks/Deadline.md", "type: task\nstatus: Doing\ndeadline: 2026-10-04"),
@@ -94,17 +94,29 @@ private func daily(_ path: String, body: String = "") -> Item {
     ])
     let marks = index.dayMarks(from: date, through: LocalDate("2026-10-08")!, today: date)
     #expect(marks == [
-        date: DayMarks(hasOpenTasks: true, hasOpenBoxes: true),
-        LocalDate("2026-10-03")!: DayMarks(hasOpenTasks: false, hasOpenBoxes: true),
-        LocalDate("2026-10-04")!: DayMarks(hasOpenTasks: true, hasOpenBoxes: false),
+        date: DayMarks(hasOpenTasks: true, hasNote: true),
+        LocalDate("2026-10-03")!: DayMarks(hasOpenTasks: true, hasNote: true),
+        LocalDate("2026-10-04")!: DayMarks(hasOpenTasks: true, hasNote: false),
+        LocalDate("2026-10-05")!: DayMarks(hasOpenTasks: false, hasNote: true),
+        LocalDate("2026-10-06")!: DayMarks(hasOpenTasks: false, hasNote: true),
+        LocalDate("2026-10-07")!: DayMarks(hasOpenTasks: false, hasNote: true),
     ])
     #expect(index.dayMarks(from: date, through: date.adding(days: -1), today: date).isEmpty)
+}
+
+@Test func anOverdueDayKeepsItsOpenMark() {
+    let index = VaultIndex([
+        makeItem("tasks/Late.md", "type: task\nstatus: Doing\ndueDate: 2026-10-02"),
+        daily("Periodic Notes/Daily Notes/2026-10-03.md", body: "- [ ] a\n"),
+    ])
+    let marks = index.dayMarks(from: date, through: LocalDate("2026-10-04")!, today: LocalDate("2026-10-05")!)
+    #expect(marks[date] == DayMarks(hasOpenTasks: true, hasNote: false))
+    #expect(marks[LocalDate("2026-10-03")!] == DayMarks(hasOpenTasks: true, hasNote: true))
 }
 
 @Test func marksOnTheDesignVault() async {
     let index = await Vault(root: sampleVault).loadIndex()
     let marks = index.dayMarks(from: date, through: date.adding(days: 6), today: date)
     #expect(marks[date]?.hasOpenTasks == true)
-    #expect(marks[date]?.hasOpenBoxes == true, "2026-10-02's note has a box to do")
-    #expect(marks.filter { $0.value.hasOpenBoxes }.keys.sorted() == [date])
+    #expect(marks[date]?.hasNote == true, "2026-10-02 has a daily note")
 }
