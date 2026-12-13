@@ -32,6 +32,8 @@ struct SidebarView: View {
     @State private var slidesForward = true
     @State private var folderAnchor = ScreenAnchor()
     @State private var hoversFolderLine = false
+    /// The list's visible height, which the notes list's background fills.
+    @State private var listHeight: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: AppModel, takesSearchFocus: Bool = true, focusesSearch: Bool = false, opensVaultMenu: Bool = false,
@@ -57,8 +59,11 @@ struct SidebarView: View {
                         }
                     }
                     .padding(8)
+                    .frame(maxWidth: .infinity, minHeight: listHeight, alignment: .topLeading)
+                    .background { if list == .notes { notesBackground } }
                     .taskDragContainer(model)
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
             } else {
                 sidebar
             }
@@ -111,8 +116,11 @@ struct SidebarView: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: listHeight, alignment: .topLeading)
+                .background { if listed == .notes { notesBackground } }
                 .taskDragContainer(model)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
             VStack(alignment: .leading, spacing: 2) {
                 row(.logbook, count: nil)
                 row(.attachments, count: nil, text: ByteCountFormatter.string(fromByteCount: model.attachmentGroups.totalSize, countStyle: .file))
@@ -178,6 +186,7 @@ struct SidebarView: View {
     /// from its chevron.
     @ViewBuilder private var notes: some View {
         row(.folder(""), count: model.looseNoteCount, title: "Loose")
+            .actionMenu(model, target: "folder:") { looseActions }
             .taskDrop(model, onto: .folder(""))
         Spacer().frame(height: 10)
         if model.folderTree.isEmpty {
@@ -206,6 +215,7 @@ struct SidebarView: View {
             Text("Loose")
         }
         .overlay(alignment: .leading) { foldChevron(folded: looseFolded, name: "Loose") { model.toggleFolderFolded("") } }
+        .actionMenu(model, target: "folder:") { looseActions }
         .taskDrop(model, onto: .folder(""))
         if !looseFolded { treeNoteRows(in: "", depth: 1) }
         Spacer().frame(height: 10)
@@ -326,6 +336,37 @@ struct SidebarView: View {
                 model.trashFolder(path)
             },
         ]
+    }
+
+    /// Loose's menu: New Note in it and Reveal in Finder (the vault folder).
+    private var looseActions: [FileMenuAction] {
+        [
+            newLooseNote,
+            FileMenuAction(title: "Reveal in Finder", systemImage: "arrow.up.forward.square", shortcut: "", startsGroup: true) {
+                model.revealInFinder([""])
+            },
+        ]
+    }
+
+    private var newLooseNote: FileMenuAction {
+        FileMenuAction(title: "New Note", systemImage: "plus", shortcut: "") {
+            model.show(.folder(""))
+            Task { await model.newNote() }
+        }
+    }
+
+    /// The notes list's background, whose menu has New Note (in Loose) and New Folder (at the top level).
+    private var notesBackground: some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .actionMenu(model, target: "notes") {
+                [
+                    newLooseNote,
+                    FileMenuAction(title: "New Folder", systemImage: "folder.badge.plus", shortcut: "") {
+                        Task { await model.newFolder(in: "") }
+                    },
+                ]
+            }
     }
 
     /// Shows the name field for the folder at `path`, unfolding its parents.

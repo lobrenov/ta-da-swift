@@ -188,7 +188,7 @@ final class ListKeyView: NSView, NSMenuItemValidation {
         if model.arrowKeyList?.allowsMultipleSelection == true || model.domain == .attachments { model.pickAllInList() } else { super.selectAll(sender) }
     }
 
-    /// ⌘C puts a `[[Title]]` link for each picked file on the pasteboard, in list order.
+    /// ⌘C puts a `[[…]]` link for each picked file on the pasteboard, in list order.
     @objc func copy(_ sender: Any?) {
         let text = linkText
         guard !text.isEmpty else { return }
@@ -201,12 +201,12 @@ final class ListKeyView: NSView, NSMenuItemValidation {
     }
 
     private var linkText: String {
-        model.domain == .attachments ? "" : Self.linkText(picked: model.picked, inOrder: model.arrowKeyList?.paths ?? [])
+        model.domain == .attachments ? "" : Self.linkText(picked: model.picked, inOrder: model.arrowKeyList?.paths ?? [], index: model.index)
     }
 
-    /// `[[Title]]` for each picked path, one per line, in the list's order.
-    static func linkText(picked: Set<String>, inOrder paths: [String]) -> String {
-        paths.filter(picked.contains).map { "[[\(Item.title(ofPath: $0))]]" }.joined(separator: "\n")
+    /// A `[[…]]` link (`VaultIndex.linkTarget(for:)`) for each picked path, one per line, in the list's order.
+    static func linkText(picked: Set<String>, inOrder paths: [String], index: VaultIndex) -> String {
+        paths.filter(picked.contains).map { "[[\(index.linkTarget(for: $0))]]" }.joined(separator: "\n")
     }
 
     private func delete(_ flags: NSEvent.ModifierFlags) -> Bool {

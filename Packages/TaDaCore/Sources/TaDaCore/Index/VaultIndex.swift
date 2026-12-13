@@ -105,6 +105,14 @@ public struct VaultIndex: Sendable {
         (pathsByTitle[title.lowercased()] ?? []).compactMap { items[$0] }
     }
 
+    /// The `[[…]]` target that links the file at `path`: its title, or its path from the vault folder without `.md` when
+    /// another file has the same title.
+    public func linkTarget(for path: String) -> String {
+        let title = Item.title(ofPath: path)
+        guard (pathsByTitle[title.lowercased()] ?? []).contains(where: { $0 != path }) else { return title }
+        return path.hasSuffix(".md") ? String(path.dropLast(3)) : path
+    }
+
     /// The project file a task's `project` link resolves to. Nil for loose tasks.
     public func project(of task: Item) -> Item? {
         guard task.properties.kind == .task, let link = task.properties.project else { return nil }

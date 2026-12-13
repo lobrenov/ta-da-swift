@@ -530,6 +530,9 @@ private func propertyValue(_ kind: String, _ value: Any) -> (PropertyValue, [Str
     for phrase in ["agenda", "Agenda", "ag", "a", "on agenda", "on the agenda", "on the ag", "agendas", "on", "today", ""] {
         add("DatePhrase.isAgenda", phrase.debugDescription, ["phrase": phrase], input: nil) { _ in DatePhrase.isAgenda(phrase) }
     }
+    for phrase in ["clear", "Clear", "cl", "c", "none", "non", "no", "nov", "clears", "today", ""] {
+        add("DatePhrase.isClear", phrase.debugDescription, ["phrase": phrase], input: nil) { _ in DatePhrase.isClear(phrase) }
+    }
 
     // WeekPhrase
     for phrase in ["this week", "This Week", "  this   wk ", "next week", "next wk", "last week", "last wk", "w50", "W50", "w 5", "wk 50",

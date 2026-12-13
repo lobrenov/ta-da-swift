@@ -25,20 +25,20 @@ struct FileMenuTests {
 
     @Test func everyFileCanBeRevealedInFinderWithoutAShortcut() async {
         let model = await folder.model()
-        #expect(titles("Ta Da/tasks/One.md", model) == ["New Tab", "New Background Tab", "Move", "Schedule", "Deadline", "Tags", "Convert", "Copy Path", "Reveal in Finder", "Delete"])
-        #expect(titles("Ta Da/projects/Ta Da MVP.md", model) == ["New Tab", "New Background Tab", "Move", "Schedule", "Deadline", "Tags", "Copy Path", "Reveal in Finder", "Delete"])
+        #expect(titles("Ta Da/tasks/One.md", model) == ["New Tab", "New Background Tab", "Move", "Schedule", "Deadline", "Tags", "Convert", "Copy", "Reveal in Finder", "Delete"])
+        #expect(titles("Ta Da/projects/Ta Da MVP.md", model) == ["New Tab", "New Background Tab", "Move", "Schedule", "Deadline", "Tags", "Copy", "Reveal in Finder", "Delete"])
 
         let paths = ["Ta Da/tasks/One.md", "Ta Da/tasks/Two.md", "Ta Da/tasks/Three.md"]
         model.arrowKeyList = AppModel.ArrowKeyList(id: UUID(), paths: paths, allowsMultipleSelection: true)
         model.selection = paths[0]
         model.extendSelection(to: paths[2])
-        #expect(titles(paths[1], model) == ["Move", "Schedule", "Deadline", "Copy Path", "Reveal in Finder", "Delete"])
+        #expect(titles(paths[1], model) == ["Move", "Schedule", "Deadline", "Copy", "Reveal in Finder", "Delete"])
         #expect(model.picked == Set(paths), "the menu bar's Reveal in Finder shows the picked tasks")
 
         await model.moveToTrash(["Ta Da/tasks/One.md"])
         model.show(.trash)
         let actions = FileMenuAction.actions(for: ".trash/One.md", model: model)
-        #expect(actions.map(\.title) == ["Restore", "Copy Path", "Reveal in Finder", "Delete Forever"])
+        #expect(actions.map(\.title) == ["Restore", "Copy", "Reveal in Finder", "Delete Forever"])
         #expect(actions.first { $0.title == "Reveal in Finder" }?.shortcut == "")
     }
 
@@ -47,9 +47,9 @@ struct FileMenuTests {
         let actions = FileMenuAction.actions(for: "Ta Da/tasks/One.md", model: model)
         let convert = try #require(actions.first { $0.title == "Convert" })
         #expect(convert.startsGroup && convert.submenu.flatMap(\.items).map(\.title) == ["Project", "Note"])
-        let copy = try #require(actions.first { $0.title == "Copy Path" })
-        #expect(copy.submenu.flatMap(\.items).map(\.title) == ["from vault folder", "from system root"])
-        #expect(copy.submenu.flatMap(\.items).last?.shortcut == "⇧⌘C")
+        let copy = try #require(actions.first { $0.title == "Copy" })
+        #expect(copy.submenu.flatMap(\.items).map(\.title) == ["markdown link", "path from vault folder", "path from system root"])
+        #expect(copy.submenu.flatMap(\.items).map(\.shortcut) == ["⇧⌘C", "", ""])
         convert.submenu[0].items[1].run()
         for _ in 0..<100 where model.index["One.md"] == nil { try await Task.sleep(for: .milliseconds(20)) }
         #expect(model.index["One.md"]?.properties.kind == .note && model.index["Ta Da/tasks/One.md"] == nil)
@@ -59,14 +59,16 @@ struct FileMenuTests {
         try folder.write("A note\n", "Meetings/Ark.md")
         let model = await folder.model()
         let row = FileMenuAction.noteActions(for: "Meetings/Ark.md", model: model, onRow: true, at: .zero, in: NSWindow())
-        #expect(row.map(\.title) == ["New Tab", "New Background Tab", "Task", "Project", "Area", "Tags", "Move to Folder",
-                                     "Copy Path", "Reveal in Finder", "Delete"])
+        #expect(row.map(\.title) == ["New Tab", "New Background Tab", "Convert", "Tags", "Move to Folder",
+                                     "Copy", "Reveal in Finder", "Delete"])
         let page = FileMenuAction.noteActions(for: "Meetings/Ark.md", model: model, onRow: false, at: nil, in: nil)
-        #expect(page.map(\.title) == ["Task", "Project", "Area", "Copy Path", "Reveal in Finder", "Delete"])
-        #expect(page.prefix(3).map(\.shortcut) == ["Ta Da/tasks/", "Ta Da/projects/", "Ta Da/areas/"])
-        page[1].run()
+        #expect(page.map(\.title) == ["Convert", "Copy", "Reveal in Finder", "Delete"])
+        let targets = page[0].submenu.flatMap(\.items)
+        #expect(targets.map(\.title) == ["Task", "Project", "Area"])
+        #expect(targets.map(\.shortcut) == ["Ta Da/tasks/", "Ta Da/projects/", "Ta Da/areas/"])
+        targets[1].run()
         #expect(model.convertRequest?.path == "Meetings/Ark.md" && model.convertRequest?.kind == .project)
-        page[5].run()
+        page[3].run()
         for _ in 0..<100 where model.trash.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
         #expect(model.index["Meetings/Ark.md"] == nil && model.trash.map(\.id) == [".trash/Meetings/Ark.md"])
     }
@@ -87,7 +89,7 @@ struct FileMenuTests {
         model.arrowKeyList = AppModel.ArrowKeyList(id: UUID(), paths: ["Meetings/Ark.md", "Meetings/Budget.md"], allowsMultipleSelection: true)
         model.selection = "Meetings/Ark.md"
         model.extendSelection(to: "Meetings/Budget.md")
-        #expect(titles("Meetings/Ark.md", model) == ["Copy Path", "Reveal in Finder", "Delete"])
+        #expect(titles("Meetings/Ark.md", model) == ["Copy", "Reveal in Finder", "Delete"])
     }
 
     @Test func tagsWithoutAPointOpensTheNote() async throws {
@@ -109,7 +111,7 @@ struct FileMenuTests {
     @Test func anAreasMenuMakesFilesInItOpensItAndDeletes() async throws {
         try folder.write("---\ntype: area\n---\n", "Ta Da/areas/Home.md")
         let model = await folder.model()
-        #expect(titles("Ta Da/areas/Home.md", model) == ["New Tab", "New Background Tab", "New Task in Home", "New Project in Home", "Area File", "Tags", "Copy Path", "Reveal in Finder", "Delete"])
+        #expect(titles("Ta Da/areas/Home.md", model) == ["New Tab", "New Background Tab", "New Task in Home", "New Project in Home", "Area File", "Tags", "Copy", "Reveal in Finder", "Delete"])
         FileMenuAction.actions(for: "Ta Da/areas/Home.md", model: model).first { $0.title == "Area File" }?.run()
         #expect(model.domain == .area("Ta Da/areas/Home.md") && model.selection == "Ta Da/areas/Home.md")
     }

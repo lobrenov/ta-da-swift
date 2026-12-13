@@ -20031,6 +20031,105 @@
     },
     {
       "args" : {
+        "phrase" : "clear"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"clear\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
+        "phrase" : "Clear"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"Clear\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
+        "phrase" : "cl"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"cl\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
+        "phrase" : "c"
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"c\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
+        "phrase" : "none"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"none\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
+        "phrase" : "non"
+      },
+      "expected" : true,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"non\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
+        "phrase" : "no"
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"no\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
+        "phrase" : "nov"
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"nov\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
+        "phrase" : "clears"
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"clears\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
+        "phrase" : "today"
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"today\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
+        "phrase" : ""
+      },
+      "expected" : false,
+      "input" : null,
+      "name" : "DatePhrase.isClear \"\"",
+      "op" : "DatePhrase.isClear"
+    },
+    {
+      "args" : {
         "phrase" : "this week"
       },
       "expected" : "2026-W40",

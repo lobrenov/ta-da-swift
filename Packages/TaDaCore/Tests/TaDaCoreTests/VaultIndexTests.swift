@@ -50,6 +50,14 @@ private let missing = makeItem("tasks/Missing.md", "type: task\nstatus: Doing\np
     #expect(index.project(of: member)?.path == "archive/Ta Da MVP.md")
 }
 
+@Test func linkTargetIsTheTitleUnlessAnotherFileSharesIt() {
+    let duplicate = makeItem("archive/ta da mvp.md", "type: project\nstatus: Done")
+    let index = VaultIndex([project, duplicate, member])
+    #expect(index.linkTarget(for: member.path) == "Member")
+    #expect(index.linkTarget(for: project.path) == "projects/Ta Da MVP")
+    #expect(index.linkTarget(for: duplicate.path) == "archive/ta da mvp")
+}
+
 @Test func indexPatchesItems() {
     var index = VaultIndex([member])
     #expect(index.project(of: member) == nil)

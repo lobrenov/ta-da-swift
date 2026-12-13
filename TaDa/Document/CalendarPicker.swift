@@ -1,5 +1,5 @@
 // The calendar under a dueDate or deadline chip: its month in a popup panel, with Clear. A date typed in its field
-// ("fri", "3d", "25/12") moves a cursor to it, and ↵ sets it. A task's due date menu also has an Agenda? toggle
+// ("fri", "3d", "25/12") moves a cursor to it, and ↵ sets it ("clear" and ↵ clears it). A task's due date menu also has an Agenda? toggle
 // ("agenda" typed and ↵ turns it on), takes a repeat rule ("every mon") and has a Repeat section under the month,
 // whose Ends row swaps the menu to the date the repeat ends. The iPhone date sheet shares the model.
 import SwiftUI
@@ -118,6 +118,8 @@ final class CalendarPickerModel {
     private(set) var agenda: Bool?
     /// Whether the field's phrase is "agenda", which ↵ turns on.
     private(set) var isAgendaTyped = false
+    /// Whether the field's phrase is "clear" or "none", which ↵ clears the date with.
+    private(set) var isClearTyped = false
     @ObservationIgnored private var setAgenda: (Bool, Bool) -> Void = { _, _ in }
 
     /// Starts the menu with `agenda`'s toggle, or none.
@@ -235,7 +237,8 @@ final class CalendarPickerModel {
             } else {
                 typedRule = nil
                 isAgendaTyped = agenda != nil && !isEnds && DatePhrase.isAgenda(phrase)
-                match = phrase.isEmpty || isAgendaTyped ? nil : DatePhrase.parse(phrase, today: today, order: order, firstWeekday: firstWeekday)
+                isClearTyped = !isEnds && DatePhrase.isClear(phrase)
+                match = phrase.isEmpty || isAgendaTyped || isClearTyped ? nil : DatePhrase.parse(phrase, today: today, order: order, firstWeekday: firstWeekday)
                 if let match {
                     moveCursor(to: match)
                 } else if phrase.isEmpty {
@@ -271,10 +274,11 @@ final class CalendarPickerModel {
             return typedRule.flatMap { start(of: $0) }.map { "From \($0.formatted(.weekdayDayMonth))" } ?? "No match"
         }
         if isAgendaTyped { return "Agenda" }
+        if isClearTyped { return "Clear" }
         return match?.formatted(.weekdayDayMonth) ?? "No match · \(cursor.formatted(.weekdayDayMonth))"
     }
 
-    /// ↵: sets the typed rule, the end date, the Agenda or the cursor's day.
+    /// ↵: sets the typed rule, the end date, the Agenda, no date or the cursor's day.
     func confirm() {
         if isEnds {
             setEnd(cursor)
@@ -282,6 +286,8 @@ final class CalendarPickerModel {
             if let typedRule { setRepeat(typedRule, true) }
         } else if isAgendaTyped {
             setAgenda(true, true)
+        } else if isClearTyped {
+            set(nil)
         } else {
             set(cursor)
         }

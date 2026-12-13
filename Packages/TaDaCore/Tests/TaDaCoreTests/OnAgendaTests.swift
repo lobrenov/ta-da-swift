@@ -67,3 +67,9 @@ private let index = VaultIndex(items)
 func agendaPhrase(_ text: String, _ expected: Bool) {
     #expect(DatePhrase.isAgenda(text) == expected)
 }
+
+@Test(arguments: [("clear", true), ("Clear", true), ("cl", true), ("cle", true), ("none", true), ("non", true),
+                  ("c", false), ("no", false), ("nov", false), ("clears", false), ("nones", false), ("today", false)])
+func clearPhrase(_ text: String, _ expected: Bool) {
+    #expect(DatePhrase.isClear(text) == expected)
+}

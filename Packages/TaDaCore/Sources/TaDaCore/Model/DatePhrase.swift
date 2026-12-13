@@ -30,6 +30,13 @@ public enum DatePhrase {
         return phrase.count >= 2 && "agenda".hasPrefix(phrase)
     }
 
+    /// Whether the text clears the date: "clear" or "none", or a start of "clear" from "cl" or of "none" from "non"
+    /// ("no" starts "november").
+    public static func isClear(_ text: String) -> Bool {
+        let phrase = words(in: text).joined(separator: " ")
+        return phrase.count >= 2 && "clear".hasPrefix(phrase) || phrase.count >= 3 && "none".hasPrefix(phrase)
+    }
+
     /// "fri 3", while "fri 3pm" is typed: a named day and an hour.
     private static func namedWithHour(_ words: [String], today: LocalDate, firstWeekday: Int) -> LocalDate? {
         guard words.count > 1, words.last!.wholeMatch(of: /[0-9]{1,2}/) != nil else { return nil }
