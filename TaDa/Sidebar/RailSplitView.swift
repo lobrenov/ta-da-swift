@@ -4,7 +4,8 @@
 // The rail picks the section: Search, Agenda (unless it's a panel), Tasks, Tags and Notes at the top; Logbook, Files,
 // Trash, the vault switcher and Settings at the foot. Tasks, Tags and two-pane Notes show their root list until a pick
 // opens a page, with ‹ back to the root; Notes as a tree lists its notes inline. Trash spans the list panel and the
-// document column.
+// document column. Over the rail or list panel a two-finger swipe to the right, or the mouse's back button, goes back
+// as ‹ does, the root list sliding in from the leading edge.
 #if os(macOS)
 import SwiftUI
 import TaDaCore
@@ -18,7 +19,12 @@ struct RailSplitView: View {
     @State private var dragStart: (width: CGFloat, upper: CGFloat)?
     @State private var totalWidth: CGFloat = 0
     @FocusState private var searchFocused: Bool
+    @State private var anchor = ScreenAnchor()
+    @State private var swipe = SidebarSwipe()
+    @State private var swipeMonitor: Any?
+    @State private var mouseButtonMonitor: Any?
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     static let comfortableRail: CGFloat = 76
     static let compactRail: CGFloat = 44
@@ -63,6 +69,9 @@ struct RailSplitView: View {
         .background(theme.color(\.side))
         .ignoresSafeArea(.container, edges: .top)
         .background(WindowReader { windowButtons.centre(in: $0) })
+        .background(ScreenAnchorReader(anchor: anchor))
+        .onAppear { watchBack() }
+        .onDisappear { stopWatchingBack() }
         .onChange(of: model.searchFocusRequest) {
             model.railSection = .search
             DispatchQueue.main.async { searchFocused = true }
@@ -182,7 +191,7 @@ struct RailSplitView: View {
             HStack(spacing: 0) {
                 if !showsRoot {
                     let back = parentFolder.map { ($0 as NSString).lastPathComponent } ?? sectionTitle
-                    Button { if let parentFolder { model.show(.folder(parentFolder)) } else { model.backToRoot() } } label: {
+                    Button { goBack() } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "chevron.left").font(.system(size: 12, weight: .medium))
                             Text(back)
@@ -212,15 +221,70 @@ struct RailSplitView: View {
         case .search: searchList
         case .agenda: agendaList
         case .tasks, .tags, .notes:
-            if showsRoot {
-                SidebarView(model: model, list: section == .tasks ? .projects : section == .tags ? .tags : .notes)
-            } else {
-                pageList
+            VStack(spacing: 0) {
+                if showsRoot {
+                    SidebarView(model: model, list: section == .tasks ? .projects : section == .tags ? .tags : .notes)
+                } else {
+                    pageList
+                }
             }
+            .id(showsRoot ? nil : model.domain)
+            .transition(reduceMotion ? .opacity : .push(from: .leading))
         case .logbook: LogbookView(model: model)
         case .files: AttachmentsBrowser(model: model)
         case .trash: TrashView(model: model)
         }
+    }
+
+    // MARK: Back
+
+    /// ‹, a swipe or the mouse's back button: from a page to its parent folder's page or the section's root list,
+    /// sliding as Roomy's sidebar views do.
+    private func goBack() {
+        withAnimation(.sidebarSlide) {
+            if let parentFolder { model.show(.folder(parentFolder)) } else { model.backToRoot() }
+        }
+    }
+
+    /// Whether a swipe to the right, or the mouse's back button, with the pointer at `x` goes back: over the rail and
+    /// list panel (left of `listEdge`) while `onPage`.
+    static func goesBack(x: CGFloat, listEdge: CGFloat, onPage: Bool) -> Bool {
+        onPage && x < listEdge
+    }
+
+    /// Whether the pointer at `x` in the window would go back now.
+    private func goesBack(at x: CGFloat) -> Bool {
+        guard [.tasks, .tags, .notes].contains(section) else { return false }
+        return Self.goesBack(x: x, listEdge: railWidth + listWidth, onPage: !showsRoot)
+    }
+
+    /// Two-finger swipes to the right and the mouse's back button (button 3) over the rail and list panel.
+    private func watchBack() {
+        stopWatchingBack()
+        swipeMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in
+            MainActor.assumeIsolated {
+                guard let window = anchor.window, event.window === window,
+                      swipe.track(event.phase, dx: SidebarSwipe.fingersDX(event), dy: event.scrollingDeltaY) == .right,
+                      goesBack(at: event.locationInWindow.x), !SidebarSwipe.scrollsLeft(event) else { return }
+                goBack()
+            }
+            return event
+        }
+        mouseButtonMonitor = NSEvent.addLocalMonitorForEvents(matching: .otherMouseDown) { event in
+            let (button, x, eventWindow) = (event.buttonNumber, event.locationInWindow.x, event.window)
+            let used = MainActor.assumeIsolated {
+                guard let window = anchor.window, eventWindow === window, button == 3, goesBack(at: x) else { return false }
+                goBack()
+                return true
+            }
+            return used ? nil : event
+        }
+    }
+
+    private func stopWatchingBack() {
+        for monitor in [swipeMonitor, mouseButtonMonitor].compactMap({ $0 }) { NSEvent.removeMonitor(monitor) }
+        swipeMonitor = nil
+        mouseButtonMonitor = nil
     }
 
     /// The page a root list opened.
