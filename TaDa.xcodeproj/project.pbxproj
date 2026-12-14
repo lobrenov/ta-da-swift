@@ -74,36 +74,30 @@
 		};
 		7ADA0000000000000000000D /* Embed Command Line Tool */ = {
 			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
 			dstPath = Contents/Helpers;
-			dstSubfolderSpec = 1;
+			dstSubfolder = Wrapper;
 			files = (
 				7ADA00000000000000000005 /* tada in Embed Command Line Tool */,
 			);
 			name = "Embed Command Line Tool";
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		7ADA0000000000000000000E /* Copy ta-da skill */ = {
 			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = skills/ta-da;
-			dstSubfolderSpec = 7;
+			dstPath = "skills/ta-da";
+			dstSubfolder = Resources;
 			files = (
 				7ADA00000000000000000007 /* skills/ta-da/SKILL.md in Copy ta-da skill */,
 			);
 			name = "Copy ta-da skill";
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		7ADA0000000000000000000F /* Copy ta-da skill reference */ = {
 			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = skills/ta-da/reference;
-			dstSubfolderSpec = 7;
+			dstPath = "skills/ta-da/reference";
+			dstSubfolder = Resources;
 			files = (
 				7ADA00000000000000000009 /* docs/file-format.md in Copy ta-da skill reference */,
 			);
 			name = "Copy ta-da skill reference";
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
@@ -118,8 +112,8 @@
 		2B59360C306FD00100D4BBDB /* Packages/TaDaCore/Sources/TaDaCoreTesting/GeneratedVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Packages/TaDaCore/Sources/TaDaCoreTesting/GeneratedVault.swift; sourceTree = "<group>"; };
 		7ADA00000000000000000002 /* Packages/TaDaCLI/Sources/tada/main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Packages/TaDaCLI/Sources/tada/main.swift; sourceTree = "<group>"; };
 		7ADA00000000000000000006 /* tada */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = tada; sourceTree = BUILT_PRODUCTS_DIR; };
-		7ADA00000000000000000008 /* skills/ta-da/SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = skills/ta-da/SKILL.md; sourceTree = "<group>"; };
-		7ADA0000000000000000000A /* docs/file-format.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = docs/file-format.md; sourceTree = "<group>"; };
+		7ADA00000000000000000008 /* skills/ta-da/SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "skills/ta-da/SKILL.md"; sourceTree = "<group>"; };
+		7ADA0000000000000000000A /* docs/file-format.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "docs/file-format.md"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -443,9 +437,6 @@
 					07FC391D30BD4253006AC73B = {
 						CreatedOnToolsVersion = 27.2;
 					};
-					7ADA0000000000000000000C = {
-						CreatedOnToolsVersion = 27.2;
-					};
 					2B5935D1306FCAE300D4BBDB = {
 						CreatedOnToolsVersion = 27.0;
 					};
@@ -456,6 +447,9 @@
 					2B5935E8306FCAE500D4BBDB = {
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = 2B5935D1306FCAE300D4BBDB;
+					};
+					7ADA0000000000000000000C = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -575,7 +569,9 @@
 		};
 		7ADA00000000000000000013 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			platformFilters = (macos, );
+			platformFilters = (
+				macos,
+			);
 			target = 7ADA0000000000000000000C /* tada-cli */;
 			targetProxy = 7ADA0000000000000000000B /* PBXContainerItemProxy */;
 		};
@@ -784,7 +780,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 84;
+				CURRENT_PROJECT_VERSION = 85;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = U398Z5XX5X;
@@ -806,7 +802,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.53.1;
+				MARKETING_VERSION = 0.53.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -850,7 +846,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 84;
+				CURRENT_PROJECT_VERSION = 85;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = U398Z5XX5X;
@@ -866,7 +862,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.53.1;
+				MARKETING_VERSION = 0.53.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
