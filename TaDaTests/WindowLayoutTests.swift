@@ -16,13 +16,34 @@ struct WindowLayoutTests {
         let defaults = TestSettings()
         let model = AppModel(defaults: defaults)
         #expect(model.layout == .roomy && model.agendaPlacement == .left && model.notesLayout == .tree && model.agendaPanelOpen)
+        #expect(model.tasksLayout == .twoPane)
         model.layout = .compact
         model.agendaPlacement = .right
         model.notesLayout = .twoPane
+        model.tasksLayout = .tree
         model.agendaPanelOpen = false
         let reopened = AppModel(defaults: defaults)
         #expect(reopened.layout == .compact && reopened.agendaPlacement == .right && reopened.notesLayout == .twoPane)
+        #expect(reopened.tasksLayout == .tree)
         #expect(!reopened.agendaPanelOpen)
+    }
+
+    @Test func taskTreeFoldsSurviveARelaunchAndFollowARenameAndAMove() async {
+        let model = await folder.model()
+        #expect(model.isTaskParentFolded("") && model.isTaskParentFolded(project), "everything starts folded")
+        model.toggleTaskParentFolded(project)
+        model.toggleTaskParentFolded(project, completed: true)
+        #expect(!model.isTaskParentFolded(project) && !model.isTaskParentFolded(project, completed: true))
+        #expect(model.isTaskParentFolded(""))
+        let reopened = AppModel(defaults: folder.defaults)
+        #expect(!reopened.isTaskParentFolded(project) && !reopened.isTaskParentFolded(project, completed: true), "survives a relaunch")
+
+        await model.rename(project, to: "Yard")
+        #expect(!model.isTaskParentFolded("projects/Yard.md") && !model.isTaskParentFolded("projects/Yard.md", completed: true))
+        #expect(model.isTaskParentFolded(project))
+
+        await model.renameFolder("projects", to: "plans")
+        #expect(!model.isTaskParentFolded("plans/Yard.md") && !model.isTaskParentFolded("plans/Yard.md", completed: true))
     }
 
     @Test func onlyTheRailLayoutsHaveARail() {

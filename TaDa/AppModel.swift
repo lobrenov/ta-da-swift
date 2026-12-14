@@ -374,6 +374,11 @@ import UIKit
     private(set) var expandedFolders: Set<String> {
         didSet { defaults.set(expandedFolders.sorted(), forKey: Keys.expandedFolders) }
     }
+    /// The Tasks tree's open rows: Loose tasks (`""`), projects and areas by path, and their Completed rows
+    /// (`taskTreeCompleted` and the parent's key); the others are folded.
+    private(set) var expandedTaskParents: Set<String> {
+        didSet { defaults.set(expandedTaskParents.sorted(), forKey: Keys.expandedTaskParents) }
+    }
     /// The open folder's files opened last, most recent first, for the link menu's Recent: eight besides the open one.
     /// Kept per folder, by path.
     private(set) var recentFiles: [String] = [] {
@@ -411,6 +416,10 @@ import UIKit
     /// With a rail: Notes as a tree with its notes inline, or the folder tree then a folder's page.
     var notesLayout: NotesLayout {
         didSet { defaults.set(notesLayout.rawValue, forKey: Keys.notesLayout) }
+    }
+    /// With a rail: Tasks as a tree with its tasks inline, or the hierarchy then a project's or area's page.
+    var tasksLayout: TasksLayout {
+        didSet { defaults.set(tasksLayout.rawValue, forKey: Keys.tasksLayout) }
     }
     /// The Agenda panel at the right is open.
     var agendaPanelOpen: Bool {
@@ -493,6 +502,7 @@ import UIKit
         switch domain {
         case .agenda: agendaTasks
         case .loose: looseTasks
+        case Self.taskTree: index.tasks
         case .project(let path): index[path].map { index.tasks(in: $0) } ?? []
         case .area(let path): index[path].map { index.projects(in: $0) + index.tasks(in: $0) } ?? []
         case .folder(let path): index.notes(in: path)
@@ -510,6 +520,30 @@ import UIKit
 
     func toggleTagFolded(_ path: String) {
         if expandedTags.remove(path) == nil { expandedTags.insert(path) }
+    }
+
+    /// The Tasks tree's filter key: an area with no path, which no page shows.
+    static let taskTree = Domain.area("")
+    /// The prefix of a Completed row's fold key, before its parent's.
+    static let taskTreeCompleted = "completed:"
+
+    /// Whether the Tasks tree row of `parent` (a path, `""` for Loose tasks), or its Completed row, is folded.
+    func isTaskParentFolded(_ parent: String, completed: Bool = false) -> Bool {
+        !expandedTaskParents.contains(completed ? Self.taskTreeCompleted + parent : parent)
+    }
+
+    func toggleTaskParentFolded(_ parent: String, completed: Bool = false) {
+        let key = completed ? Self.taskTreeCompleted + parent : parent
+        if expandedTaskParents.remove(key) == nil { expandedTaskParents.insert(key) }
+    }
+
+    /// Points the Tasks tree's folds at moved files.
+    private func followTaskParents(_ moved: (String) -> String) {
+        let prefix = Self.taskTreeCompleted
+        let followed = Set(expandedTaskParents.map { key in
+            key.hasPrefix(prefix) ? prefix + moved(String(key.dropFirst(prefix.count))) : moved(key)
+        })
+        if followed != expandedTaskParents { expandedTaskParents = followed }
     }
 
     func isFolderFolded(_ path: String) -> Bool {
@@ -565,12 +599,14 @@ import UIKit
         static let sidebarMode = "sidebarMode"
         static let expandedTags = "expandedTags"
         static let expandedFolders = "expandedFolders"
+        static let expandedTaskParents = "expandedTaskParents"
         static let lastLogged = "lastLogged"
         static let quickEntryHotkey = "quickEntryHotkey"
         static let browserWidth = "browserWidth"
         static let layout = "layout"
         static let agendaPlacement = "agendaPlacement"
         static let notesLayout = "notesLayout"
+        static let tasksLayout = "tasksLayout"
         static let agendaPanelClosed = "agendaPanelClosed"
         static let groupings = "groupings"
         static let dailyFolder = "dailyFolder"
@@ -595,6 +631,7 @@ import UIKit
         sidebarMode = defaults.string(forKey: Keys.sidebarMode).flatMap(SidebarMode.init) ?? .projects
         expandedTags = Set(defaults.stringArray(forKey: Keys.expandedTags) ?? [])
         expandedFolders = Set(defaults.stringArray(forKey: Keys.expandedFolders) ?? [])
+        expandedTaskParents = Set(defaults.stringArray(forKey: Keys.expandedTaskParents) ?? [])
         groupings = defaults.dictionary(forKey: Keys.groupings) as? [String: String] ?? [:]
         let names = DailyNoteNames()
         dailyFolder = defaults.string(forKey: Keys.dailyFolder) ?? names.dailyFolder
@@ -607,6 +644,7 @@ import UIKit
         layout = defaults.string(forKey: Keys.layout).flatMap(WindowLayout.init) ?? .roomy
         agendaPlacement = defaults.string(forKey: Keys.agendaPlacement).flatMap(AgendaPlacement.init) ?? .left
         notesLayout = defaults.string(forKey: Keys.notesLayout).flatMap(NotesLayout.init) ?? .tree
+        tasksLayout = defaults.string(forKey: Keys.tasksLayout).flatMap(TasksLayout.init) ?? .twoPane
         agendaPanelOpen = !defaults.bool(forKey: Keys.agendaPanelClosed)
         // Missing: the default. Stored `[:]`: cleared.
         if let stored = defaults.dictionary(forKey: Keys.quickEntryHotkey) {
@@ -1907,6 +1945,7 @@ import UIKit
         if domain == .area(path) { domain = .area(newPath) }
         if selection == path || selection == nil && (domain == .project(newPath) || domain == .area(newPath)) { selection = newPath }
         if let folded = foldedGroups.removeValue(forKey: path) { foldedGroups[newPath] = folded }
+        followTaskParents { $0 == path ? newPath : $0 }
         for (old, new) in [(Domain.project(path), Domain.project(newPath)), (.area(path), .area(newPath))] {
             if let filter = tagFilters.removeValue(forKey: old) { tagFilters[new] = filter }
         }
@@ -3166,6 +3205,7 @@ import UIKit
         #endif
         if let selected, isInside(selected) { selection = moved(selected) }
         if recentFiles.contains(where: isInside) { recentFiles = recentFiles.map(moved) }
+        followTaskParents(moved)
         await refresh()
         if let followed, followed === document {
             // A refresh during the write may already have seen the file at its new path, so this one didn't reload it.

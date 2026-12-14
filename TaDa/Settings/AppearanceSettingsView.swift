@@ -1,5 +1,5 @@
-// Settings ▸ Appearance: Layout (Roomy, Comfortable or Compact as cards, then where the Agenda sits and how Notes
-// lists, which apply with a rail), then Themes (the appearance, a scheme per appearance when chosen, previews of the
+// Settings ▸ Appearance: Layout (Roomy, Comfortable or Compact as cards, then where the Agenda sits and how Tasks
+// and Notes list, which apply with a rail), then Themes (the appearance, a scheme per appearance when chosen, previews of the
 // pair and the bundled sets).
 #if os(macOS)
 import SwiftUI
@@ -22,6 +22,11 @@ struct AppearanceSettingsView: View {
                         label("Agenda")
                         SegmentedControl(label: "Agenda", options: AgendaPlacement.allCases.map { ($0, $0.title) },
                                          selection: $model.agendaPlacement, height: 26, unselectedWeight: .medium)
+                    }
+                    HStack(spacing: 12) {
+                        label("Tasks")
+                        SegmentedControl(label: "Tasks", options: TasksLayout.allCases.map { ($0, $0.title) },
+                                         selection: $model.tasksLayout, height: 26, unselectedWeight: .medium)
                     }
                     HStack(spacing: 12) {
                         label("Notes")

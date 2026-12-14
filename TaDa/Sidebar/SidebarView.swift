@@ -4,7 +4,7 @@
 // Loose (the top level) and the folder tree. Task rows drop onto Today, Loose tasks, the projects and the areas;
 // project rows drop onto the areas; note rows drop onto Loose and the notes folders.
 // With a rail, the list panel shows one of the lists alone (`list`); Notes as a tree lists each folder's notes under it,
-// and a folder's click folds it.
+// and a folder's click folds it. Tasks as a tree lists each parent's tasks under it, then its Completed row.
 import SwiftUI
 import TaDaCore
 
@@ -53,7 +53,7 @@ struct SidebarView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 2) {
                         switch list {
-                        case .projects: hierarchy
+                        case .projects: if tasksAsTree { treeTasks } else { hierarchy }
                         case .tags: tags
                         case .notes: if notesAsTree { treeNotes } else { notes }
                         }
@@ -84,6 +84,9 @@ struct SidebarView: View {
         }
         .onAppear { if focusesSearch { searchFocused = true } }
     }
+
+    /// Tasks lists each parent's tasks under it, in the list panel with Tasks as a tree.
+    private var tasksAsTree: Bool { list == .projects && model.tasksLayout == .tree }
 
     /// Notes lists each folder's notes under it, in the list panel with Notes as a tree.
     private var notesAsTree: Bool { list == .notes && model.notesLayout == .tree }
@@ -222,6 +225,133 @@ struct SidebarView: View {
         ForEach(visibleFolders, id: \.node.id) { entry in
             folderRow(entry.node, depth: entry.depth)
             if !model.isFolderFolded(entry.node.path) { treeNoteRows(in: entry.node.path, depth: entry.depth + 1) }
+        }
+    }
+
+    /// The Filter capsule and the picked tags, then Loose tasks, the loose projects and the areas, each with its open tasks
+    /// and Completed row under it while unfolded. While tags are picked, only matching tasks and their branches show, open.
+    @ViewBuilder private var treeTasks: some View {
+        let filter = model.tagFilter(on: AppModel.taskTree)
+        let tasks = model.index.tasks
+        let tree = model.index.taskTree(filter: filter)
+        HStack {
+            GroupFilterButton(model: model, domain: AppModel.taskTree, items: tasks)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 2)
+        .padding(.bottom, 4)
+        TagFilterRow(model: model, domain: AppModel.taskTree, items: tasks, shown: (filter.apply(tasks).count, tasks.count))
+            .padding(.horizontal, 2)
+            .padding(.bottom, 4)
+        if filter.isActive, tree.branches.allSatisfy({ $0.open.isEmpty && $0.completed.isEmpty && $0.projects.isEmpty }) {
+            Text("Nothing carries the picked tags")
+                .font(.system(size: 12))
+                .foregroundStyle(theme.color(\.muted))
+                .padding(.horizontal, 10)
+                .padding(.top, 8)
+        }
+        if !filter.isActive || !tree.loose.open.isEmpty || !tree.loose.completed.isEmpty {
+            treeBranch(tree.loose, depth: 0, filtered: filter.isActive)
+        }
+        if !tree.projects.isEmpty { Spacer().frame(height: 10) }
+        ForEach(tree.projects) { treeBranch($0, depth: 0, filtered: filter.isActive) }
+        ForEach(tree.areas) { area in
+            Spacer().frame(height: 10)
+            treeBranch(area, depth: 0, filtered: filter.isActive)
+        }
+    }
+
+    /// A parent's row, then while unfolded its open tasks, an area's projects (each a branch) and the Completed row.
+    @ViewBuilder private func treeBranch(_ branch: TaskTree.Branch, depth: Int, filtered: Bool) -> some View {
+        let folded = !filtered && model.isTaskParentFolded(branch.id)
+        treeParentRow(branch, depth: depth, folded: folded)
+        if !folded {
+            treeTaskRows(branch.open, depth: depth + 1)
+            ForEach(branch.projects) { project in
+                let projectFolded = !filtered && model.isTaskParentFolded(project.id)
+                treeParentRow(project, depth: depth + 1, folded: projectFolded)
+                if !projectFolded {
+                    treeTaskRows(project.open, depth: depth + 2)
+                    if !project.completed.isEmpty { treeCompleted(project, depth: depth + 2) }
+                }
+            }
+            if !branch.completed.isEmpty { treeCompleted(branch, depth: depth + 1) }
+        }
+    }
+
+    /// Loose tasks, a project or an area: its icon, title and open count, a fold chevron. Loose tasks' click folds it; a
+    /// project's or area's opens its file.
+    @ViewBuilder private func treeParentRow(_ branch: TaskTree.Branch, depth: Int, folded: Bool) -> some View {
+        let name = branch.parent?.title ?? "Loose tasks"
+        let toggle = { model.toggleTaskParentFolded(branch.id) }
+        let row = SidebarRow(selected: branch.parent.map { model.selection == $0.path } ?? false, height: 30,
+                             count: branch.openCount, leading: Self.treeInset) {
+            if let parent = branch.parent { model.click(parent.path) } else { toggle() }
+        } icon: {
+            switch branch.parent?.properties.kind {
+            case .project?:
+                ProgressRing(model.index.progress(of: branch.parent!))
+                    .foregroundStyle(theme.color(\.accent))
+                    .frame(width: 16)
+            case .area?:
+                AreaIcon()
+            default:
+                Image(systemName: AppModel.Domain.loose.systemImage)
+                    .font(.system(size: 13))
+                    .foregroundStyle(theme.color(AppModel.Domain.loose.tint))
+                    .frame(width: 16)
+                    .accessibilityHidden(true)
+            }
+        } label: {
+            if branch.parent?.properties.kind == .area {
+                Text(name).fontWeight(.semibold).foregroundStyle(theme.color(\.strong))
+            } else {
+                Text(name)
+            }
+        }
+        .overlay(alignment: .leading) { foldChevron(folded: folded, name: name, toggle: toggle) }
+        .padding(.leading, CGFloat(depth) * Self.treeIndent)
+        if let parent = branch.parent {
+            row
+                .fileMenu(model, path: parent.path)
+                .taskDrop(model, onto: parent.properties.kind == .area ? .area(parent) : .project(parent))
+                .draggable(containerItemID: parent.path)
+        } else {
+            row.taskDrop(model, onto: .loose)
+        }
+    }
+
+    /// A parent's Done and Cancelled tasks that aren't logged, under a quiet row that folds them, folded at first.
+    @ViewBuilder private func treeCompleted(_ branch: TaskTree.Branch, depth: Int) -> some View {
+        let folded = model.isTaskParentFolded(branch.id, completed: true)
+        let toggle = { model.toggleTaskParentFolded(branch.id, completed: true) }
+        SidebarRow(selected: false, height: 28, count: branch.completed.count, leading: Self.treeInset) {
+            toggle()
+        } icon: {
+            Image(systemName: "checkmark.circle")
+                .font(.system(size: 11))
+                .foregroundStyle(theme.color(\.muted))
+                .frame(width: 16)
+                .accessibilityHidden(true)
+        } label: {
+            Text("Completed").foregroundStyle(theme.color(\.muted))
+        }
+        .overlay(alignment: .leading) { foldChevron(folded: folded, name: "Completed", toggle: toggle) }
+        .padding(.leading, CGFloat(depth) * Self.treeIndent)
+        if !folded { treeTaskRows(branch.completed, depth: depth + 1) }
+    }
+
+    /// Task rows at `depth`, their boxes in the column of a parent's icon at that depth: click opens the task, its box
+    /// completes it.
+    private func treeTaskRows(_ tasks: [Item], depth: Int) -> some View {
+        ForEach(tasks) { task in
+            TaskRow(item: task, selected: model.isSelected(task.path), today: model.today,
+                    move: model.index.repeatMove(of: task, today: model.today),
+                    onToggle: { Task { await model.toggleCompletion(task) } },
+                    onSelect: { model.click(task.path) })
+                .fileMenu(model, path: task.path)
+                .taskDrag(model, path: task.path)
+                .padding(.leading, Self.treeInset - 10 + CGFloat(depth) * Self.treeIndent)
         }
     }
 
@@ -447,6 +577,8 @@ struct SidebarView: View {
 
     /// A tree row's leading padding: 8, the 14pt chevron column, then 6 before its icon.
     private static let treeInset: CGFloat = 28
+    /// The Tasks tree's indent per level.
+    private static let treeIndent: CGFloat = 18
 
     private func row(_ domain: AppModel.Domain, count: Int?, text: String? = nil, title: String? = nil) -> some View {
         SidebarRow(selected: model.domain == domain && !model.isSearching, height: 32, count: count, text: text) {

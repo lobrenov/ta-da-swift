@@ -32,6 +32,15 @@ enum NotesLayout: String, CaseIterable, Identifiable {
     var title: String { self == .tree ? "Tree" : "Two-pane" }
 }
 
+/// Tasks with a rail: Loose tasks, projects and areas as a tree with their tasks inline, or the hierarchy then a page.
+enum TasksLayout: String, CaseIterable, Identifiable {
+    case tree, twoPane
+
+    var id: Self { self }
+
+    var title: String { self == .tree ? "Tree" : "Two-pane" }
+}
+
 /// A rail's sections, top to bottom.
 enum RailSection: Hashable {
     case search, agenda, tasks, tags, notes, logbook, files, trash
