@@ -310,15 +310,17 @@ struct SidebarView: View {
             }
         }
         .overlay(alignment: .leading) { foldChevron(folded: folded, name: name, toggle: toggle) }
-        .padding(.leading, CGFloat(depth) * Self.treeIndent)
-        if let parent = branch.parent {
-            row
-                .fileMenu(model, path: parent.path)
-                .taskDrop(model, onto: parent.properties.kind == .area ? .area(parent) : .project(parent))
-                .draggable(containerItemID: parent.path)
-        } else {
-            row.taskDrop(model, onto: .loose)
+        Group {
+            if let parent = branch.parent {
+                row
+                    .fileMenu(model, path: parent.path)
+                    .taskDrop(model, onto: parent.properties.kind == .area ? .area(parent) : .project(parent))
+                    .draggable(containerItemID: parent.path)
+            } else {
+                row.taskDrop(model, onto: .loose)
+            }
         }
+        .padding(.leading, CGFloat(depth) * Self.treeIndent)
     }
 
     /// A parent's Done and Cancelled tasks that aren't logged, under a quiet row that folds them, folded at first.
