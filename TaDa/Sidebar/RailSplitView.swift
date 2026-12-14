@@ -221,15 +221,18 @@ struct RailSplitView: View {
         case .search: searchList
         case .agenda: agendaList
         case .tasks, .tags, .notes:
-            VStack(spacing: 0) {
-                if showsRoot {
-                    SidebarView(model: model, list: section == .tasks ? .projects : section == .tags ? .tags : .notes)
-                } else {
-                    pageList
+            // The panel stays put and clips the list sliding inside it.
+            ZStack(alignment: .topLeading) {
+                VStack(spacing: 0) {
+                    if showsRoot {
+                        SidebarView(model: model, list: section == .tasks ? .projects : section == .tags ? .tags : .notes)
+                    } else {
+                        pageList
+                    }
                 }
+                .id(showsRoot ? nil : model.domain)
+                .transition(reduceMotion ? .opacity : .push(from: .leading))
             }
-            .id(showsRoot ? nil : model.domain)
-            .transition(reduceMotion ? .opacity : .push(from: .leading))
         case .logbook: LogbookView(model: model)
         case .files: AttachmentsBrowser(model: model)
         case .trash: TrashView(model: model)
