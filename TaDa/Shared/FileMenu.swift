@@ -2,9 +2,11 @@
 // project, task or note. Rows add it with `.fileMenu(model, path:)`. A task's or project's menu starts with its status boxes. On one
 // file's row it starts with New Tab and New Background Tab. A note's menu (also its page's Note ▾) has Convert ▸ Task,
 // Project and Area, Tags and Move to Folder (a row's), Copy, Reveal in Finder and Delete. Move, Schedule, Deadline,
-// Tags (one file), then Convert ▸ Project or Note (one task), Copy, Reveal in Finder and Delete for tasks and projects; New Task
+// Tags (one file), then Convert ▸ Project or Note (one task), Copy, Reveal in Finder and Delete for tasks and projects, a
+// project's with New Task in it first; New Task
 // and New Project in it, Area File, Tags, Copy, Reveal in Finder and Delete for an area; Restore, Copy, Reveal in Finder
-// and Delete Forever in Trash. Copy ▸ copies markdown links, or the paths from the vault folder or from the system root.
+// and Delete Forever in Trash. A background's menu (`actionMenu(..., ringed: false)`) draws no ring; the Tasks list's has New Area,
+// New Project and New Task, the Agenda's New Task, and a project or area heading in the Agenda has New Task in it. Copy ▸ copies markdown links, or the paths from the vault folder or from the system root.
 #if os(macOS)
 import SwiftUI
 import AppKit
@@ -17,10 +19,10 @@ extension View {
     }
 
     /// Opens a menu of `actions` the same way, for something that isn't a file, such as a notes folder. `target` names
-    /// it in `model.menuTarget` while the menu is open.
-    func actionMenu(_ model: AppModel, target: String, cornerRadius: CGFloat = 7,
+    /// it in `model.menuTarget` while the menu is open. A background's menu is `ringed: false`.
+    func actionMenu(_ model: AppModel, target: String, cornerRadius: CGFloat = 7, ringed: Bool = true,
                     actions: @escaping () -> [FileMenuAction]) -> some View {
-        modifier(FileMenuTrigger(model: model, path: target, cornerRadius: cornerRadius, actions: actions))
+        modifier(FileMenuTrigger(model: model, path: target, cornerRadius: cornerRadius, ringed: ringed, actions: actions))
     }
 }
 
@@ -103,7 +105,8 @@ struct FileMenuAction: PopupMenuItem {
             }
             var fileActions = convert + [copyMenu(paths, model: model), reveal(paths, model: model), delete]
             fileActions[0].startsGroup = true
-            let actions = (moved.isEmpty ? [] : [move]) + [schedule, deadline] + (paths.count == 1 ? [tags(path, model: model, at: point, in: window)] : []) + fileActions
+            let creates = paths.count == 1 && isProject ? model.index[path].map { [newTask(in: $0, model: model)] } ?? [] : []
+            let actions = creates + (moved.isEmpty ? [] : [move]) + [schedule, deadline] + (paths.count == 1 ? [tags(path, model: model, at: point, in: window)] : []) + fileActions
             return paths.count == 1 ? withTabs(path, model: model, actions) : actions
         }
         let paths = model.trashSelection.contains(path) ? model.trashSelection : [path]
@@ -197,13 +200,41 @@ struct FileMenuAction: PopupMenuItem {
         FileMenu.shared.show(actions, at: point, in: window, theme: model.theme) { model.menuTarget = nil }
     }
 
+    /// New Task in the project or area `parent`: its page opens first, so the file lands there.
+    static func newTask(in parent: Item, model: AppModel) -> FileMenuAction {
+        FileMenuAction(title: "New Task in \(parent.title)", systemImage: "plus", shortcut: "") {
+            model.show(parent.properties.kind == .area ? .area(parent.path) : .project(parent.path))
+            Task { await model.newTask() }
+        }
+    }
+
+    /// New Task in Loose tasks, from the Tasks list or the Agenda. In the Agenda it's due on the picked day.
+    static func newLooseTask(model: AppModel, inAgenda: Bool = false) -> FileMenuAction {
+        FileMenuAction(title: "New Task", systemImage: "plus", shortcut: "") {
+            if !inAgenda { model.show(.loose) }
+            model.selection = nil
+            Task { await model.newTask() }
+        }
+    }
+
+    /// New Area, New Project and New Task, the Tasks list's background menu; the project and task are loose.
+    static func newTaskFiles(model: AppModel) -> [FileMenuAction] {
+        [
+            FileMenuAction(title: "New Area", systemImage: "plus", shortcut: "") {
+                Task { await model.newArea() }
+            },
+            FileMenuAction(title: "New Project", systemImage: "plus", shortcut: "") {
+                model.show(.loose)
+                Task { await model.newProject() }
+            },
+            newLooseTask(model: model),
+        ]
+    }
+
     /// An area's page opens before a new file is made in it, so the file lands there.
     private static func areaActions(for area: Item, model: AppModel, at point: CGPoint?, in window: NSWindow?) -> [FileMenuAction] {
         withTabs(area.path, model: model, [
-            FileMenuAction(title: "New Task in \(area.title)", systemImage: "plus", shortcut: "") {
-                model.show(.area(area.path))
-                Task { await model.newTask() }
-            },
+            newTask(in: area, model: model),
             FileMenuAction(title: "New Project in \(area.title)", systemImage: "plus", shortcut: "") {
                 model.show(.area(area.path))
                 Task { await model.newProject() }
@@ -439,6 +470,8 @@ private struct FileMenuTrigger: ViewModifier {
     let model: AppModel
     let path: String
     let cornerRadius: CGFloat
+    /// Whether the row is ringed while the menu is open.
+    var ringed = true
     /// The menu's actions; a file's own when nil.
     var actions: (() -> [FileMenuAction])? = nil
     @Environment(\.theme) private var theme
@@ -452,7 +485,7 @@ private struct FileMenuTrigger: ViewModifier {
                 .accessibilityHidden(true)
             }
             .overlay {
-                if model.menuTarget == path {
+                if ringed, model.menuTarget == path {
                     RoundedRectangle(cornerRadius: cornerRadius)
                         .strokeBorder(theme.color(\.accent), lineWidth: 2)
                         .allowsHitTesting(false)

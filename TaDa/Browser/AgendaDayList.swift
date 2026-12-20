@@ -25,7 +25,7 @@ struct AgendaDayList: View {
         let shownPaths = grouping == .project ? groups.flatMap(\.tasks).map(\.path)
             : ListSection.shownPaths(sections, by: grouping, in: list.foldKey, model: model)
 
-        BrowserColumn(model: model, paths: shownPaths, spacing: 22) {
+        BrowserColumn(model: model, paths: shownPaths, spacing: 22, menu: { [FileMenuAction.newLooseTask(model: model, inAgenda: true)] }) {
             AgendaStrip(model: model)
         } content: {
             VStack(alignment: .leading, spacing: 8) {

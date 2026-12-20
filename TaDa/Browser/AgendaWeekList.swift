@@ -15,7 +15,7 @@ struct AgendaWeekList: View {
         // A task can have two entries (due and deadline); the arrow keys stop at its first.
         let paths = entries.map(\.item.path).filter { seen.insert($0).inserted }
 
-        BrowserColumn(model: model, paths: paths, spacing: 22) {
+        BrowserColumn(model: model, paths: paths, spacing: 22, menu: { [FileMenuAction.newLooseTask(model: model, inAgenda: true)] }) {
             AgendaStrip(model: model)
         } content: {
             VStack(alignment: .leading, spacing: 8) {

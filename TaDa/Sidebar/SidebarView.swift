@@ -3,6 +3,8 @@
 // without an area, then each area with its active projects under it; Tags lists Untagged and the tag tree; Notes lists
 // Loose (the top level) and the folder tree. Task rows drop onto Today, Loose tasks, the projects and the areas;
 // project rows drop onto the areas; note rows drop onto Loose and the notes folders.
+// The Tasks list's background has a menu of New Area, New Project and New Task, the Loose row's New Task, and a project row's
+// menu starts with New Task in it; the Notes list's background has New Note and New Folder, none of them ringed.
 // With a rail, the list panel shows one of the lists alone (`list`); Notes as a tree lists each folder's notes under it,
 // and a folder's click folds it.
 import SwiftUI
@@ -60,7 +62,7 @@ struct SidebarView: View {
                     }
                     .padding(8)
                     .frame(maxWidth: .infinity, minHeight: listHeight, alignment: .topLeading)
-                    .background { if list == .notes { notesBackground } }
+                    .background { listBackground(list) }
                     .taskDragContainer(model)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
@@ -117,7 +119,7 @@ struct SidebarView: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: listHeight, alignment: .topLeading)
-                .background { if listed == .notes { notesBackground } }
+                .background { listBackground(listed) }
                 .taskDragContainer(model)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
@@ -138,6 +140,14 @@ struct SidebarView: View {
         }
     }
 
+    @ViewBuilder private func listBackground(_ mode: AppModel.SidebarMode?) -> some View {
+        switch mode {
+        case .notes: notesBackground
+        case .projects: tasksBackground
+        default: EmptyView()
+        }
+    }
+
     private var listTransition: AnyTransition {
         reduceMotion ? .opacity : .push(from: slidesForward ? .trailing : .leading)
     }
@@ -145,6 +155,7 @@ struct SidebarView: View {
     /// Loose tasks, the active projects without an area, then each area with its active projects.
     @ViewBuilder private var hierarchy: some View {
         row(.loose, count: model.looseCount, title: "Loose")
+            .actionMenu(model, target: "loose") { [FileMenuAction.newLooseTask(model: model)] }
             .taskDrop(model, onto: .loose)
         if model.looseProjects.isEmpty, model.areas.isEmpty {
             Text("No active projects")
@@ -352,11 +363,18 @@ struct SidebarView: View {
         }
     }
 
+    /// The Tasks list's background, whose menu has New Area, New Project and New Task.
+    private var tasksBackground: some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .actionMenu(model, target: "tasks", ringed: false) { FileMenuAction.newTaskFiles(model: model) }
+    }
+
     /// The notes list's background, whose menu has New Note (in Loose) and New Folder (at the top level).
     private var notesBackground: some View {
         Color.clear
             .contentShape(Rectangle())
-            .actionMenu(model, target: "notes") {
+            .actionMenu(model, target: "notes", ringed: false) {
                 [
                     newLooseNote,
                     FileMenuAction(title: "New Folder", systemImage: "folder.badge.plus", shortcut: "") {

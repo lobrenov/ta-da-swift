@@ -26,7 +26,7 @@ struct FileMenuTests {
     @Test func everyFileCanBeRevealedInFinderWithoutAShortcut() async {
         let model = await folder.model()
         #expect(titles("Ta Da/tasks/One.md", model) == ["New Tab", "New Background Tab", "Move", "Schedule", "Deadline", "Tags", "Convert", "Copy", "Reveal in Finder", "Delete"])
-        #expect(titles("Ta Da/projects/Ta Da MVP.md", model) == ["New Tab", "New Background Tab", "Move", "Schedule", "Deadline", "Tags", "Copy", "Reveal in Finder", "Delete"])
+        #expect(titles("Ta Da/projects/Ta Da MVP.md", model) == ["New Tab", "New Background Tab", "New Task in Ta Da MVP", "Move", "Schedule", "Deadline", "Tags", "Copy", "Reveal in Finder", "Delete"])
 
         let paths = ["Ta Da/tasks/One.md", "Ta Da/tasks/Two.md", "Ta Da/tasks/Three.md"]
         model.arrowKeyList = AppModel.ArrowKeyList(id: UUID(), paths: paths, allowsMultipleSelection: true)
@@ -40,6 +40,34 @@ struct FileMenuTests {
         let actions = FileMenuAction.actions(for: ".trash/One.md", model: model)
         #expect(actions.map(\.title) == ["Restore", "Copy", "Reveal in Finder", "Delete Forever"])
         #expect(actions.first { $0.title == "Reveal in Finder" }?.shortcut == "")
+    }
+
+    @Test func theTasksListBackgroundAndLooseRowMakeFiles() async {
+        let model = await folder.model()
+        #expect(FileMenuAction.newTaskFiles(model: model).map(\.title) == ["New Area", "New Project", "New Task"])
+        #expect(FileMenuAction.newLooseTask(model: model).title == "New Task")
+        let project = model.index["Ta Da/projects/Ta Da MVP.md"]
+        #expect(project.map { FileMenuAction.newTask(in: $0, model: model).title } == "New Task in Ta Da MVP")
+    }
+
+    @Test func aLooseTaskFromTheMenuIgnoresThePickedTasksProject() async throws {
+        let model = await folder.model()
+        model.selection = "Ta Da/tasks/One.md"
+        FileMenuAction.newLooseTask(model: model).run()
+        for _ in 0..<100 where model.index.tasks.count < 4 { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(model.domain == .loose)
+        let made = try #require(model.selection.flatMap { model.index[$0] })
+        #expect(made.title == "Untitled" && made.properties.project == nil && made.properties.area == nil)
+    }
+
+    @Test func aProjectsMenuMakesATaskInIt() async throws {
+        let model = await folder.model()
+        let project = try #require(model.index["Ta Da/projects/Ta Da MVP.md"])
+        FileMenuAction.newTask(in: project, model: model).run()
+        for _ in 0..<100 where model.index.tasks.count < 4 { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(model.domain == .project(project.path))
+        let made = try #require(model.selection.flatMap { model.index[$0] })
+        #expect(model.index.parent(of: made)?.path == project.path)
     }
 
     @Test func aTasksConvertMenuMakesAProjectOrANote() async throws {

@@ -65,3 +65,4 @@ Each plugin version is paired with the Ta Da version whose TaDaCore it ports, me
 | 0.9.9 | 0.49.4 |
 | 0.10.0 | 0.50.0 |
 | 0.10.1 | 0.53.1 |
+| 0.10.2 | 0.53.6 |

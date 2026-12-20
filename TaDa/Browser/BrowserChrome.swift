@@ -11,8 +11,12 @@ struct BrowserColumn<Header: View, Content: View>: View {
     /// Between the content's groups, days or rows.
     let spacing: CGFloat
     var empty: EmptyState? = nil
+    /// The menu of a right-click on the empty column, unringed; none by default.
+    var menu: (() -> [FileMenuAction])? = nil
     @ViewBuilder var header: Header
     @ViewBuilder var content: Content
+
+    @State private var listHeight: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -28,7 +32,14 @@ struct BrowserColumn<Header: View, Content: View>: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 4)
                         .padding(.bottom, 24)
+                        .frame(maxWidth: .infinity, minHeight: listHeight, alignment: .topLeading)
+                        .background {
+                            if let menu {
+                                Color.clear.contentShape(Rectangle()).actionMenu(model, target: "background", ringed: false, actions: menu)
+                            }
+                        }
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
             }
         }
         .arrowKeySelection(model, paths: paths, allowsMultipleSelection: true)

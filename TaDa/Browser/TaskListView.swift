@@ -79,20 +79,30 @@ struct ProjectGroups: View {
         return sections
     }
 
-    /// A project's or area's heading, which opens its page.
+    /// A project's or area's heading, which opens its page. In the Agenda its menu has New Task in it.
     @ViewBuilder private func header(_ group: TaskGroup) -> some View {
         if let parent = group.parent {
-            switch parent.properties.kind {
-            case .area:
-                AreaGroupHeader(area: parent).opensPage(of: parent, model)
-            case .project where model.index.area(of: parent) != nil:
-                ProjectSubheader(project: parent, progress: model.index.progress(of: parent)).opensPage(of: parent, model)
-            case .project:
-                ProjectGroupHeader(project: parent, progress: model.index.progress(of: parent), area: parent.properties.area?.title)
-                    .opensPage(of: parent, model)
-            case .task, .note:
-                EmptyView()
+            if dates == .agenda, parent.properties.kind == .area || parent.properties.kind == .project {
+                heading(parent).actionMenu(model, target: "heading:" + parent.path, ringed: false) {
+                    [FileMenuAction.newTask(in: parent, model: model)]
+                }
+            } else {
+                heading(parent)
             }
+        }
+    }
+
+    @ViewBuilder private func heading(_ parent: Item) -> some View {
+        switch parent.properties.kind {
+        case .area:
+            AreaGroupHeader(area: parent).opensPage(of: parent, model)
+        case .project where model.index.area(of: parent) != nil:
+            ProjectSubheader(project: parent, progress: model.index.progress(of: parent)).opensPage(of: parent, model)
+        case .project:
+            ProjectGroupHeader(project: parent, progress: model.index.progress(of: parent), area: parent.properties.area?.title)
+                .opensPage(of: parent, model)
+        case .task, .note:
+            EmptyView()
         }
     }
 }
