@@ -31,6 +31,33 @@ struct RailSplitView: View {
     /// The narrowest a list panel or the Agenda's panel draws its content, as Roomy's browser.
     static let minPanel: CGFloat = 320
 
+    /// The window's narrowest width: the rail, a list panel at its minimum, the document's 360, the gutters, and the
+    /// Agenda's panel at its minimum while it's shown.
+    static func windowMinWidth(compact: Bool, agendaPanel: Bool) -> CGFloat {
+        fixedWidth(compact: compact, agendaPanel: agendaPanel) + minPanel * (agendaPanel ? 2 : 1)
+    }
+
+    /// The width the rail, the document's 360 and the gutters take, leaving the rest to the panels.
+    private static func fixedWidth(compact: Bool, agendaPanel: Bool) -> CGFloat {
+        let gutter = WorkspaceView.gutter
+        return (compact ? compactRail : comfortableRail) + gutter + 360 + gutter + (agendaPanel ? gutter : 0)
+    }
+
+    /// The panels' drawn widths in `total`: the Agenda's panel gives way first, then the list panel, each down to
+    /// `minPanel`. Without an Agenda panel its width is 0.
+    static func drawnWidths(list: CGFloat, agenda: CGFloat?, fixed: CGFloat, total: CGFloat) -> (list: CGFloat, agenda: CGFloat) {
+        guard total > 0 else { return (list, agenda ?? 0) }
+        var excess = fixed + list + (agenda ?? 0) - total
+        var agendaDrawn = agenda ?? 0
+        if agenda != nil, excess > 0 {
+            let cut = min(excess, agendaDrawn - minPanel)
+            agendaDrawn -= max(cut, 0)
+            excess -= max(cut, 0)
+        }
+        let listDrawn = excess > 0 ? max(list - excess, minPanel) : list
+        return (listDrawn, agendaDrawn)
+    }
+
     private var gutter: CGFloat { WorkspaceView.gutter }
     private var compact: Bool { model.layout == .compact }
     private var railWidth: CGFloat { compact ? Self.compactRail : Self.comfortableRail }
@@ -45,13 +72,25 @@ struct RailSplitView: View {
     /// Trash takes the list panel and the document column together.
     private var wide: Bool { section == .trash }
 
-    /// The window at its narrowest: the rail, the list panel, the document's 360, the Agenda's panel and the gutters.
-    private var minWidth: CGFloat {
-        railWidth + listWidth + gutter + 360 + gutter + (agendaPanelShown ? agendaWidth + gutter : 0)
+    private var fixedWidth: CGFloat { Self.fixedWidth(compact: compact, agendaPanel: agendaPanelShown) }
+
+    /// The panels' widths as drawn, clamped to the window's width.
+    private var drawn: (list: CGFloat, agenda: CGFloat) {
+        Self.drawnWidths(list: listWidth, agenda: agendaPanelShown ? agendaWidth : nil, fixed: fixedWidth, total: totalWidth)
     }
 
     /// The width a drag leaves for the list panel or the Agenda's panel, keeping the document's 360.
-    private var spareWidth: CGFloat { totalWidth - minWidth }
+    private var spareWidth: CGFloat { totalWidth - fixedWidth - drawn.list - (agendaPanelShown ? drawn.agenda : 0) }
+
+    /// Widens the window, keeping its leading edge, when the panels' minimums need more than it has.
+    private func widenWindow(_ window: NSWindow) {
+        guard !window.styleMask.contains(.fullScreen), let content = window.contentView else { return }
+        let needed = Self.windowMinWidth(compact: compact, agendaPanel: agendaPanelShown) - content.frame.width
+        guard needed > 0 else { return }
+        var frame = window.frame
+        frame.size.width += needed
+        window.setFrame(frame, display: true, animate: false)
+    }
 
     var body: some View {
         Group {
@@ -64,14 +103,19 @@ struct RailSplitView: View {
                 }
             }
         }
-        .frame(minWidth: minWidth)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { totalWidth = $0 }
         .background(theme.color(\.side))
         .ignoresSafeArea(.container, edges: .top)
-        .background(WindowReader { windowButtons.centre(in: $0) })
+        .background(WindowReader {
+            windowButtons.centre(in: $0)
+            widenWindow($0)
+        })
         .background(ScreenAnchorReader(anchor: anchor))
         .onAppear { watchBack() }
         .onDisappear { stopWatchingBack() }
+        .onChange(of: Self.windowMinWidth(compact: compact, agendaPanel: agendaPanelShown)) {
+            if let window = anchor.window { widenWindow(window) }
+        }
         .onChange(of: model.searchFocusRequest) {
             model.railSection = .search
             DispatchQueue.main.async { searchFocused = true }
@@ -93,17 +137,17 @@ struct RailSplitView: View {
                         listContent.insetPanel()
                     }
                 }
-                .frame(width: wide ? nil : railWidth + listWidth)
+                .frame(width: wide ? nil : railWidth + drawn.list)
             } else {
                 railColumn
                 VStack(spacing: 0) {
                     listHeader.frame(height: WorkspaceView.bandHeight)
                     listContent.insetPanel()
                 }
-                .frame(width: wide ? nil : listWidth)
+                .frame(width: wide ? nil : drawn.list)
             }
             if !wide {
-                resizeHandle($listWidth, min: Self.minPanel, sign: 1)
+                resizeHandle($listWidth, drawn: drawn.list, min: Self.minPanel, sign: 1)
                 VStack(spacing: 0) {
                     documentBand
                     Group {
@@ -114,12 +158,12 @@ struct RailSplitView: View {
             }
             if agendaPanelShown {
                 HStack(spacing: 0) {
-                    resizeHandle($agendaWidth, min: Self.minPanel, sign: -1)
+                    resizeHandle($agendaWidth, drawn: drawn.agenda, min: Self.minPanel, sign: -1)
                     VStack(spacing: 0) {
                         agendaBand
                         agendaList.insetPanel().environment(\.inAgendaPanel, true)
                     }
-                    .frame(width: agendaWidth)
+                    .frame(width: drawn.agenda)
                 }
                 .transition(.move(edge: .trailing))
             }
@@ -133,14 +177,14 @@ struct RailSplitView: View {
 
     /// A gutter that drags to resize the panel at its leading (`sign` 1) or trailing (`sign` -1) side, from `min` to
     /// the width that leaves the document 360.
-    private func resizeHandle(_ width: Binding<CGFloat>, min lower: CGFloat, sign: CGFloat) -> some View {
+    private func resizeHandle(_ width: Binding<CGFloat>, drawn current: CGFloat, min lower: CGFloat, sign: CGFloat) -> some View {
         Color.clear
             .frame(width: gutter)
             .contentShape(.rect)
             .pointerStyle(.columnResize)
             .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
                 .onChanged { drag in
-                    let start = dragStart ?? (width.wrappedValue, Swift.max(lower, width.wrappedValue + spareWidth))
+                    let start = dragStart ?? (current, Swift.max(lower, current + spareWidth))
                     dragStart = start
                     width.wrappedValue = Swift.min(Swift.max(round(start.width + sign * drag.translation.width), lower), start.upper)
                 }
@@ -258,7 +302,7 @@ struct RailSplitView: View {
     /// Whether the pointer at `x` in the window would go back now.
     private func goesBack(at x: CGFloat) -> Bool {
         guard [.tasks, .tags, .notes].contains(section) else { return false }
-        return Self.goesBack(x: x, listEdge: railWidth + listWidth, onPage: !showsRoot)
+        return Self.goesBack(x: x, listEdge: railWidth + drawn.list, onPage: !showsRoot)
     }
 
     /// Two-finger swipes to the right and the mouse's back button (button 3) over the rail and list panel.

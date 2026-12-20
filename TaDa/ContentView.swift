@@ -39,7 +39,7 @@ struct ContentView: View {
         }
         .themed(by: model)
         .containerBackground(model.theme.color(\.side), for: .window)
-        .frame(minWidth: WorkspaceView.minWidth, minHeight: 480)
+        .frame(minWidth: minWidth, minHeight: 480)
         .alert("Ta Da", isPresented: Binding { model.errorMessage != nil } set: { if !$0 { model.errorMessage = nil } }) {
             Button("OK") {}
         } message: {
@@ -80,6 +80,13 @@ struct ContentView: View {
             Text(AppModel.deleteTagMessage(count: request.count))
         }
         .task { await model.start() }
+    }
+
+    /// The window's narrowest width: with a rail, what its panels need; else the workspace's.
+    private var minWidth: CGFloat {
+        guard model.layout.hasRail, model.state == .loading || model.state == .ready else { return WorkspaceView.minWidth }
+        return RailSplitView.windowMinWidth(compact: model.layout == .compact,
+                                            agendaPanel: model.agendaInSidePanel && model.agendaPanelOpen)
     }
 
     private var tagRenameTitle: String {
