@@ -317,13 +317,11 @@ struct SidebarView: View {
         .padding(.leading, CGFloat(depth) * 16)
     }
 
-    /// The folder menu: New Note, New Folder, Rename, Reveal in Finder, Delete. New files go in the folder, whose
-    /// page opens first.
+    /// The folder menu: New Note, New Folder, Rename, Reveal in Finder, Delete. New files go in the folder.
     private func folderActions(_ path: String) -> [FileMenuAction] {
         [
             FileMenuAction(title: "New Note", systemImage: "plus", shortcut: "") {
-                model.show(.folder(path))
-                Task { await model.newNote() }
+                Task { await model.newNote(in: path) }
             },
             FileMenuAction(title: "New Folder", systemImage: "folder.badge.plus", shortcut: "") {
                 Task { await model.newFolder(in: path) }
@@ -350,8 +348,7 @@ struct SidebarView: View {
 
     private var newLooseNote: FileMenuAction {
         FileMenuAction(title: "New Note", systemImage: "plus", shortcut: "") {
-            model.show(.folder(""))
-            Task { await model.newNote() }
+            Task { await model.newNote(in: "") }
         }
     }
 

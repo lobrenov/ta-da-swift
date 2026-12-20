@@ -2904,13 +2904,19 @@ import UIKit
         let count: Int
     }
 
-    /// Creates an untitled note, with `createdDate`, in the folder whose page shows (else at the top level), and opens it
-    /// there with its title ready to type.
-    func newNote() async {
-        let folder = shownFolder ?? ""
+    /// Creates an untitled note, with `createdDate`, in `folder` (else the folder whose page shows, else the top level), and
+    /// opens it there with its title ready to type. From a rail's Notes tree, the tree stays in the list panel.
+    func newNote(in folder: String? = nil) async {
+        let folder = folder ?? shownFolder ?? ""
         guard let path = await create(NewFile.note(today: today), in: folder) else { return }
         titleFocus = path
+        #if os(macOS)
+        let keepsTree = layout.hasRail && notesLayout == .tree && listAtRoot
+        #endif
         if domain != .folder(folder) { domain = .folder(folder) }
+        #if os(macOS)
+        if keepsTree { listAtRoot = true }
+        #endif
         selection = path
     }
 

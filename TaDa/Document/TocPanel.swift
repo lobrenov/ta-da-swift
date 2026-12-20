@@ -176,6 +176,7 @@ private struct TocPanelModifier: ViewModifier {
                 guard typing else { return }
                 pending?.cancel()
                 wantsOpen = false
+                onPanel = false
                 isOpen = false
             }
             .onDisappear {
@@ -219,13 +220,13 @@ private struct TocPanelModifier: ViewModifier {
             TocPanel(content: toc, current: current, maxHeight: viewport.height - Self.panelTop - 12,
                      scroll: state.scroll.toLine, open: { model.openLink(to: $0) })
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
-                .offset(x: isOpen || Motion.isReduced ? 0 : Self.panelWidth + Self.panelTrailing)
-                .opacity(isOpen ? 1 : 0)
-                .allowsHitTesting(isOpen)
                 .onHover { hovering in
                     onPanel = hovering
                     setWantsOpen(onRail || onPanel)
                 }
+                .offset(x: isOpen || Motion.isReduced ? 0 : Self.panelWidth + Self.panelTrailing)
+                .opacity(isOpen ? 1 : 0)
+                .allowsHitTesting(isOpen)
                 .accessibilityHidden(!isOpen)
                 .padding(.top, Self.panelTop)
                 .padding(.trailing, Self.panelTrailing)

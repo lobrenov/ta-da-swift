@@ -72,6 +72,25 @@ struct NoteModelTests {
         #expect(tree(model).contains("Meetings/Untitled folder 0"))
     }
 
+    @Test func aNewNoteFromTheRailsNotesTreeStaysOnTheTree() async {
+        let model = await folder.model()
+        model.layout = .comfortable
+        model.notesLayout = .tree
+        model.pick(.notes)
+        #expect(model.railSection == .notes && model.listAtRoot)
+        await model.newNote(in: "Meetings")
+        #expect(model.listAtRoot && model.selection == "Meetings/Untitled.md")
+    }
+
+    @Test func aNewNoteFromTwoPaneOpensTheFolderPage() async {
+        let model = await folder.model()
+        model.layout = .comfortable
+        model.notesLayout = .twoPane
+        model.pick(.notes)
+        await model.newNote(in: "Meetings")
+        #expect(!model.listAtRoot && model.domain == .folder("Meetings") && model.selection == "Meetings/Untitled.md")
+    }
+
     @Test func renamingAFolderMovesTheOpenNoteFoldsAndLinks() async throws {
         let model = await folder.model(selecting: "Meetings/Ark call.md")
         model.show(.folder("Meetings"))
