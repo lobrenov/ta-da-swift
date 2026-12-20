@@ -1,7 +1,7 @@
 # Ta Da — iOS POC plan
 
 ## Context
-Ta Da is macOS-only. The POC brings it to iPhone on the same code, working towards one build workflow for new features on both platforms. Design source: the Claude Design canvas's **iOS POC** and **iPad POC** pages (https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V). Once the iOS design settles, the canvas is reorganised so each Mac artboard has its iOS one beside it.
+Ta Da is macOS-only. The POC brings it to iPhone on the same code, working towards one build workflow for new features on both platforms. Design source: the Claude Design canvas's **iOS POC** and **iPad POC** pages. Once the iOS design settles, the canvas is reorganised so each Mac artboard has its iOS one beside it.
 
 Starting point, as checked on 2026-10-08:
 - `TaDaCore` builds for the iOS Simulator unchanged. `VaultWatcher`'s FSEvents is macOS-only; elsewhere it falls back to rescanning when the app becomes active.

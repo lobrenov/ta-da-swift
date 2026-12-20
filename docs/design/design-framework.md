@@ -2,7 +2,7 @@
 
 Mirrored by the Claude Design System artifact https://claude.ai/artifact/GkKXeVHXv9XMGMWWacPppz (last synced 2026-10-16, version 1792133435-196d; it shows one colour scheme per theme set, eight of the nine). This folder is the copy the repo follows: `tokens.json` holds the values, `components/<Name>/README.md` the component guidelines and `components/bundle.css` their reference CSS. [In the app](#in-the-app) maps each part to its Swift code, and [As built](#as-built) lists where the app differs from the guidance.
 
-The app's screens, menus and states are mocked up on the Claude Design canvas https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V.
+The app's screens, menus and states are mocked up on the Claude Design canvas (linked in `CLAUDE.local.md`).
 
 The design system for Ta Da, a Swift-native task manager where every task and project is a plain markdown file in iCloud Drive. The interface is quiet chrome around the files: neutral panes, one accent, and colour reserved for meaning. Every colour comes from an iTerm2 colour scheme, so the whole app rethemes from one file.
 

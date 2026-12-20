@@ -1,7 +1,7 @@
 # Ta Da — Areas plan
 
 ## Context
-Areas add one level above projects. Contexts are deprecated. Design source: the canvas's **Domains** page, rows **Areas · Mac** (`AreaBrowser`, `AreaIcons`, `AreaMenus`, `AreaToday`) and **Areas · iPhone** (`AreaIosProjects`, `AreaIosArea`, `AreaIosMove`, `AreaIosTrash`, `AreaIosToday`) at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V.
+Areas add one level above projects. Contexts are deprecated. Design source: the canvas's **Domains** page, rows **Areas · Mac** (`AreaBrowser`, `AreaIcons`, `AreaMenus`, `AreaToday`) and **Areas · iPhone** (`AreaIosProjects`, `AreaIosArea`, `AreaIosMove`, `AreaIosTrash`, `AreaIosToday`).
 
 Starting point, as checked on 2026-10-09:
 - `Properties.area` is free text, read for tasks and projects and shown nowhere except Trash and search. `contexts` drives the Today/Loose filter pills (Mac `ContextFilter`, iPhone `PhoneContextPills`), row meta and the project table's contexts column.

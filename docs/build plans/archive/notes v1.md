@@ -1,7 +1,7 @@
 # Ta Da — Notes plan (macOS)
 
 ## Context
-Notes add a third sidebar domain beside Tasks and Tags. Notes are the vault's plain markdown files, browsed by folder and edited in the Live editor. Design source: the canvas's **Notes** page at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V, rows **Notes — macOS** (`NotesBrowser`, `NotesSidebar`, `NoteConvert`) and **Notes — rows, properties and files** (`NoteRow`, `NoteProperties`, and the rules sticky). This plan covers the Mac only; the iPhone comes in a later plan.
+Notes add a third sidebar domain beside Tasks and Tags. Notes are the vault's plain markdown files, browsed by folder and edited in the Live editor. Design source: the canvas's **Notes** page, rows **Notes — macOS** (`NotesBrowser`, `NotesSidebar`, `NoteConvert`) and **Notes — rows, properties and files** (`NoteRow`, `NoteProperties`, and the rules sticky). This plan covers the Mac only; the iPhone comes in a later plan.
 
 Starting point, as checked on 2026-10-12:
 - `Item(parsing:path:)` returns nil without `type: task|project|area` (`PropertyReader`), so untyped files are never indexed. `Item.Kind` is `task`, `project` and `area`.

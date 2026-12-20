@@ -1,7 +1,7 @@
 # Ta Da — Integrations build plan
 
 ## Context
-Ta Da shows the device's Calendar events and Reminders beside its tasks in Today and Upcoming, on macOS and iPhone. Design source: the canvas's **Integrations** page at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V: `IntegrationsToday`, `IntegrationsUpcoming` and `IntegrationsSettings` (Mac), `IosIntegrationsToday`, `IosIntegrationsUpcoming` and `IosIntegrationsSettings` (iPhone).
+Ta Da shows the device's Calendar events and Reminders beside its tasks in Today and Upcoming, on macOS and iPhone. Design source: the canvas's **Integrations** page: `IntegrationsToday`, `IntegrationsUpcoming` and `IntegrationsSettings` (Mac), `IosIntegrationsToday`, `IosIntegrationsUpcoming` and `IosIntegrationsSettings` (iPhone).
 
 Starting point, as checked on 2026-10-12:
 - `AppModel` builds Today (`grouped`) and Upcoming (`upcoming`, from `Queries.upcoming(after:)`) once per change and when `today` changes. Upcoming has no end date: it lists every open task dated after today.

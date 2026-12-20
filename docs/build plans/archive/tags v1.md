@@ -1,7 +1,7 @@
 # Ta Da — Tags plan
 
 ## Context
-Tags add a second way to browse files, beside the area and project hierarchy. Design source: the canvas's **Tags** page at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V, rows **Tags — macOS** (`TagBrowser`, `TagSidebar`, `TagMenu`), **Tags — editor, rows and data** (`TagBubbles`, `TagRow`, `TagModel`, `TagAutocomplete`) and **Tags — iOS** (`IosTagsOther`, `IosTags`, `IosTagBrowser`, `IosTagMenu`, `IosTagKeyboard`, `IosTagAutocomplete`). Brief: the vault task `tasks/Tags.md`.
+Tags add a second way to browse files, beside the area and project hierarchy. Design source: the canvas's **Tags** page, rows **Tags — macOS** (`TagBrowser`, `TagSidebar`, `TagMenu`), **Tags — editor, rows and data** (`TagBubbles`, `TagRow`, `TagModel`, `TagAutocomplete`) and **Tags — iOS** (`IosTagsOther`, `IosTags`, `IosTagBrowser`, `IosTagMenu`, `IosTagKeyboard`, `IosTagAutocomplete`). Brief: the vault task `tasks/Tags.md`.
 
 Starting point, as checked on 2026-10-12:
 - `tags:` in frontmatter and `#tags` in bodies are read nowhere and drawn as plain text.

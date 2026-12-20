@@ -1,7 +1,7 @@
 # Ta Da — Obsidian POC plan
 
 ## Context
-Ta Da as an Obsidian plugin, over the same vault as the Mac and iPhone apps, with a Ta Da navigator in the left sidebar, as Notebook Navigator does. Design source: the canvas's **Obsidian POC** page at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V (`ObsL2Today`, `ObsL2Task`, `ObsL2Capture`, `ObsL2Phone`), and the Mac's Agenda boards.
+Ta Da as an Obsidian plugin, over the same vault as the Mac and iPhone apps, with a Ta Da navigator in the left sidebar, as Notebook Navigator does. Design source: the canvas's **Obsidian POC** page (`ObsL2Today`, `ObsL2Task`, `ObsL2Capture`, `ObsL2Phone`), and the Mac's Agenda boards.
 
 Starting point, as checked on 2026-10-18 and updated on 2026-10-19 after the vault structure plan (Build 28):
 - Obsidian 1.14.4. Plugins are TypeScript.

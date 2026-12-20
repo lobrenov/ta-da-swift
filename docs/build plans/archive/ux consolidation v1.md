@@ -1,7 +1,7 @@
 # Ta Da — UX Consolidation plan
 
 ## Context
-Lists put the task and its group first, as Things does, rather than a line of information about each task. Design source: direction A on the canvas's **UX Consolidation** page at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V (`UxA-Mac`, `UxA-MacArea`, `UxA-MacProject`, `UxA-Ios`, `UxA-IosArea`, `UxA-IosProject`). Brief: the vault task `tasks/UX Consolidation.md`.
+Lists put the task and its group first, as Things does, rather than a line of information about each task. Design source: direction A on the canvas's **UX Consolidation** page (`UxA-Mac`, `UxA-MacArea`, `UxA-MacProject`, `UxA-Ios`, `UxA-IosArea`, `UxA-IosProject`). Brief: the vault task `tasks/UX Consolidation.md`.
 
 Starting point, as checked on 2026-10-21 (Build 29):
 - `TaskRow` is two lines: the title over a meta line of chips (place, subtasks `n/m`, repeat rule, due and deadline, tag count), drawn by `SelectableRow` in `TaDa/Browser/TaskRow.swift`. `TaskRow.Dates` picks labelled, icons-only or Today's overdue-only dates. `PhoneTaskRow` in `TaDa/iOS/PhoneRows.swift` builds the same chips.

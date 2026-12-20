@@ -1,7 +1,7 @@
 # Ta Da — Daily Agenda build plan
 
 ## Context
-Daily and week notes, and one Agenda that shows a single day or week at a time in place of Today and Upcoming. On the iPhone the tab bar becomes Agenda, Tasks, Tags, Notes and Other. Design source: the canvas's **Agenda & daily notes** page at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V.
+Daily and week notes, and one Agenda that shows a single day or week at a time in place of Today and Upcoming. On the iPhone the tab bar becomes Agenda, Tasks, Tags, Notes and Other. Design source: the canvas's **Agenda & daily notes** page.
 - **Mac:** `AgendaMacAgendaB2` (a day), `AgendaMacAgendaB2Week` (a week picked, month open) and `AgendaMacSettings`.
 - **iPhone:** `AgendaIosDay`, `AgendaIosDayWeek`, `AgendaIosDayMonth`, `AgendaIosNote`, `AgendaIosTasks`, `AgendaIosTags`, `AgendaIosNotes` and `AgendaIosOtherB`.
 - **Not built:** the page's other boards (B as one continuous list, C1, and the first iPhone row's continuous Agenda).

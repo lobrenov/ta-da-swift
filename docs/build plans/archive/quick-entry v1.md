@@ -1,7 +1,7 @@
 # Ta Da — Quick Entry plan
 
 ## Context
-A global hotkey opens a small Quick Entry panel over any app, for making a task, project or area without switching to Ta Da. Design source: the canvas's **Quick Entry** page at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V: `QuickEntryDesktop` (the panel over another app), `QuickEntry` (states, menus and the ⌘↵ destinations), `QuickEntryPanel` (the panel component), `SettingsHotkeys` (Settings ▸ Hotkeys) and the rules note. Brief: the vault task `tasks/macOS global hotkey.md`. Mac only.
+A global hotkey opens a small Quick Entry panel over any app, for making a task, project or area without switching to Ta Da. Design source: the canvas's **Quick Entry** page: `QuickEntryDesktop` (the panel over another app), `QuickEntry` (states, menus and the ⌘↵ destinations), `QuickEntryPanel` (the panel component), `SettingsHotkeys` (Settings ▸ Hotkeys) and the rules note. Brief: the vault task `tasks/macOS global hotkey.md`. Mac only.
 
 Starting point, as checked on 2026-10-12:
 - `TaDaApp` has one `Window` and `Settings`; `AppDelegate` owns the `AppModel`. Closing the window quits the app.

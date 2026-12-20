@@ -1,7 +1,7 @@
 # Ta Da — Attachments plan
 
 ## Context
-A place to see the images Ta Da saved and clear out the ones nothing open uses. Design source: the canvas's **Attachments** page at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V (`AttachmentsMac`, `AttachmentsMacPicked`, `AttachmentsMacCleanUp`, `AttachmentsIosOther`, `AttachmentsIos`, `AttachmentsIosPicked`, `AttachmentsIosFile`, `AttachmentsIosCleanUp`).
+A place to see the images Ta Da saved and clear out the ones nothing open uses. Design source: the canvas's **Attachments** page (`AttachmentsMac`, `AttachmentsMacPicked`, `AttachmentsMacCleanUp`, `AttachmentsIosOther`, `AttachmentsIos`, `AttachmentsIosPicked`, `AttachmentsIosFile`, `AttachmentsIosCleanUp`).
 
 Starting point, as checked on 2026-10-23 (Build 31):
 - `Vault.attachmentPaths()` lists every image in the folder, iCloud placeholders included, newest first. `VaultIndex.embedders(ofAttachment:among:)` gives the items that embed an image; the index holds live and logged files (`Item.isLogged`), and `AppModel.trash` holds the trashed ones.

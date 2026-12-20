@@ -1,7 +1,7 @@
 # Ta Da — Group and Filter plan
 
 ## Context
-Browsers gain a Group choice and a tag filter. Design source: the canvas's **Group & Filter** page at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V (`GfToday`, `GfLoose`, `GfProjectBrowser`, `GfProjectFiltered`, `GfArea`, `GfNotes`, `GfSpec`, `IosGfToday`, `IosGfProjectBrowser`, `IosGfLoose`, `IosGfFilterSheet`). Brief: the vault task `tasks/Group By and Filter.md`.
+Browsers gain a Group choice and a tag filter. Design source: the canvas's **Group & Filter** page (`GfToday`, `GfLoose`, `GfProjectBrowser`, `GfProjectFiltered`, `GfArea`, `GfNotes`, `GfSpec`, `IosGfToday`, `IosGfProjectBrowser`, `IosGfLoose`, `IosGfFilterSheet`). Brief: the vault task `tasks/Group By and Filter.md`.
 
 Starting point, as checked on 2026-10-16:
 - Today and Loose tasks group by area ▸ project (`VaultIndex.grouped`); projectBrowser has Open and Completed, foldable per project (`AppModel.foldedGroups`).

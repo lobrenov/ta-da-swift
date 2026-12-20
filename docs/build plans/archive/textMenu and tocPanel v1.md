@@ -1,7 +1,7 @@
 # Ta Da — textMenu and tocPanel v1
 
 ## Context
-Two additions to the Live editor. Design source: the canvas's **textMenu** page (`TextMenuMac`, `TextMenuSpec`, `TextMenuAddLink`) and **tocPanel** page (`TocMac`, `TocSpec`, `TocIos`) at https://claude.ai/artifact/A7c33hg9HUKz41u3wbki3V. Briefs: the vault tasks `tasks/textMenu.md` and `tasks/On Hover ToC and links.md`.
+Two additions to the Live editor. Design source: the canvas's **textMenu** page (`TextMenuMac`, `TextMenuSpec`, `TextMenuAddLink`) and **tocPanel** page (`TocMac`, `TocSpec`, `TocIos`). Briefs: the vault tasks `tasks/textMenu.md` and `tasks/On Hover ToC and links.md`.
 - textMenu: a right-click menu on text in the Mac's Live editor, with clipboard, link and formatting commands.
 - tocPanel: a file's headings, the files it links to and the files linking to it, from a rail at the editor's right edge on the Mac and a drawer on iPhone.
 
