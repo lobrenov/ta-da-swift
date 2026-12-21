@@ -81,21 +81,20 @@ struct PhoneTasksScreen: View {
                     HStack(spacing: 12) {
                         Image(systemName: "tray")
                             .scaledFont(size: 22)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             .foregroundStyle(theme.color(\.accent))
                             .frame(width: 24)
                         Text("Loose tasks")
-                            .scaledFont(size: 17, weight: .semibold)
-                            .foregroundStyle(theme.color(\.strong))
+                            .scaledFont(size: 17)
+                            .foregroundStyle(theme.color(\.fg))
                         Spacer(minLength: 8)
                         if open > 0 {
                             Text("\(open)").scaledFont(size: 15).foregroundStyle(theme.color(\.muted))
                         }
-                        Image(systemName: "chevron.right")
-                            .scaledFont(size: 14, weight: .semibold)
-                            .foregroundStyle(theme.color(\.muted))
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
+                    .padding(.leading, PhoneFoldColumn.width(depth: 0))
+                    .padding(.trailing, 16)
+                    .scaledMinHeight(46)
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -136,17 +135,22 @@ struct PhoneProjectRows: View {
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
             .map { model.index.progress(of: $0) }
 
-        ForEach(model.looseProjects) { PhoneProjectRow(model: model, progress: $0) }
+        if !model.looseProjects.isEmpty {
+            PhoneGroupGap()
+            ForEach(model.looseProjects) { PhoneProjectRow(model: model, progress: $0, depth: 0) }
+        }
         ForEach(model.areas) { entry in
-            PhoneAreaRow(model: model, area: entry.area)
-                .padding(.top, 14)
-            ForEach(entry.projects) { PhoneProjectRow(model: model, progress: $0) }
+            PhoneGroupGap()
+            PhoneAreaRow(model: model, area: entry.area, listed: entry.projects.count)
+            if !model.isAreaFolded(entry.area.path) {
+                ForEach(entry.projects) { PhoneProjectRow(model: model, progress: $0, depth: 1) }
+            }
         }
         if !completed.isEmpty {
             PhoneFoldHeader(model: model, title: "Completed", count: completed.count, group: "Completed", in: "Projects",
                             quiet: true)
             if !model.isFolded("Completed", in: "Projects") {
-                ForEach(completed) { PhoneProjectRow(model: model, progress: $0) }
+                ForEach(completed) { PhoneProjectRow(model: model, progress: $0, depth: 0) }
             }
         }
     }

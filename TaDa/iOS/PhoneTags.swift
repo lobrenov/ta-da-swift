@@ -19,32 +19,26 @@ struct PhoneTagsScreen: View {
                   subtitle: "\(model.tagCount == 1 ? "1 tag" : "\(model.tagCount) tags") · \(tagged == 1 ? "1 tagged file" : "\(tagged) tagged files")") {
             EmptyView()
         } content: {
-            PhoneCard {
-                PhoneTreeRow(symbol: "tag.slash", tint: \.muted, name: "Untagged", spoken: Self.spoken("Untagged", model.untaggedCount),
-                             route: .tag(nil), count: model.untaggedCount, isLast: true)
-            }
-            .padding(.top, 10)
-            PhoneCardLabel(title: "All tags")
+            PhoneTreeRow(symbol: "tag.slash", tint: \.muted, name: "Untagged", spoken: Self.spoken("Untagged", model.untaggedCount),
+                         route: .tag(nil), count: model.untaggedCount, depth: 0)
+            PhoneGroupGap()
             if model.tagTree.isEmpty {
                 Text("No tags yet")
                     .scaledFont(size: 15)
                     .foregroundStyle(theme.color(\.muted))
-                    .padding(.horizontal, 32)
+                    .padding(.horizontal, 16)
             } else {
-                let rows = model.visibleTags
-                PhoneCard {
-                    ForEach(rows, id: \.node.id) { row in
-                        let node = row.node
-                        let path = node.tag.path
-                        PhoneTreeRow(symbol: "tag", tint: \.accent, name: node.tag.leaf, spoken: Self.spoken(node.tag.name, node.count),
-                                     route: .tag(path), count: node.count, depth: row.depth, hasChildren: !node.children.isEmpty,
-                                     isFolded: model.isTagFolded(path), isLast: node.id == rows.last?.node.id) {
-                            model.toggleTagFolded(path)
-                        }
-                        .contextMenu {
-                            Button { newName = node.tag.name; renaming = confirmation(node.tag) } label: { Label("Rename", systemImage: "pencil") }
-                            Button(role: .destructive) { deleting = confirmation(node.tag) } label: { Label("Delete", systemImage: "trash") }
-                        }
+                ForEach(model.visibleTags, id: \.node.id) { row in
+                    let node = row.node
+                    let path = node.tag.path
+                    PhoneTreeRow(symbol: "tag", tint: \.accent, name: node.tag.leaf, spoken: Self.spoken(node.tag.name, node.count),
+                                 route: .tag(path), count: node.count, depth: row.depth, hasChildren: !node.children.isEmpty,
+                                 isFolded: model.isTagFolded(path)) {
+                        model.toggleTagFolded(path)
+                    }
+                    .contextMenu {
+                        Button { newName = node.tag.name; renaming = confirmation(node.tag) } label: { Label("Rename", systemImage: "pencil") }
+                        Button(role: .destructive) { deleting = confirmation(node.tag) } label: { Label("Delete", systemImage: "trash") }
                     }
                 }
             }

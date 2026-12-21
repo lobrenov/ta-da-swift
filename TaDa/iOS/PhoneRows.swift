@@ -164,11 +164,13 @@ struct PhoneTaskRow: View {
     }
 }
 
-/// A project in the Tasks tab or on an area's screen on one line: its ring, name, deadline and open-task count,
+/// A project in the Tasks tab, on an area's or a tag's screen, on one line: its ring, name, deadline and open-task count,
 /// opening its tasks.
 struct PhoneProjectRow: View {
     let model: AppModel
     let progress: ProjectProgress
+    /// The row's level on the Tasks tab, which pads its icon past the fold column; nil on other screens.
+    var depth: Int? = nil
     @Environment(PhoneNavigation.self) private var nav
     @Environment(\.theme) private var theme
 
@@ -183,8 +185,8 @@ struct PhoneProjectRow: View {
                         .foregroundStyle(theme.color(\.accent))
                         .frame(width: 24)
                     Text(project.title)
-                        .scaledFont(size: 17, weight: .semibold)
-                        .foregroundStyle(theme.color(p.status.isClosed ? \.muted : \.strong))
+                        .scaledFont(size: 17, weight: depth == nil ? .semibold : .regular)
+                        .foregroundStyle(theme.color(p.status.isClosed ? \.muted : depth == nil ? \.strong : \.fg))
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     if let deadline = p.deadline, !p.status.isClosed {
@@ -210,7 +212,8 @@ struct PhoneProjectRow: View {
                             .accessibilityLabel("^[\(progress.open) open task](inflect: true)")
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.leading, PhoneFoldColumn.width(depth: depth))
+                .padding(.trailing, 16)
                 .scaledMinHeight(46)
                 .contentShape(.rect)
             }
@@ -220,39 +223,61 @@ struct PhoneProjectRow: View {
     }
 }
 
-/// An area in the Tasks tab on one line: its cube, name, and how many projects and open tasks are filed in it,
-/// opening its screen.
+/// An area on one line: its cube and name, opening its screen. In the Tasks tab its chevron folds the projects under it,
+/// and a folded area counts them; on other screens it counts the projects and open tasks filed in it.
 struct PhoneAreaRow: View {
     let model: AppModel
     let area: Item
+    /// How many projects the Tasks tab lists under it, which puts the fold column before it; nil on other screens.
+    var listed: Int? = nil
     @Environment(PhoneNavigation.self) private var nav
     @Environment(\.theme) private var theme
 
     var body: some View {
-        let projects = model.index.projects(in: area).count
-        let open = model.index.tasks(in: area).count { !$0.properties.status.isClosed }
-        VStack(spacing: 0) {
+        let folds = listed ?? 0 > 0
+        HStack(spacing: 0) {
+            if folds {
+                PhoneFoldColumn(name: area.title, isFolded: model.isAreaFolded(area.path)) {
+                    model.toggleAreaFolded(area.path)
+                }
+            }
             Button { nav.push(.area(area.path)) } label: {
                 HStack(spacing: 12) {
-                    AreaIcon(size: 24).frame(width: 24)
+                    AreaIcon(size: listed == nil ? 24 : 22).frame(width: 24)
                     Text(area.title)
                         .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(theme.color(\.strong))
                         .lineLimit(1)
                     Spacer(minLength: 8)
-                    Text("\(projects == 1 ? "1 project" : "\(projects) projects") · \(tasks(open))")
-                        .scaledFont(size: 15)
-                        .foregroundStyle(theme.color(\.muted))
-                        .lineLimit(1)
-                        .layoutPriority(1)
+                    if let counts {
+                        Text(counts)
+                            .scaledFont(size: 15)
+                            .foregroundStyle(theme.color(\.muted))
+                            .lineLimit(1)
+                            .layoutPriority(1)
+                    }
                 }
-                .padding(.horizontal, 16)
+                .padding(.leading, folds ? 0 : PhoneFoldColumn.width(depth: listed == nil ? nil : 0))
+                .padding(.trailing, 16)
                 .scaledMinHeight(46)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
         }
         .contextMenu { PhoneFileMenu(model: model, item: area) }
+    }
+
+    /// The counts at the row's end; nil for none.
+    private var counts: String? {
+        if let listed {
+            return listed > 0 && model.isAreaFolded(area.path) ? projects(listed) : nil
+        }
+        let open = model.index.tasks(in: area).count { !$0.properties.status.isClosed }
+        return "\(projects(model.index.projects(in: area).count)) · \(tasks(open))"
+    }
+
+    private func projects(_ count: Int) -> String {
+        count == 1 ? "1 project" : "\(count) projects"
     }
 }
 

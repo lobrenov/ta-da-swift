@@ -18,6 +18,20 @@ struct AreaModelTests {
         ])
     }
 
+    @Test func areasStartOpenAndTheirFoldSurvivesARelaunchAndFollowsARename() async {
+        let model = await folder.model()
+        #expect(!model.isAreaFolded("Ta Da/areas/Home.md"))
+        model.toggleAreaFolded("Ta Da/areas/Home.md")
+        #expect(model.isAreaFolded("Ta Da/areas/Home.md"))
+        #expect(AppModel(defaults: folder.defaults).isAreaFolded("Ta Da/areas/Home.md"), "survives a relaunch")
+
+        await model.rename("Ta Da/areas/Home.md", to: "House")
+        #expect(model.isAreaFolded("Ta Da/areas/House.md") && !model.isAreaFolded("Ta Da/areas/Home.md"))
+
+        model.toggleAreaFolded("Ta Da/areas/House.md")
+        #expect(!model.isAreaFolded("Ta Da/areas/House.md"))
+    }
+
     @Test func listsSplitLooseProjectsFromAreas() async {
         let model = await folder.model()
         #expect(model.looseProjects.map(\.project.title) == ["Side"])

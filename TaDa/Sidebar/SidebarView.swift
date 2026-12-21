@@ -1,8 +1,8 @@
 // Sidebar: search, Agenda, the Tasks | Tags | Notes switch and its list, then at the foot Logbook, Attachments with its
 // size, Trash with its count, the folder line and Settings. Tasks lists Loose tasks, active projects
-// without an area, then each area with its active projects under it; Tags lists Untagged and the tag tree; Notes lists
-// Loose (the top level) and the folder tree. Task rows drop onto Today, Loose tasks, the projects and the areas;
-// project rows drop onto the areas; note rows drop onto Loose and the notes folders.
+// without an area, then each area with its active projects under it, folding from the area's chevron; Tags lists
+// Untagged and the tag tree; Notes lists Loose (the top level) and the folder tree. Task rows drop onto Today, Loose
+// tasks, the projects and the areas; project rows drop onto the areas; note rows drop onto Loose and the notes folders.
 // The Tasks list's background has a menu of New Area, New Project and New Task, the Loose row's New Task, and a project row's
 // menu starts with New Task in it; the Notes list's background has New Note and New Folder, none of them ringed.
 // With a rail, the list panel shows one of the lists alone (`list`); Notes as a tree lists each folder's notes under it,
@@ -152,7 +152,8 @@ struct SidebarView: View {
         reduceMotion ? .opacity : .push(from: slidesForward ? .trailing : .leading)
     }
 
-    /// Loose tasks, the active projects without an area, then each area with its active projects.
+    /// Loose tasks, the active projects without an area, then each area with its active projects, 16pt in, which fold
+    /// from the area's chevron.
     @ViewBuilder private var hierarchy: some View {
         row(.loose, count: model.looseCount, title: "Loose")
             .actionMenu(model, target: "loose") { [FileMenuAction.newLooseTask(model: model)] }
@@ -161,7 +162,7 @@ struct SidebarView: View {
             Text("No active projects")
                 .font(.system(size: 12))
                 .foregroundStyle(theme.color(\.muted))
-                .padding(.horizontal, 10)
+                .padding(.leading, Self.iconInset)
                 .padding(.top, 12)
         }
         if !model.looseProjects.isEmpty { Spacer().frame(height: 12) }
@@ -169,16 +170,18 @@ struct SidebarView: View {
             projectRow(progress)
         }
         ForEach(model.areas) { area in
-            areaRow(area.area)
+            areaRow(area.area, hasProjects: !area.projects.isEmpty)
                 .padding(.top, 12)
-            ForEach(area.projects) { progress in
-                projectRow(progress)
+            if !model.isAreaFolded(area.area.path) {
+                ForEach(area.projects) { progress in
+                    projectRow(progress)
+                        .padding(.leading, 16)
+                }
             }
         }
     }
 
-    /// Untagged, then the tag tree: a chevron column before each icon, 16pt per level, the last segment only, a parent
-    /// folding from its chevron.
+    /// Untagged, then the tag tree: 16pt per level, the last segment only, a parent folding from its chevron.
     @ViewBuilder private var tags: some View {
         row(.tag(nil), count: model.untaggedCount)
         Spacer().frame(height: 10)
@@ -186,15 +189,14 @@ struct SidebarView: View {
             Text("No tags yet")
                 .font(.system(size: 12))
                 .foregroundStyle(theme.color(\.muted))
-                .padding(.horizontal, 10)
+                .padding(.leading, Self.iconInset)
         }
         ForEach(model.visibleTags, id: \.node.id) { entry in
             tagRow(entry.node, depth: entry.depth)
         }
     }
 
-    /// Loose, the top level, then the folder tree: a chevron column before each icon, 16pt per level, a parent folding
-    /// from its chevron.
+    /// Loose, the top level, then the folder tree: 16pt per level, a parent folding from its chevron.
     @ViewBuilder private var notes: some View {
         row(.folder(""), count: model.looseNoteCount, title: "Loose")
             .actionMenu(model, target: "folder:") { looseActions }
@@ -204,7 +206,7 @@ struct SidebarView: View {
             Text("No folders yet")
                 .font(.system(size: 12))
                 .foregroundStyle(theme.color(\.muted))
-                .padding(.horizontal, 10)
+                .padding(.leading, Self.iconInset)
         }
         ForEach(visibleFolders, id: \.node.id) { entry in
             folderRow(entry.node, depth: entry.depth)
@@ -214,7 +216,7 @@ struct SidebarView: View {
     /// Loose and the folder tree, each with its notes under it while unfolded; a folder's click folds it.
     @ViewBuilder private var treeNotes: some View {
         let looseFolded = model.isFolderFolded("")
-        SidebarRow(selected: false, height: 30, count: model.looseNoteCount, leading: Self.treeInset) {
+        SidebarRow(selected: false, height: 30, count: model.looseNoteCount, leading: Self.iconInset) {
             model.toggleFolderFolded("")
         } icon: {
             Image(systemName: AppModel.Domain.folder("").systemImage)
@@ -239,7 +241,7 @@ struct SidebarView: View {
     /// A folder's notes in the tree, one row each: click opens it, as in a folder's page.
     private func treeNoteRows(in folder: String, depth: Int) -> some View {
         ForEach(model.index.notes(in: folder)) { note in
-            SidebarRow(selected: model.selection == note.path, height: 28, count: nil, leading: Self.treeInset) {
+            SidebarRow(selected: model.selection == note.path, height: 28, count: nil, leading: Self.iconInset) {
                 model.click(note.path)
             } icon: {
                 Image(systemName: "doc.text")
@@ -256,6 +258,7 @@ struct SidebarView: View {
         }
     }
 
+    /// A row's fold chevron: 14pt wide, ending 6pt before the row's icon, so it starts in the margin.
     private func foldChevron(folded: Bool, name: String, toggle: @escaping () -> Void) -> some View {
         Button(action: toggle) {
             Image(systemName: folded ? "chevron.right" : "chevron.down")
@@ -265,7 +268,7 @@ struct SidebarView: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .padding(.leading, 8)
+        .padding(.leading, Self.iconInset - 20)
         .accessibilityLabel(folded ? "Expand \(name)" : "Collapse \(name)")
     }
 
@@ -277,8 +280,8 @@ struct SidebarView: View {
         return rows(model.folderTree, depth: 0)
     }
 
-    /// A folder: a row with its icon, name and count, a fold chevron in the chevron column for a parent, and the folder
-    /// menu. While it's being named, a field in place of the row.
+    /// A folder: a row with its icon, name and count, a fold chevron for a parent, and the folder menu. While it's
+    /// being named, a field in place of the row.
     @ViewBuilder private func folderRow(_ node: FolderNode, depth: Int) -> some View {
         let path = node.path
         let folded = model.isFolderFolded(path)
@@ -299,10 +302,10 @@ struct SidebarView: View {
                         Text(node.name)
                     }
                 }
-                .padding(.leading, Self.treeInset)
+                .padding(.leading, Self.iconInset)
             } else {
                 SidebarRow(selected: !notesAsTree && model.domain == .folder(path) && !model.isSearching, height: 30,
-                           count: node.count, leading: Self.treeInset) {
+                           count: node.count, leading: Self.iconInset) {
                     if notesAsTree { return model.toggleFolderFolded(path) }
                     model.show(.folder(path))
                     picked()
@@ -395,8 +398,8 @@ struct SidebarView: View {
         namingFolder = path
     }
 
-    /// A tag: a row with its glyph, last segment and count, for a parent a fold chevron in the chevron column, and the tag
-    /// menu. While it's being renamed, a field with its full path in place of the row.
+    /// A tag: a row with its glyph, last segment and count, for a parent a fold chevron, and the tag menu. While it's
+    /// being renamed, a field with its full path in place of the row.
     @ViewBuilder private func tagRow(_ node: TagNode, depth: Int) -> some View {
         let path = node.tag.path
         let folded = model.isTagFolded(path)
@@ -414,10 +417,10 @@ struct SidebarView: View {
                         Text(node.tag.name)
                     }
                 }
-                .padding(.leading, Self.treeInset)
+                .padding(.leading, Self.iconInset)
             } else {
                 SidebarRow(selected: model.domain == .tag(path) && !model.isSearching, height: 30, count: node.count,
-                           leading: Self.treeInset) {
+                           leading: Self.iconInset) {
                     model.show(.tag(path))
                     picked()
                 } icon: {
@@ -435,16 +438,7 @@ struct SidebarView: View {
         }
         .overlay(alignment: .leading) {
             if !node.children.isEmpty, namingTag != path {
-                Button { model.toggleTagFolded(path) } label: {
-                    Image(systemName: folded ? "chevron.right" : "chevron.down")
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(theme.color(\.muted))
-                        .frame(width: 14, height: 30)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .padding(.leading, 8)
-                .accessibilityLabel(folded ? "Expand \(node.tag.name)" : "Collapse \(node.tag.name)")
+                foldChevron(folded: folded, name: node.tag.name) { model.toggleTagFolded(path) }
             }
         }
         .padding(.leading, CGFloat(depth) * 16)
@@ -460,11 +454,12 @@ struct SidebarView: View {
         ]
     }
 
-    /// A tree row's leading padding: 8, the 14pt chevron column, then 6 before its icon.
-    private static let treeInset: CGFloat = 28
+    /// A row's leading padding before its icon.
+    private static let iconInset: CGFloat = 16
 
     private func row(_ domain: AppModel.Domain, count: Int?, text: String? = nil, title: String? = nil) -> some View {
-        SidebarRow(selected: model.domain == domain && !model.isSearching, height: 32, count: count, text: text) {
+        SidebarRow(selected: model.domain == domain && !model.isSearching, height: 32, count: count, text: text,
+                   leading: Self.iconInset) {
             model.show(domain)
             picked()
         } icon: {
@@ -478,10 +473,12 @@ struct SidebarView: View {
         }
     }
 
-    /// An area: its cube and title, no count. Clicking the open area again toggles between its page and its file.
-    private func areaRow(_ area: Item) -> some View {
+    /// An area: its cube and title, no count, and a fold chevron when it has projects. Clicking the open area again
+    /// toggles between its page and its file.
+    private func areaRow(_ area: Item, hasProjects: Bool) -> some View {
         let path = area.path
-        return SidebarRow(selected: model.domain == .area(path) && !model.isSearching, height: 32, count: nil) {
+        return SidebarRow(selected: model.domain == .area(path) && !model.isSearching, height: 32, count: nil,
+                          leading: Self.iconInset) {
             if model.opensInTab(path) { return }
             model.pickProjectOrArea(.area(path))
             picked()
@@ -492,11 +489,17 @@ struct SidebarView: View {
         }
         .fileMenu(model, path: path)
         .taskDrop(model, onto: .area(area))
+        .overlay(alignment: .leading) {
+            if hasProjects {
+                foldChevron(folded: model.isAreaFolded(path), name: area.title) { model.toggleAreaFolded(path) }
+            }
+        }
     }
 
     private func projectRow(_ progress: ProjectProgress) -> some View {
         let path = progress.project.path
-        return SidebarRow(selected: model.domain == .project(path) && !model.isSearching, height: 30, count: progress.open) {
+        return SidebarRow(selected: model.domain == .project(path) && !model.isSearching, height: 30, count: progress.open,
+                          leading: Self.iconInset) {
             if model.opensInTab(path) { return }
             model.pickProjectOrArea(.project(path))
             picked()
@@ -541,9 +544,10 @@ struct SidebarView: View {
     /// The folder, and whether Ta Da is watching it for changes made by other apps.
     private var folderLine: some View {
         Button(action: openVaultMenu) {
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 Image(systemName: model.isInICloud ? "icloud" : "folder")
                     .foregroundStyle(theme.color(model.isWatching ? \.done : \.muted))
+                    .frame(width: 16)
                     .accessibilityHidden(true)
                 Text("\(model.isWatching ? "Watching" : "Not watching") · \(model.folderDisplayName)")
                     .lineLimit(1)
@@ -555,7 +559,8 @@ struct SidebarView: View {
             }
             .font(.system(size: 12))
             .foregroundStyle(theme.color(\.muted))
-            .padding(.horizontal, 10)
+            .padding(.leading, Self.iconInset)
+            .padding(.trailing, 10)
             .padding(.vertical, 6)
             .background(theme.color(\.surface).opacity(hoversFolderLine || VaultMenu.shared.isOpen ? 1 : 0), in: .rect(cornerRadius: 7))
             .background(ScreenAnchorReader(anchor: folderAnchor))
@@ -576,7 +581,7 @@ struct SidebarView: View {
     }
 
     private var settingsRow: some View {
-        SidebarRow(selected: false, height: 32, count: nil) {
+        SidebarRow(selected: false, height: 32, count: nil, leading: Self.iconInset) {
             openSettings()
         } icon: {
             Image(systemName: "gearshape")

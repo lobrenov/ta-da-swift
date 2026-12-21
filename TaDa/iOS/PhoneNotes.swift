@@ -17,27 +17,21 @@ struct PhoneNotesScreen: View {
                   add: { await newNote(in: "") }, addLabel: "New Note") {
             Button("New Folder", systemImage: "folder.badge.plus") { isNamingFolder = true }
         } content: {
-            PhoneCard {
-                PhoneTreeRow(symbol: "tray", name: "Loose", spoken: Self.spoken("Loose", model.looseNoteCount), route: .folder(""),
-                             count: model.looseNoteCount, isLast: true)
-            }
-            .padding(.top, 10)
-            PhoneCardLabel(title: "Folders")
+            PhoneTreeRow(symbol: "tray", name: "Loose", spoken: Self.spoken("Loose", model.looseNoteCount), route: .folder(""),
+                         count: model.looseNoteCount, depth: 0)
+            PhoneGroupGap()
             if model.folderTree.isEmpty {
                 Text("No folders yet")
                     .scaledFont(size: 15)
                     .foregroundStyle(theme.color(\.muted))
-                    .padding(.horizontal, 32)
+                    .padding(.horizontal, 16)
             } else {
-                let rows = visibleFolders
-                PhoneCard {
-                    ForEach(rows, id: \.node.id) { row in
-                        let node = row.node
-                        PhoneTreeRow(symbol: "folder", name: node.name, spoken: Self.spoken(node.name, node.count), route: .folder(node.path),
-                                     count: node.count, depth: row.depth, hasChildren: !node.children.isEmpty,
-                                     isFolded: model.isFolderFolded(node.path), isLast: node.id == rows.last?.node.id) {
-                            model.toggleFolderFolded(node.path)
-                        }
+                ForEach(visibleFolders, id: \.node.id) { row in
+                    let node = row.node
+                    PhoneTreeRow(symbol: "folder", name: node.name, spoken: Self.spoken(node.name, node.count), route: .folder(node.path),
+                                 count: node.count, depth: row.depth, hasChildren: !node.children.isEmpty,
+                                 isFolded: model.isFolderFolded(node.path)) {
+                        model.toggleFolderFolded(node.path)
                     }
                 }
             }
@@ -94,14 +88,17 @@ struct PhoneFolderScreen: View {
             Button("New Folder", systemImage: "folder.badge.plus") { isNamingFolder = true }
         } content: {
             if !children.isEmpty {
-                PhoneCard {
-                    ForEach(children) { child in
-                        PhoneTreeRow(symbol: "folder", name: child.name, spoken: PhoneNotesScreen.spoken(child.name, child.count),
-                                     route: .folder(child.path), count: child.count, isLast: child.id == children.last?.id)
-                    }
+                ForEach(children) { child in
+                    PhoneTreeRow(symbol: "folder", name: child.name, spoken: PhoneNotesScreen.spoken(child.name, child.count),
+                                 route: .folder(child.path), count: child.count)
                 }
-                .padding(.top, 10)
-                PhoneCardLabel(title: "Notes")
+                Text("Notes")
+                    .scaledFont(size: 13)
+                    .foregroundStyle(theme.color(\.muted))
+                    .padding(.horizontal, 16)
+                    .padding(.top, 24)
+                    .padding(.bottom, 7)
+                    .accessibilityAddTraits(.isHeader)
             }
             ForEach(notes) { PhoneNoteRow(model: model, note: $0, showsFolder: false) }
             if notes.isEmpty {

@@ -358,7 +358,8 @@ import UIKit
         didSet { saveSettings() }
     }
     var dailyNoteNames: DailyNoteNames { DailyNoteNames(dailyFolder: dailyFolder, weekFolder: weekFolder) }
-    /// The task groups folded in each project's or area's browser ("Open", "Completed"), by its path.
+    /// The task groups folded in each project's or area's browser ("Open", "Completed"), by its path, and "Sidebar" for an
+    /// area folded in the sidebar.
     private(set) var foldedGroups: [String: [String]] {
         didSet { defaults.set(foldedGroups, forKey: Keys.foldedGroups) }
     }
@@ -454,6 +455,15 @@ import UIKit
         var groups = foldedGroups[project] ?? []
         if let i = groups.firstIndex(of: group) { groups.remove(at: i) } else { groups.append(group) }
         foldedGroups[project] = groups.isEmpty ? nil : groups
+    }
+
+    /// Whether an area hides its projects in the sidebar and the iPhone's Tasks tab. Areas start open.
+    func isAreaFolded(_ path: String) -> Bool {
+        isFolded("Sidebar", in: path)
+    }
+
+    func toggleAreaFolded(_ path: String) {
+        toggleFolded("Sidebar", in: path)
     }
 
     func grouping(of list: GroupedList) -> Grouping {
