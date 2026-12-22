@@ -258,7 +258,8 @@ struct SidebarView: View {
         }
     }
 
-    /// A row's fold chevron: 14pt wide, ending 6pt before the row's icon, so it starts in the margin.
+    /// A row's fold chevron, inside the row's highlight: a 14pt column ending 4pt before the icon, its glyph as far from
+    /// the highlight's leading edge as the count is from its trailing edge.
     private func foldChevron(folded: Bool, name: String, toggle: @escaping () -> Void) -> some View {
         Button(action: toggle) {
             Image(systemName: folded ? "chevron.right" : "chevron.down")
@@ -268,7 +269,7 @@ struct SidebarView: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .padding(.leading, Self.iconInset - 20)
+        .padding(.leading, Self.iconInset - 18)
         .accessibilityLabel(folded ? "Expand \(name)" : "Collapse \(name)")
     }
 
@@ -454,8 +455,8 @@ struct SidebarView: View {
         ]
     }
 
-    /// A row's leading padding before its icon.
-    private static let iconInset: CGFloat = 16
+    /// A row's leading padding before its icon, with room for the fold chevron.
+    private static let iconInset: CGFloat = 24
 
     private func row(_ domain: AppModel.Domain, count: Int?, text: String? = nil, title: String? = nil) -> some View {
         SidebarRow(selected: model.domain == domain && !model.isSearching, height: 32, count: count, text: text,
